@@ -96,3 +96,6 @@ also read [AGENTS.md](AGENTS.md) and the repository's development skill.
 ## License
 
 Licensed under [GPLv3](LICENSE), with the name restrictions in [NOTICE](NOTICE).
+
+## Credits
+Huge thanks to Nich87 for adding most of the patches.
