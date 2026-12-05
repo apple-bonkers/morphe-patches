@@ -108,6 +108,8 @@ final class DiscordGatewayClient {
     private OutputStream out;
     private Thread readerThread;
     private ScheduledFuture<?> heartbeatTask;
+    private ScheduledFuture<?> reconnectTask;
+    private boolean connecting;
     private volatile Integer lastSequence;
     private volatile boolean closing;
 
@@ -130,13 +132,18 @@ final class DiscordGatewayClient {
             activeToken = cleanToken;
             pendingPresence = data;
             pendingOptions = options != null ? options : new Options(true, true, true, true, true);
-            if (tokenChanged && socket != null) {
+            if (tokenChanged) {
+                cancelReconnectLocked();
                 closeSocketQuietly();
+                connecting = false;
             }
-            if (socket == null || socket.isClosed()) {
+            if (status == Status.AUTH_ERROR && !tokenChanged) {
+                return;
+            }
+            if (!connecting && (socket == null || socket.isClosed())) {
                 connectLocked();
             } else if (status == Status.CONNECTED) {
-                sendPresenceLocked();
+                scheduleSendPresenceLocked();
             }
         }
     }
@@ -145,7 +152,7 @@ final class DiscordGatewayClient {
         synchronized (lock) {
             pendingPresence = null;
             if (socket != null && !socket.isClosed() && status == Status.CONNECTED) {
-                sendPresenceLocked();
+                scheduleSendPresenceLocked();
             }
         }
     }
@@ -154,14 +161,18 @@ final class DiscordGatewayClient {
         synchronized (lock) {
             activeToken = "";
             pendingPresence = null;
+            connecting = false;
+            cancelReconnectLocked();
             closeSocketQuietly();
             setStatus(Status.IDLE);
         }
     }
 
     private void connectLocked() {
-        if (activeToken.isEmpty()) return;
+        if (activeToken.isEmpty() || connecting) return;
+        cancelReconnectLocked();
         closing = false;
+        connecting = true;
         setStatus(Status.CONNECTING);
         final String connectToken = activeToken;
         readerThread = new Thread(() -> runConnectionLoop(connectToken), "ApplepatchesDiscordReader");
@@ -169,8 +180,33 @@ final class DiscordGatewayClient {
         readerThread.start();
     }
 
+    private void cancelReconnectLocked() {
+        if (reconnectTask != null) {
+            reconnectTask.cancel(false);
+            reconnectTask = null;
+        }
+    }
+
+    private void scheduleReconnectLocked(final String expectedToken) {
+        if (expectedToken == null || expectedToken.isEmpty() || !expectedToken.equals(activeToken)) return;
+        if (status == Status.AUTH_ERROR || pendingPresence == null) return;
+        cancelReconnectLocked();
+        reconnectTask = scheduler.schedule(() -> {
+            synchronized (lock) {
+                reconnectTask = null;
+                if (!expectedToken.equals(activeToken) || status == Status.AUTH_ERROR || pendingPresence == null) {
+                    return;
+                }
+                if (!connecting && (socket == null || socket.isClosed())) {
+                    connectLocked();
+                }
+            }
+        }, 5L, TimeUnit.SECONDS);
+    }
+
     private void runConnectionLoop(String token) {
         SSLSocket s = null;
+        boolean shouldReconnect = false;
         try {
             SSLSocketFactory factory = (SSLSocketFactory) SSLSocketFactory.getDefault();
             s = (SSLSocket) factory.createSocket(GATEWAY_HOST, GATEWAY_PORT);
@@ -191,38 +227,85 @@ final class DiscordGatewayClient {
                 this.out = os;
             }
 
+            ByteArrayOutputStream fragmentedMsg = null;
+            int fragmentedOpcode = -1;
+            final int maxMessageBytes = 32 * 1024 * 1024;
+
             while (!closing && token.equals(activeToken)) {
                 WsFrame frame = readFrame(is);
-                if (frame == null) break;
+                if (frame == null) {
+                    shouldReconnect = true;
+                    break;
+                }
                 if (frame.opcode == 0x8) {
                     int closeCode = frame.payload.length >= 2
                             ? ((frame.payload[0] & 0xFF) << 8) | (frame.payload[1] & 0xFF)
                             : 1000;
+                    logW("Gateway closed with code " + closeCode, null);
                     if (closeCode == 4004) {
                         setStatus(Status.AUTH_ERROR);
                         synchronized (lock) {
                             activeToken = "";
                         }
+                    } else {
+                        shouldReconnect = true;
                     }
                     break;
                 } else if (frame.opcode == 0x9) {
-                    synchronized (lock) {
-                        if (out != null) writeFrame(out, 0xA, frame.payload);
+                    final byte[] pingPayload = frame.payload;
+                    scheduler.execute(() -> sendRawFrame(0xA, pingPayload));
+                } else if (frame.opcode == 0xA) {
+                    // Pong frame, ignore.
+                } else if (frame.opcode == 0x1 || frame.opcode == 0x2) {
+                    if (frame.fin) {
+                        fragmentedMsg = null;
+                        fragmentedOpcode = -1;
+                        if (frame.opcode == 0x1) {
+                            handleGatewayText(new String(frame.payload, StandardCharsets.UTF_8), token);
+                        }
+                    } else {
+                        fragmentedMsg = new ByteArrayOutputStream(Math.max(4096, frame.payload.length * 2));
+                        fragmentedMsg.write(frame.payload);
+                        fragmentedOpcode = frame.opcode;
                     }
-                } else if (frame.opcode == 0x1) {
-                    handleGatewayText(new String(frame.payload, StandardCharsets.UTF_8), token);
+                } else if (frame.opcode == 0x0 && fragmentedMsg != null) {
+                    if (fragmentedMsg.size() + frame.payload.length > maxMessageBytes) {
+                        throw new IOException("Fragmented WebSocket message too large");
+                    }
+                    fragmentedMsg.write(frame.payload);
+                    if (frame.fin) {
+                        byte[] complete = fragmentedMsg.toByteArray();
+                        int op = fragmentedOpcode;
+                        fragmentedMsg = null;
+                        fragmentedOpcode = -1;
+                        if (op == 0x1) {
+                            handleGatewayText(new String(complete, StandardCharsets.UTF_8), token);
+                        }
+                    }
                 }
             }
-        } catch (IOException ignored) {
+        } catch (IOException e) {
+            logW("Gateway connection loop ended: " + e.getMessage(), e);
+            shouldReconnect = true;
         } finally {
             synchronized (lock) {
+                connecting = false;
                 if (this.socket == s) {
                     closeSocketQuietly();
                     if (status != Status.AUTH_ERROR) {
                         setStatus(Status.IDLE);
+                        if (shouldReconnect) {
+                            scheduleReconnectLocked(token);
+                        }
                     }
                 } else {
                     closeQuietly(s);
+                    if (this.socket == null && status != Status.AUTH_ERROR) {
+                        setStatus(Status.IDLE);
+                        if (shouldReconnect) {
+                            scheduleReconnectLocked(token);
+                        }
+                    }
                 }
             }
         }
@@ -245,17 +328,18 @@ final class DiscordGatewayClient {
                 if ("READY".equals(t)) {
                     setStatus(Status.CONNECTED);
                     synchronized (lock) {
-                        sendPresenceLocked();
+                        scheduleSendPresenceLocked();
                     }
                 }
             } else if (op == 1) {
-                sendHeartbeat();
+                scheduler.execute(this::sendHeartbeat);
             } else if (op == 7 || op == 9) {
                 synchronized (lock) {
                     closeSocketQuietly();
                 }
             }
-        } catch (JSONException ignored) {
+        } catch (JSONException e) {
+            logW("Failed to parse gateway JSON", e);
         }
     }
 
@@ -289,32 +373,43 @@ final class DiscordGatewayClient {
             JSONObject d = new JSONObject();
             d.put("token", token);
             d.put("capabilities", 65);
+            d.put("compress", false);
             d.put("properties", props);
 
             JSONObject payload = new JSONObject();
             payload.put("op", 2);
             payload.put("d", d);
-            sendJson(payload.toString());
-        } catch (JSONException ignored) {
+            final String json = payload.toString();
+            scheduler.execute(() -> sendJson(json));
+        } catch (JSONException e) {
+            logW("Failed to build IDENTIFY payload", e);
         }
     }
 
-    private void sendPresenceLocked() {
-        try {
-            JSONObject payload = buildPresenceJson(pendingPresence, pendingOptions, System.currentTimeMillis());
-            if (out != null) {
-                writeFrame(out, 0x1, payload.toString().getBytes(StandardCharsets.UTF_8));
+    private void scheduleSendPresenceLocked() {
+        final PresenceData data = pendingPresence;
+        final Options opts = pendingOptions;
+        scheduler.execute(() -> {
+            try {
+                JSONObject payload = buildPresenceJson(data, opts, System.currentTimeMillis());
+                sendJson(payload.toString());
+            } catch (JSONException e) {
+                logW("Failed to build presence payload", e);
             }
-        } catch (IOException | JSONException ignored) {
-        }
+        });
     }
 
     private void sendJson(String json) {
+        sendRawFrame(0x1, json.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private void sendRawFrame(int opcode, byte[] payload) {
         synchronized (lock) {
             if (out == null) return;
             try {
-                writeFrame(out, 0x1, json.getBytes(StandardCharsets.UTF_8));
-            } catch (IOException ignored) {
+                writeFrame(out, opcode, payload);
+            } catch (IOException e) {
+                logW("Failed to send gateway frame: " + e.getMessage(), e);
                 closeSocketQuietly();
             }
         }
@@ -418,10 +513,12 @@ final class DiscordGatewayClient {
     }
 
     private static final class WsFrame {
+        final boolean fin;
         final int opcode;
         final byte[] payload;
 
-        WsFrame(int opcode, byte[] payload) {
+        WsFrame(boolean fin, int opcode, byte[] payload) {
+            this.fin = fin;
             this.opcode = opcode;
             this.payload = payload;
         }
@@ -433,6 +530,7 @@ final class DiscordGatewayClient {
         int b1 = is.read();
         if (b1 == -1) return null;
 
+        boolean fin = (b0 & 0x80) != 0;
         int opcode = b0 & 0x0F;
         boolean masked = (b1 & 0x80) != 0;
         long len = b1 & 0x7F;
@@ -448,7 +546,7 @@ final class DiscordGatewayClient {
                 len = (len << 8) | (ext[i] & 0xFFL);
             }
         }
-        if (len < 0 || len > 4 * 1024 * 1024) {
+        if (len < 0 || len > 16 * 1024 * 1024) {
             throw new IOException("Invalid WebSocket frame length: " + len);
         }
         byte[] mask = masked ? readFully(is, 4) : null;
@@ -458,7 +556,7 @@ final class DiscordGatewayClient {
                 payload[i] ^= mask[i % 4];
             }
         }
-        return new WsFrame(opcode, payload);
+        return new WsFrame(fin, opcode, payload);
     }
 
     private void writeFrame(OutputStream os, int opcode, byte[] payload) throws IOException {
@@ -525,6 +623,20 @@ final class DiscordGatewayClient {
         StatusListener l = this.statusListener;
         if (l != null) {
             l.onStatusChanged(next);
+        }
+    }
+
+    private static void logW(String msg, Throwable t) {
+        try {
+            Class<?> logClass = Class.forName("android.util.Log");
+            if (t != null) {
+                logClass.getMethod("w", String.class, String.class, Throwable.class)
+                        .invoke(null, "AppleMusicDiscordRpc", msg, t);
+            } else {
+                logClass.getMethod("w", String.class, String.class)
+                        .invoke(null, "AppleMusicDiscordRpc", msg);
+            }
+        } catch (Throwable ignored) {
         }
     }
 }
