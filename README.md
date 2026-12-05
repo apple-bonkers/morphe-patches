@@ -1,13 +1,6 @@
 <div align="center">
 
-# Nich87 Patches
-
-
-<details>
-  <summary><b>Read this in other languages</b></summary>
-  <br>
-  <a href="README.md">English</a>&nbsp;&nbsp;•&nbsp;&nbsp;<a href="README.ja.md">日本語</a>
-</details>
+# Apple Patches
 
 <br>
 
@@ -22,9 +15,9 @@
 </p>
 
 <p align="center">
-  <strong>Custom patches by Nich87 for use with <a href="https://morphe.software">Morphe</a>.</strong><br>
+  <strong>Custom patches by Nich87, features added by applebonkers, for use with <a href="https://morphe.software">Morphe</a>.</strong><br>
   This is an independent project based on the <a href="https://github.com/MorpheApp/morphe-patches-template">Morphe patches template</a>.<br>
-  Provides Apple Music patches (Liquid Glass bottom bar, custom fonts, LRCLIB &amp; local lyrics, on-device pronunciation guides, a full-song lyrics editor, on-device stereo &amp; Dolby Atmos vocal separation, library backup/downloads, and Japanese metadata repair) and Twitter/X Spaces local mute. Each patch can be selected independently.
+  Provides Apple Music patches (Liquid Glass bottom bar, custom fonts, LRCLIB &amp; local lyrics, on-device pronunciation guides, a full-song lyrics editor, on-device stereo &amp; Dolby Atmos vocal separation, library backup/downloads, and Japanese metadata repair). Each patch can be selected independently.
 </p>
 
 </div>
@@ -32,11 +25,7 @@
 ## Using the patches
 
 Add this source in Morphe Manager:
-<https://github.com/Nich87/nich87-patches>.
-
-<a href="https://morphe.software/add-source?github=Nich87/nich87-patches">
-  <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
-</a>
+<https://github.com/apple-bonkers/morphe-patches>.
 
 Enable pre-releases for development builds from `dev`.
 
