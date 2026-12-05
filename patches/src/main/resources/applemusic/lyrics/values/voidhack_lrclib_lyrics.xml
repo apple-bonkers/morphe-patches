@@ -13,6 +13,10 @@
     <string name="voidhack_lrclib_mode_missing_only_desc">Only use LRCLIB when Apple Music has no official lyrics for the song.</string>
     <string name="voidhack_lrclib_mode_prefer_lrclib">Prefer LRCLIB</string>
     <string name="voidhack_lrclib_mode_prefer_lrclib_desc">Prefer LRCLIB whenever a match is found, falling back to Apple Music otherwise.</string>
+    <string name="voidhack_lrclib_mode_prefer_lrc_red">Prefer lrc.red</string>
+    <string name="voidhack_lrclib_mode_prefer_lrc_red_desc">Prefer lrc.red whenever a match is found, falling back to Apple Music otherwise.</string>
+    <string name="voidhack_lrclib_mode_prefer_synced_official">Prefer synced official</string>
+    <string name="voidhack_lrclib_mode_prefer_synced_official_desc">Use Apple Music official lyrics when they are time-synced; otherwise use LRCLIB or lrc.red when official lyrics are missing or unsynced.</string>
     <string name="voidhack_lrclib_section_playback">Matching &amp; playback</string>
     <string name="voidhack_lrclib_word_sync">Use word-synced lyrics</string>
     <string name="voidhack_lrclib_word_sync_summary">Convert LRCLIB word-level timings (Lyricsfile) into Apple Music karaoke lyrics when available.</string>
@@ -115,7 +119,7 @@
     <string name="voidhack_lrclib_local_pick_action">Load local LRC file…</string>
     <string name="voidhack_lrclib_song_offset">Timing offset for this song</string>
     <string name="voidhack_lrclib_reload_action">Reload lyrics</string>
-    <string name="voidhack_lrclib_open_settings">LRCLIB settings…</string>
+    <string name="voidhack_lrclib_open_settings">Lyrics settings…</string>
     <string name="voidhack_lrclib_search_title">Search LRCLIB</string>
     <string name="voidhack_lrclib_search_track_hint">Track title</string>
     <string name="voidhack_lrclib_search_artist_hint">Artist name (optional)</string>

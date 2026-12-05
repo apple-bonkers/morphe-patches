@@ -355,13 +355,21 @@ final class LrclibUi {
         searchBox.setOrientation(LinearLayout.VERTICAL);
         searchBox.setPadding(page.dp(20), page.dp(12), page.dp(20), page.dp(8));
 
+        boolean allowLrclib = LyricsFeatures.lrclib();
+        boolean allowLrcRed = LyricsFeatures.lrcRed();
         LrclibModels.OnlineSourceOrder sourceOrder = LrclibPrefs.getOnlineSourceOrder(activity);
-        final LrclibModels.OnlineProvider[] activeProvider = new LrclibModels.OnlineProvider[]{
-                (sourceOrder == LrclibModels.OnlineSourceOrder.LRC_RED_ONLY
-                        || sourceOrder == LrclibModels.OnlineSourceOrder.LRC_RED_THEN_LRCLIB)
-                        ? LrclibModels.OnlineProvider.LRC_RED
-                        : LrclibModels.OnlineProvider.LRCLIB
-        };
+        LrclibModels.OnlineProvider initialProvider;
+        if (allowLrclib && allowLrcRed) {
+            initialProvider = (sourceOrder == LrclibModels.OnlineSourceOrder.LRC_RED_ONLY
+                    || sourceOrder == LrclibModels.OnlineSourceOrder.LRC_RED_THEN_LRCLIB)
+                    ? LrclibModels.OnlineProvider.LRC_RED
+                    : LrclibModels.OnlineProvider.LRCLIB;
+        } else if (allowLrcRed) {
+            initialProvider = LrclibModels.OnlineProvider.LRC_RED;
+        } else {
+            initialProvider = LrclibModels.OnlineProvider.LRCLIB;
+        }
+        final LrclibModels.OnlineProvider[] activeProvider = new LrclibModels.OnlineProvider[]{initialProvider};
 
         LinearLayout providerTabs = new LinearLayout(activity);
         providerTabs.setOrientation(LinearLayout.HORIZONTAL);
@@ -382,7 +390,9 @@ final class LrclibUi {
         providerTabs.addView(lrcRedTab, new LinearLayout.LayoutParams(0, page.dp(34), 1f));
         LinearLayout.LayoutParams tabsParams = new LinearLayout.LayoutParams(-1, -2);
         tabsParams.setMargins(0, 0, 0, page.dp(10));
-        searchBox.addView(providerTabs, tabsParams);
+        if (allowLrclib && allowLrcRed) {
+            searchBox.addView(providerTabs, tabsParams);
+        }
 
         final Runnable updateTabs = () -> {
             boolean useLrcRed = activeProvider[0] == LrclibModels.OnlineProvider.LRC_RED;
@@ -1105,17 +1115,15 @@ final class LrclibUi {
         if (activity == null || activity.isFinishing()) return;
         LrclibController.captureContext(activity);
 
-        final boolean hasLrclib = LyricsFeatures.lrclib();
+        final boolean hasLrclib = LyricsFeatures.onlineLyrics();
         final boolean hasPron = LyricsFeatures.pronunciation();
         final boolean hasEditor = LyricsFeatures.editor();
         final boolean hasBlur = LyricsFeatures.blur() && LyricsBlur.isSupported();
         final boolean hasSizeSlider = LyricsFeatures.landscapeLyricSize();
         int enabledCount = (hasLrclib ? 1 : 0) + (hasPron ? 1 : 0) + (hasEditor ? 1 : 0);
         String titleKey;
-        if (hasBlur || hasSizeSlider || enabledCount > 1) {
+        if (hasLrclib || hasBlur || hasSizeSlider || enabledCount > 1) {
             titleKey = "settings_title_lyrics";
-        } else if (hasLrclib) {
-            titleKey = "settings_title";
         } else if (hasPron) {
             titleKey = "settings_title_pronunciation";
         } else {
@@ -1349,12 +1357,38 @@ final class LrclibUi {
                 modeCard.addView(page.separator(), page.sepParams());
                 page.addRadioRow(
                         modeCard,
+                        LrclibStrings.text(activity, "mode_prefer_synced_official"),
+                        LrclibStrings.text(activity, "mode_prefer_synced_official_desc"),
+                        mode == LrclibModels.FallbackMode.PREFER_SYNCED_OFFICIAL,
+                        true,
+                        () -> {
+                            LrclibPrefs.setFallbackMode(activity, LrclibModels.FallbackMode.PREFER_SYNCED_OFFICIAL);
+                            LrclibController.clearResolvedStates();
+                            rebuild[0].run();
+                        }
+                );
+                modeCard.addView(page.separator(), page.sepParams());
+                page.addRadioRow(
+                        modeCard,
                         LrclibStrings.text(activity, "mode_prefer_lrclib"),
                         LrclibStrings.text(activity, "mode_prefer_lrclib_desc"),
                         mode == LrclibModels.FallbackMode.PREFER_LRCLIB,
                         true,
                         () -> {
                             LrclibPrefs.setFallbackMode(activity, LrclibModels.FallbackMode.PREFER_LRCLIB);
+                            LrclibController.clearResolvedStates();
+                            rebuild[0].run();
+                        }
+                );
+                modeCard.addView(page.separator(), page.sepParams());
+                page.addRadioRow(
+                        modeCard,
+                        LrclibStrings.text(activity, "mode_prefer_lrc_red"),
+                        LrclibStrings.text(activity, "mode_prefer_lrc_red_desc"),
+                        mode == LrclibModels.FallbackMode.PREFER_LRC_RED,
+                        true,
+                        () -> {
+                            LrclibPrefs.setFallbackMode(activity, LrclibModels.FallbackMode.PREFER_LRC_RED);
                             LrclibController.clearResolvedStates();
                             rebuild[0].run();
                         }

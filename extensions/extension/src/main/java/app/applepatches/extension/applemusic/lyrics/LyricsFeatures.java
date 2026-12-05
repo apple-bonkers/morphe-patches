@@ -10,6 +10,14 @@ public final class LyricsFeatures {
         return false;
     }
 
+    public static boolean lrcRed() {
+        return false;
+    }
+
+    public static boolean onlineLyrics() {
+        return lrclib() || lrcRed();
+    }
+
     public static boolean pronunciation() {
         return false;
     }

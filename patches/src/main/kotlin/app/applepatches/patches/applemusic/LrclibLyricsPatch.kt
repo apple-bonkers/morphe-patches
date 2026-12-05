@@ -65,22 +65,13 @@ private object LyricsFragmentOfflineCheck : Fingerprint(
     ),
 )
 
-@Suppress("unused")
-val lrclibLyricsPatch = bytecodePatch(
-    name = "LRCLIB lyrics",
-    description = "Loads synced and unsynced local LRC files (per-song or auto-matched folder), pasted plain-text/LRC lyrics, and LRCLIB / lrc.red lyrics with per-song overrides, timing offsets, LRC export, and a source indicator.",
-) {
-
+internal val onlineLyricsHooksPatch = bytecodePatch {
     dependsOn(
         lyricsBasePatch,
         lyricsScrollSyncPatch,
     )
-    compatibleWith(appleMusicCompatibility)
-    extendWith("extensions/extension.mpe")
 
     execute {
-        enableLyricsFeature("lrclib")
-
         // 1. Enable Now Playing lyrics button for tracks missing official lyrics (rename-and-wrap because p0 is clobbered).
         val availClass = LyricsAvailableCheck.classDef
         val availMethod = LyricsAvailableCheck.method
@@ -227,5 +218,19 @@ val lrclibLyricsPatch = bytecodePatch(
             0,
             "invoke-static {p0, p1}, $LYRICS_CONTROLLER->onPlayerViewCreated(Ljava/lang/Object;Landroid/view/View;)V",
         )
+    }
+}
+
+@Suppress("unused")
+val lrclibLyricsPatch = bytecodePatch(
+    name = "LRCLIB lyrics",
+    description = "Loads synced and unsynced local LRC files (per-song or auto-matched folder), pasted plain-text/LRC lyrics, and LRCLIB lyrics with per-song overrides, timing offsets, LRC export, and a source indicator.",
+) {
+    dependsOn(onlineLyricsHooksPatch)
+    compatibleWith(appleMusicCompatibility)
+    extendWith("extensions/extension.mpe")
+
+    execute {
+        enableLyricsFeature("lrclib")
     }
 }

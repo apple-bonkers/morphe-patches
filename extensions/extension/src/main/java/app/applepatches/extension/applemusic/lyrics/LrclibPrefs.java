@@ -76,7 +76,7 @@ final class LrclibPrefs {
     }
 
     static boolean isEnabled(Context context) {
-        return LyricsFeatures.lrclib() && prefs(context).getBoolean(KEY_ENABLED, true);
+        return LyricsFeatures.onlineLyrics() && prefs(context).getBoolean(KEY_ENABLED, true);
     }
 
     static void setEnabled(Context context, boolean value) {

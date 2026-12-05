@@ -9,7 +9,9 @@ final class LrclibModels {
     enum FallbackMode {
         MISSING_AND_UNSYNCED,
         MISSING_ONLY,
-        PREFER_LRCLIB;
+        PREFER_LRCLIB,
+        PREFER_LRC_RED,
+        PREFER_SYNCED_OFFICIAL;
 
         static FallbackMode fromName(String name) {
             if (name == null) return MISSING_AND_UNSYNCED;

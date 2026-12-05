@@ -13,6 +13,10 @@
     <string name="voidhack_lrclib_mode_missing_only_desc">Apple Music 公式の歌詞が存在しない曲でのみ LRCLIB を使います。</string>
     <string name="voidhack_lrclib_mode_prefer_lrclib">LRCLIB を優先</string>
     <string name="voidhack_lrclib_mode_prefer_lrclib_desc">LRCLIB で一致する歌詞が見つかった場合は常に優先し、ない場合は公式を表示します。</string>
+    <string name="voidhack_lrclib_mode_prefer_lrc_red">lrc.red を優先</string>
+    <string name="voidhack_lrclib_mode_prefer_lrc_red_desc">lrc.red で一致する歌詞が見つかった場合は常に優先し、ない場合は公式を表示します。</string>
+    <string name="voidhack_lrclib_mode_prefer_synced_official">同期された公式を優先</string>
+    <string name="voidhack_lrclib_mode_prefer_synced_official_desc">Apple Music 公式の歌詞が時間同期されている場合はそれを使用し、ない場合や非同期の場合は LRCLIB または lrc.red を使用します。</string>
     <string name="voidhack_lrclib_section_playback">検索・表示設定</string>
     <string name="voidhack_lrclib_word_sync">単語単位の同期歌詞を使用</string>
     <string name="voidhack_lrclib_word_sync_summary">LRCLIB の単語同期データ（Lyricsfile）がある場合に Apple Music のカラオケ同期表示へ変換します。</string>
@@ -115,7 +119,7 @@
     <string name="voidhack_lrclib_local_pick_action">ローカル LRC ファイルを読み込む…</string>
     <string name="voidhack_lrclib_song_offset">この曲のタイミング補正</string>
     <string name="voidhack_lrclib_reload_action">歌詞を再読み込み</string>
-    <string name="voidhack_lrclib_open_settings">LRCLIB 設定を開く…</string>
+    <string name="voidhack_lrclib_open_settings">歌詞設定を開く…</string>
     <string name="voidhack_lrclib_search_title">LRCLIB で検索</string>
     <string name="voidhack_lrclib_search_track_hint">曲名</string>
     <string name="voidhack_lrclib_search_artist_hint">アーティスト名（任意）</string>
