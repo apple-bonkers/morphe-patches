@@ -1,3 +1,10 @@
+## [1.11.1](https://github.com/apple-bonkers/morphe-patches/compare/v1.11.0...v1.11.1) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* discord rpc not working ([b1c4945](https://github.com/apple-bonkers/morphe-patches/commit/b1c494588cdc81e61439f4be80202c8333d18296))
+* lyric button showing string ([ef96fa6](https://github.com/apple-bonkers/morphe-patches/commit/ef96fa672304155648b3a59de7b96efabebccc0f))
+
 ## [1.11.1-dev.2](https://github.com/apple-bonkers/morphe-patches/compare/v1.11.1-dev.1...v1.11.1-dev.2) (2026-12-05)
 
 ### 🐛 Bug Fixes
