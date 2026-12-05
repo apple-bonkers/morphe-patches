@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/voidhack_sing_slot"
+    android:id="@+id/applepatches_sing_slot"
     android:layout_width="48dp"
     android:layout_height="48dp"
     android:layout_marginEnd="@dimen/player_seekbar_padding_horizontal"

@@ -19,7 +19,12 @@ environment setup and authoritative upstream links.
 - Inspect the current branch and working tree before editing. Develop on
   `dev`; preserve existing user changes.
 - When commits are requested, use `feat:`, `fix:` or `chore:`. `feat:` and
-  `fix:` trigger releases on the release branches; `chore:` does not.
+  `fix:` trigger releases on the release branches (`dev` prereleases and
+  `main` stable releases) and appear in the generated release notes; `chore:`
+  does not. Always use `feat:` or `fix:` when adding or porting features and
+  bug fixes so a new `dev` build is released.
+- When porting upstream features/fixes, use `app.applepatches` for namespaces
+  and `applepatches` for resource/prefs/native prefixes.
 - Stable releases merge `dev` into `main` with a merge commit. Do not squash
   or rebase this release history, delete `dev`, or force-push release commits.
 - Use the existing `.github/workflows/release.yml` and `.releaserc` for
