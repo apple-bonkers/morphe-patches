@@ -20,7 +20,7 @@ import java.nio.charset.StandardCharsets;
  */
 @SuppressWarnings("deprecation")
 public final class LrcPickerFragment extends Fragment {
-    private static final String TAG = "VoidhackLrcPicker";
+    private static final String TAG = "ApplepatchesLrcPicker";
     private static final String LOG_TAG = "AppleMusicLrclib";
     private static final int REQ_PICK_FILE = 0x564C;
     private static final int REQ_PICK_FOLDER = 0x564D;

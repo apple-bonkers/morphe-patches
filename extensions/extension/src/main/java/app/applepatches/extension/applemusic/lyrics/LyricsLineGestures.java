@@ -40,11 +40,11 @@ public final class LyricsLineGestures {
             Class<?> fragmentClass = fragment.getClass();
             Class<?> adapterType = adapter.getClass().getSuperclass();
             Object[] current = (Object[]) fragmentClass
-                    .getMethod("voidhackTimedLyricTarget", View.class, adapterType)
+                    .getMethod("applepatchesTimedLyricTarget", View.class, adapterType)
                     .invoke(null, anchor, adapter);
             if (current == null || current[1] != target[1] || !current[2].equals(target[2])) return;
             LyricsScrollSync.onShareLaunching(fragment);
-            fragmentClass.getMethod("voidhackNativeShareLyricLine", fragmentClass, View.class, adapterType)
+            fragmentClass.getMethod("applepatchesNativeShareLyricLine", fragmentClass, View.class, adapterType)
                     .invoke(null, fragment, anchor, adapter);
         } catch (ReflectiveOperationException | RuntimeException e) {
             Log.w(TAG, "Could not open lyric sharing", e);

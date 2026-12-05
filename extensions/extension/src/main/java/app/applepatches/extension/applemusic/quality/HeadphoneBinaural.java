@@ -24,7 +24,7 @@ public final class HeadphoneBinaural {
     private HeadphoneBinaural() {}
 
     static SharedPreferences preferences(Context context) {
-        return context.getSharedPreferences("voidhack_binaural", Context.MODE_PRIVATE);
+        return context.getSharedPreferences("applepatches_binaural", Context.MODE_PRIVATE);
     }
 
     // Bound to HlsFormat.getAudioGroupId() in Apple Music.

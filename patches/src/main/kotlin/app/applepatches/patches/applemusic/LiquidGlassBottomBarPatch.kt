@@ -154,8 +154,8 @@ private val tabletDrawerResources = resourcePatch {
         document("res/layout-w600dp/activity_main.xml").use { layout ->
             val drawer = layout.getElementsByTagName("com.google.android.material.navigation.NavigationView")
                 .item(0) as org.w3c.dom.Element
-            drawer.setAttribute("app:itemTextColor", "@color/voidhack_drawer_label")
-            drawer.setAttribute("app:itemIconTint", "@color/voidhack_drawer_label")
+            drawer.setAttribute("app:itemTextColor", "@color/applepatches_drawer_label")
+            drawer.setAttribute("app:itemIconTint", "@color/applepatches_drawer_label")
             drawer.setAttribute("app:insetForeground", "@android:color/transparent")
             drawer.setAttribute("app:bottomInsetScrimEnabled", "false")
         }
@@ -167,7 +167,7 @@ private val tabletDrawerResources = resourcePatch {
                 (tabs.item(i) as org.w3c.dom.Element).setAttribute("app:tabUnboundedRipple", "false")
             }
         }
-        for (path in listOf("drawable-w600dp/bg_drawer_item_pill.xml", "color/voidhack_drawer_label.xml")) {
+        for (path in listOf("drawable-w600dp/bg_drawer_item_pill.xml", "color/applepatches_drawer_label.xml")) {
             val destination = get("res/$path", false)
             destination.parentFile.mkdirs()
             checkNotNull(MusicContentViewCreated::class.java.getResourceAsStream("/applemusic/glass/$path"))

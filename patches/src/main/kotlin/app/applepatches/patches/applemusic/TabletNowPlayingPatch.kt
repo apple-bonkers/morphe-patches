@@ -20,14 +20,14 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import org.w3c.dom.Element
 
 private const val DIVIDER = "@id/artwork_guideline_end"
-private const val LYRICS_FOOTER = "voidhack_split_lyrics_footer"
+private const val LYRICS_FOOTER = "applepatches_split_lyrics_footer"
 private const val TABLET_CONTROLS = "app.applepatches.extension.applemusic.tablet.SplitControls"
 private const val SPLIT_LAYOUT = "layout-sw600dp-w720dp-land"
 private const val NATIVE_LYRIC_TEXT = "com.apple.android.music.common.views.CustomTextView"
 private const val TABLET_LYRIC_TEXT = "app.applepatches.extension.applemusic.tablet.TabletLyricTextView"
 private const val PHONE_LAYOUT = "layout-sw320dp-w480dp-land"
-private const val PHONE_LYRICS_CONTROLS = "@layout/voidhack_compact_lyrics_controls"
-private const val TABLET_SONG_CONTROLS = "@layout/voidhack_tablet_song_controls"
+private const val PHONE_LYRICS_CONTROLS = "@layout/applepatches_compact_lyrics_controls"
+private const val TABLET_SONG_CONTROLS = "@layout/applepatches_tablet_song_controls"
 
 private fun Element.android(name: String, value: String) = setAttribute("android:$name", value)
 private fun Element.constraint(name: String, value: String) = setAttribute("app:layout_constraint$name", value)
@@ -64,7 +64,7 @@ private fun Element.addTranslationsButton(
     padding: String = "6dp",
 ) {
     val btn = ownerDocument.createElement("ImageView")
-    btn.android("id", "@+id/voidhack_translations_button")
+    btn.android("id", "@+id/applepatches_translations_button")
     btn.width(size)
     btn.height(size)
     btn.android("padding", padding)
@@ -89,7 +89,7 @@ private fun Element.addSingSlot(
     padding: String = "6dp",
 ) {
     val slot = ownerDocument.createElement("FrameLayout")
-    slot.android("id", "@+id/voidhack_sing_slot")
+    slot.android("id", "@+id/applepatches_sing_slot")
     slot.width(size)
     slot.height(size)
     slot.android("padding", padding)
@@ -159,7 +159,7 @@ private fun Element.splitSheet(lyrics: Boolean, compact: Boolean) {
             }
             "controls" -> {
                 ownerDocument.renameNode(view, null, TABLET_CONTROLS)
-                val controlsLayout = if (compact) PHONE_LYRICS_CONTROLS else "@layout/voidhack_split_media_controls"
+                val controlsLayout = if (compact) PHONE_LYRICS_CONTROLS else "@layout/applepatches_split_media_controls"
                 view.children().single().setAttribute("layout", controlsLayout)
                 view.width("0dp")
                 view.constraint("Start_toStartOf", "parent")
@@ -197,6 +197,8 @@ private fun Element.splitSheet(lyrics: Boolean, compact: Boolean) {
                     if (view.id() == "recycler_view_gradients") {
                         view.setAttribute("app:gradient_edge", "0")
                         val list = view.children().single { it.id() == "lyrics_main_content" }
+                        check(list.tagName == "androidx.recyclerview.widget.RecyclerView")
+                        ownerDocument.renameNode(list, null, "app.applepatches.extension.applemusic.tablet.SplitLyricsRecyclerView")
                         list.android("requiresFadingEdge", "vertical")
                         list.android("fadingEdgeLength", if (compact) "12dp" else "48dp")
                         if (!compact) {
@@ -298,8 +300,8 @@ private fun Element.phonePlayer() {
         }
     }
     val preview = ownerDocument.createElement("FrameLayout")
-    preview.android("id", "@+id/voidhack_landscape_lyrics")
-    preview.android("tag", "voidhack_landscape_lyrics")
+    preview.android("id", "@+id/applepatches_landscape_lyrics")
+    preview.android("tag", "applepatches_landscape_lyrics")
     preview.rightColumn()
     preview.height("0dp")
     preview.constraint("Top_toTopOf", "parent")
@@ -369,7 +371,7 @@ private fun Element.phoneControls(lyricTools: Boolean) {
     height("wrap_content")
     android("paddingBottom", "4dp")
     val timeline = ownerDocument.createElement("androidx.constraintlayout.widget.Barrier")
-    timeline.android("id", "@+id/voidhack_timeline_bottom")
+    timeline.android("id", "@+id/applepatches_timeline_bottom")
     timeline.width("wrap_content")
     timeline.height("wrap_content")
     timeline.setAttribute("app:barrierDirection", "bottom")
@@ -389,7 +391,7 @@ private fun Element.phoneControls(lyricTools: Boolean) {
                 when (view.id()) {
                     "previous_rewind", "play_pause", "next_fast_forward" -> {
                         view.removeAttribute("app:layout_constraintBottom_toTopOf")
-                        view.constraint("Top_toBottomOf", "@id/voidhack_timeline_bottom")
+                        view.constraint("Top_toBottomOf", "@id/applepatches_timeline_bottom")
                     }
                     "player_lyrics", "player_queue" -> {
                         view.removeAttribute("app:layout_constraintBottom_toBottomOf")
@@ -454,9 +456,9 @@ private val tabletNowPlayingResources = resourcePatch {
         }
         variant("layout_currently_playing_header", "$SPLIT_LAYOUT/layout_currently_playing_header") { trackHeader(false) }
         variant("layout_currently_playing_header", "$PHONE_LAYOUT/layout_currently_playing_header") { trackHeader(true) }
-        variant("constraint_player_media_controls", "layout/voidhack_split_media_controls", Element::splitControls)
-        variant("constraint_player_media_controls", "layout/voidhack_compact_lyrics_controls") { phoneControls(true) }
-        variant("constraint_player_media_controls", "layout/voidhack_tablet_song_controls", Element::tabletSongControls)
+        variant("constraint_player_media_controls", "layout/applepatches_split_media_controls", Element::splitControls)
+        variant("constraint_player_media_controls", "layout/applepatches_compact_lyrics_controls") { phoneControls(true) }
+        variant("constraint_player_media_controls", "layout/applepatches_tablet_song_controls", Element::tabletSongControls)
         variant("music_player", "$PHONE_LAYOUT/music_player", Element::phonePlayer)
         variant("fragment_player_main", "layout-land/fragment_player_main") {
             val host = children().single { it.id() == "player_root" }.children().single { it.id() == "player_fragments_host" }
@@ -465,12 +467,12 @@ private val tabletNowPlayingResources = resourcePatch {
         }
         // Place On-device vocal separation's Sing button in the controls row alongside playback buttons.
         for ((dir, bias) in listOf(PHONE_LAYOUT to "0.96", SPLIT_LAYOUT to "0.92")) {
-            val slot = get("res/$dir/voidhack_sing_slot.xml", false)
+            val slot = get("res/$dir/applepatches_sing_slot.xml", false)
             slot.parentFile.mkdirs()
             slot.writeText("""
                 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
                     xmlns:app="http://schemas.android.com/apk/res-auto"
-                    android:id="@+id/voidhack_sing_slot"
+                    android:id="@+id/applepatches_sing_slot"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:padding="6dp"
@@ -518,7 +520,7 @@ private val tabletNowPlayingResources = resourcePatch {
         )) {
             document("res/$directory/strings.xml").use { strings ->
                 val label = strings.createElement("string")
-                label.setAttribute("name", "voidhack_tablet_lyric_size")
+                label.setAttribute("name", "applepatches_tablet_lyric_size")
                 label.textContent = title
                 strings.documentElement.appendChild(label)
             }
@@ -702,7 +704,7 @@ private fun BytecodePatchContext.patchSplitMotionArtwork(
         iget-object v0, p0, ${outerField.definingClass}->${outerField.name}:${outerField.type}
         invoke-virtual {v0}, ${base.type}->getView()Landroid/view/View;
         move-result-object v1
-        if-eqz v1, :voidhack_motion_skip
+        if-eqz v1, :applepatches_motion_skip
         invoke-static {p1}, $toPlaybackItem
         move-result-object v2
         const/4 v3, 0x3
@@ -711,7 +713,7 @@ private fun BytecodePatchContext.patchSplitMotionArtwork(
         invoke-static {}, $reducedMotionRef
         move-result v3
         invoke-static {v1, v2, v0, v3}, Lapp/applepatches/extension/applemusic/tablet/SplitArtwork;->onTrack(Landroid/view/View;Ljava/lang/Object;ZZ)V
-    """, ExternalLabel("voidhack_motion_skip", onMetadata.getInstruction(0)))
+    """, ExternalLabel("applepatches_motion_skip", onMetadata.getInstruction(0)))
 
     // Hook AbstractC3918m collapse/expand callbacks via their EventBus listener inner classes.
     fun hookSheetEvent(eventType: String, helper: String) {
@@ -742,14 +744,14 @@ private fun BytecodePatchContext.patchSplitMotionArtwork(
         method.addInstructionsWithLabels(0, """
             invoke-virtual {p0}, $getParentFragment
             move-result-object v0
-            if-eqz v0, :voidhack_sheet_skip
+            if-eqz v0, :applepatches_sheet_skip
             invoke-virtual {v0}, Ljava/lang/Object;->hashCode()I
             move-result v0
-            if-ne v0, p1, :voidhack_sheet_skip
+            if-ne v0, p1, :applepatches_sheet_skip
             invoke-virtual {p0}, ${grandBase.type}->getView()Landroid/view/View;
             move-result-object v0
             invoke-static {v0}, Lapp/applepatches/extension/applemusic/tablet/SplitArtwork;->$helper(Landroid/view/View;)V
-        """, ExternalLabel("voidhack_sheet_skip", method.getInstruction(0)))
+        """, ExternalLabel("applepatches_sheet_skip", method.getInstruction(0)))
     }
 
     hookSheetEvent("Lcom/apple/android/music/events/PlayerFragmentCollapsedEvent;", "onSheetCollapsed")
@@ -778,13 +780,13 @@ private fun BytecodePatchContext.patchSplitMotionArtwork(
         "Expected at least 2 local registers in $hubClassType->${publishMetadata.name}"
     }
     publishMetadata.addInstructionsWithLabels(0, """
-        if-eqz p1, :voidhack_enriched_skip
+        if-eqz p1, :applepatches_enriched_skip
         invoke-static {p1}, $toPlaybackItem
         move-result-object v0
         invoke-static {}, $reducedMotionRef
         move-result v1
         invoke-static {v0, v1}, Lapp/applepatches/extension/applemusic/tablet/SplitArtwork;->onEnrichedTrack(Ljava/lang/Object;Z)V
-    """, ExternalLabel("voidhack_enriched_skip", publishMetadata.getInstruction(0)))
+    """, ExternalLabel("applepatches_enriched_skip", publishMetadata.getInstruction(0)))
 }
 
 private fun BytecodePatchContext.bindTabletLyricSize() {

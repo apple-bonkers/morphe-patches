@@ -3,11 +3,11 @@ package app.applepatches.extension.applemusic.quality;
 import android.util.Log;
 
 /**
- * JNI bridge for libvoidhack_usb_audio.so (userspace Linux usbdevfs UAC1/UAC2
+ * JNI bridge for libapplepatches_usb_audio.so (userspace Linux usbdevfs UAC1/UAC2
  * isochronous audio driver). Fails safely if the native library is absent.
  */
 final class UsbDirectNative {
-    private static final String TAG = "VoidhackUsbDirect";
+    private static final String TAG = "ApplepatchesUsbDirect";
     private static volatile boolean loaded;
     private static volatile boolean loadAttempted;
 
@@ -19,12 +19,12 @@ final class UsbDirectNative {
                 if (!loadAttempted) {
                     loadAttempted = true;
                     try {
-                        System.loadLibrary("voidhack_usb_audio");
+                        System.loadLibrary("applepatches_usb_audio");
                         loaded = true;
-                        Log.i(TAG, "Loaded libvoidhack_usb_audio.so");
+                        Log.i(TAG, "Loaded libapplepatches_usb_audio.so");
                     } catch (Throwable t) {
                         loaded = false;
-                        Log.w(TAG, "libvoidhack_usb_audio.so unavailable: " + t.getMessage());
+                        Log.w(TAG, "libapplepatches_usb_audio.so unavailable: " + t.getMessage());
                     }
                 }
             }

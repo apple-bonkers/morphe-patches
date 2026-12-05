@@ -19,7 +19,7 @@ private const val SONG_INFO = "Lcom/apple/android/music/ttml/javanative/model/So
 private const val TTML_PARSER = "Lcom/apple/android/music/ttml/javanative/TTMLParser\$TTMLParserNative;"
 private const val EXTENSION = "Lapp/applepatches/extension/applemusic/lyrics/OfficialLyricsPronunciation;"
 private const val NATIVE_PARSE = "songInfoFromTTML"
-private const val WRAPPED_PARSE = "voidhackParseOfficialLyrics"
+private const val WRAPPED_PARSE = "applepatchesParseOfficialLyrics"
 private const val STRING_ARGUMENT = "Ljava/lang/String;"
 
 private fun parseTtmlCall() = methodCall(

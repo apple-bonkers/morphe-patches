@@ -11,7 +11,7 @@ private val metadataRepairResources = resourcePatch {
     execute {
         listOf("values", "values-ja").forEach { directory ->
             checkNotNull(LibrarySettingsCreated::class.java.getResourceAsStream(
-                "/applemusic/metadata/$directory/voidhack_metadata_repair.xml",
+                "/applemusic/metadata/$directory/applepatches_metadata_repair.xml",
             )).use { input ->
                 document(input).use { translations ->
                     document("res/$directory/strings.xml").use { destination ->

@@ -17,7 +17,7 @@ import java.io.InputStream;
 
 @SuppressWarnings("deprecation")
 public final class FontPickerFragment extends Fragment {
-    private static final String TAG = "VoidhackFontPicker";
+    private static final String TAG = "ApplepatchesFontPicker";
     private static final String LOG_TAG = "AppleMusicFont";
     private static final int REQ_PICK_FONT = 0x5646;
     private static final long MAX_FONT_BYTES = 64L * 1024L * 1024L;

@@ -38,8 +38,8 @@ public final class SingControls {
     private SingControls() {}
 
     public interface PlayerControls {
-        void voidhackShowControls();
-        void voidhackResumeControlsFade();
+        void applepatchesShowControls();
+        void applepatchesResumeControlsFade();
     }
 
     public static void attach(View root) {
@@ -55,7 +55,7 @@ public final class SingControls {
         if (controls == null) controls = root.findViewById(resource(context, "id", "player_controls"));
         if (icon == 0 || controls == null || controls.getVisibility() == View.GONE) return;
 
-        int slotId = resource(context, "id", "voidhack_sing_slot");
+        int slotId = resource(context, "id", "applepatches_sing_slot");
         View existing = slotId != 0 ? root.findViewById(slotId) : null;
         FrameLayout slot;
         boolean addToContainer;
@@ -63,7 +63,7 @@ public final class SingControls {
             slot = existingSlot;
             addToContainer = false;
         } else {
-            int layout = resource(context, "layout", "voidhack_sing_slot");
+            int layout = resource(context, "layout", "applepatches_sing_slot");
             if (layout == 0) return;
             slot = (FrameLayout) LayoutInflater.from(context).inflate(layout, container, false);
             addToContainer = true;
@@ -243,7 +243,7 @@ public final class SingControls {
             int offset = mode == Panel.MIX ? -height : -height - button.getHeight() - gap;
             window.showAsDropDown(button, 0, offset, Gravity.END);
             if ((mode == Panel.MIX || mode == Panel.PREPARING) && playerControls != null) {
-                playerControls.voidhackShowControls();
+                playerControls.applepatchesShowControls();
             }
             syncButton();
 
@@ -274,7 +274,7 @@ public final class SingControls {
             panel = null;
             slot.removeCallbacks(refreshPanel);
             if (heldFade && resumeFade && playerControls != null && !SingPlayback.isPreparing()) {
-                playerControls.voidhackResumeControlsFade();
+                playerControls.applepatchesResumeControlsFade();
             }
             syncButton();
         }
@@ -405,13 +405,13 @@ public final class SingControls {
         private void prepareModel() {
             if (SingPlayback.isPreparing()) return;
             preparationFailed = false;
-            if (playerControls != null) playerControls.voidhackShowControls();
+            if (playerControls != null) playerControls.applepatchesShowControls();
             SingPlayback.prepare(context, error -> {
                 preparationFailed = error != null;
                 slot.removeCallbacks(refreshPanel);
                 refreshPanel();
                 if (slot.isAttachedToWindow() && playerControls != null && !keepsControlsVisible()) {
-                    playerControls.voidhackResumeControlsFade();
+                    playerControls.applepatchesResumeControlsFade();
                 }
             });
             openPanel(Panel.PREPARING);
@@ -491,6 +491,6 @@ public final class SingControls {
     }
 
     private static String text(Context context, String name, Object... args) {
-        return context.getString(resource(context, "string", "voidhack_sing_" + name), args);
+        return context.getString(resource(context, "string", "applepatches_sing_" + name), args);
     }
 }

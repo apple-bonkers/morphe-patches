@@ -53,7 +53,7 @@ final class LrclibUi {
     private static boolean dictionaryDownloading;
     private static boolean folderScanning;
     private static final ExecutorService UI_EXECUTOR = Executors.newSingleThreadExecutor(r -> {
-        Thread t = new Thread(r, "VoidhackLrclibUi");
+        Thread t = new Thread(r, "ApplepatchesLrclibUi");
         t.setDaemon(true);
         return t;
     });

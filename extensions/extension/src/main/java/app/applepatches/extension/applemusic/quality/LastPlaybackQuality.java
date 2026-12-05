@@ -16,7 +16,7 @@ public final class LastPlaybackQuality {
     private LastPlaybackQuality() {}
 
     static synchronized void initialize(Context app) {
-        last = app.getSharedPreferences("voidhack_last_playback_quality", Context.MODE_PRIVATE);
+        last = app.getSharedPreferences("applepatches_last_playback_quality", Context.MODE_PRIVATE);
     }
 
     public static synchronized void remember(long queueId, String mediaId, int variant, int depth,

@@ -12,7 +12,7 @@ private val lyricsSettingsResources = resourcePatch {
         listOf("values", "values-ja").forEach { directory ->
             checkNotNull(
                 LibrarySettingsCreated::class.java.getResourceAsStream(
-                    "/applemusic/lyrics/$directory/voidhack_lrclib_lyrics.xml",
+                    "/applemusic/lyrics/$directory/applepatches_lrclib_lyrics.xml",
                 ),
             ).use { input ->
                 document(input).use { translations ->

@@ -25,7 +25,7 @@ internal val singRuntimeResources = resourcePatch {
             "ThirdPartyNotices-ONNXRuntime.txt",
             "NOTICE-UVR-MDX-NET.txt",
         ).forEach { name ->
-            copySingResource("notices/$name", "assets/voidhack/sing/$name")
+            copySingResource("notices/$name", "assets/applepatches/sing/$name")
         }
     }
 }

@@ -24,7 +24,7 @@ import java.util.concurrent.Future;
 import java.util.function.Consumer;
 
 public final class SingPlayback {
-    private static final String TAG = "VoidhackSing";
+    private static final String TAG = "ApplepatchesSing";
     private static final int MODEL_RATE = 44_100;
     private static final int STEREO_CHANNELS = 2;
     private static final int MAX_CHANNELS = 24;

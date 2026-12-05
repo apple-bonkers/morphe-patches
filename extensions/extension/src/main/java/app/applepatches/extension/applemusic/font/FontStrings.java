@@ -11,7 +11,7 @@ final class FontStrings {
 
     static String text(Context context, String key, Object... args) {
         if (context == null) return key;
-        int resId = id(context, "string", "voidhack_font_" + key);
+        int resId = id(context, "string", "applepatches_font_" + key);
         if (resId == 0) return fallback(key);
         try {
             return args.length == 0 ? context.getString(resId) : context.getString(resId, args);

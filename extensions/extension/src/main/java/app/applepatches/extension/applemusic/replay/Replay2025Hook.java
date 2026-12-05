@@ -59,19 +59,19 @@ import java.util.zip.InflaterInputStream;
  * Runtime hook for Apple Music's Replay WebView ({@code ReplayFragment} / {@code ReplayViewModel}).
  * Intercepts the Replay web bundle, exposes an in-Replay style switcher supporting 2025, 2024,
  * 2023, and original 2026 highlight reel formats, and emits structured diagnostics under
- * {@code adb logcat -s VoidhackReplay25}.
+ * {@code adb logcat -s ApplepatchesReplay25}.
  */
 public final class Replay2025Hook {
 
-    public static final String TAG = "VoidhackReplay25";
+    public static final String TAG = "ApplepatchesReplay25";
 
-    private static final String PREFS_NAME = "voidhack_replay_reel";
+    private static final String PREFS_NAME = "applepatches_replay_reel";
     private static final String KEY_STYLE_YEAR = "style_year";
     private static final String KEY_APPLY_PAST = "apply_to_past_years";
-    private static final String JS_BRIDGE_NAME = "VoidhackReplay";
-    private static final String PILL_TAG = "voidhack_replay_style_pill";
-    private static final String PILL_DOT_TAG = "voidhack_replay_style_dot";
-    private static final String PILL_LABEL_TAG = "voidhack_replay_style_label";
+    private static final String JS_BRIDGE_NAME = "ApplepatchesReplay";
+    private static final String PILL_TAG = "applepatches_replay_style_pill";
+    private static final String PILL_DOT_TAG = "applepatches_replay_style_dot";
+    private static final String PILL_LABEL_TAG = "applepatches_replay_style_label";
     private static final int APPLE_MUSIC_RED = 0xFFFA2D48;
 
     private static final int CONNECT_TIMEOUT_MS = 15_000;
@@ -115,10 +115,10 @@ public final class Replay2025Hook {
         }
     }
 
-    private static final class VoidhackReplayBridge {
+    private static final class ApplepatchesReplayBridge {
         private final Context appContext;
 
-        VoidhackReplayBridge(Context context) {
+        ApplepatchesReplayBridge(Context context) {
             this.appContext = context.getApplicationContext();
         }
 
@@ -196,7 +196,7 @@ public final class Replay2025Hook {
             if (verbose) {
                 try {
                     WebView.setWebContentsDebuggingEnabled(true);
-                    Log.v(TAG, "Enabled WebView remote debugging (log.tag.VoidhackReplay25=VERBOSE)");
+                    Log.v(TAG, "Enabled WebView remote debugging (log.tag.ApplepatchesReplay25=VERBOSE)");
                 } catch (Throwable t) {
                     Log.w(TAG, "Failed to enable WebView remote debugging", t);
                 }
@@ -227,7 +227,7 @@ public final class Replay2025Hook {
                 wrappedChrome = true;
             }
 
-            webView.addJavascriptInterface(new VoidhackReplayBridge(context), JS_BRIDGE_NAME);
+            webView.addJavascriptInterface(new ApplepatchesReplayBridge(context), JS_BRIDGE_NAME);
             installStylePill(webView, url);
 
             int styleYear = readStyleYear(context);
@@ -860,7 +860,7 @@ public final class Replay2025Hook {
                     Log.e(TAG, formatted);
                 } else if (level == ConsoleMessage.MessageLevel.WARNING) {
                     Log.w(TAG, formatted);
-                } else if (msg != null && (msg.contains("[VoidhackReplay25]")
+                } else if (msg != null && (msg.contains("[ApplepatchesReplay25]")
                         || msg.contains("HighlightsService")
                         || msg.contains("LottieSlide")
                         || msg.contains("VideoShare"))) {

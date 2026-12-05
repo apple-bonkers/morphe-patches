@@ -336,7 +336,7 @@ internal val lyricsScrollSyncPatch = bytecodePatch {
 
         // 7. Implement LyricsScrollHost on PlayerLyricsViewFragment.
         fragmentClass.interfaces.add(HOST_IFACE)
-        fragmentClass.addBridge("voidhackIsSyncedLyrics", emptyList(), "Z", 5,
+        fragmentClass.addBridge("applepatchesIsSyncedLyrics", emptyList(), "Z", 5,
             """
                 iget-object v0, p0, $songInfoField
                 if-eqz v0, :no
@@ -355,7 +355,7 @@ internal val lyricsScrollSyncPatch = bytecodePatch {
                 return v0
             """,
         )
-        fragmentClass.addBridge("voidhackIsPlaying", emptyList(), "Z", 3,
+        fragmentClass.addBridge("applepatchesIsPlaying", emptyList(), "Z", 3,
             """
                 ${invokeVirtualOrInterface(getMediaBrowserMethod)} {p0}, $getMediaBrowserMethod
                 move-result-object v0
@@ -368,7 +368,7 @@ internal val lyricsScrollSyncPatch = bytecodePatch {
                 return v0
             """,
         )
-        fragmentClass.addBridge("voidhackPlaybackPositionMs", emptyList(), "J", 4,
+        fragmentClass.addBridge("applepatchesPlaybackPositionMs", emptyList(), "J", 4,
             """
                 ${invokeVirtualOrInterface(getMediaBrowserMethod)} {p0}, $getMediaBrowserMethod
                 move-result-object v0
@@ -381,7 +381,7 @@ internal val lyricsScrollSyncPatch = bytecodePatch {
                 return-wide v0
             """,
         )
-        fragmentClass.addBridge("voidhackIsUiActive", emptyList(), "Z", 3,
+        fragmentClass.addBridge("applepatchesIsUiActive", emptyList(), "Z", 3,
             """
                 invoke-virtual {p0}, $FRAGMENT->isHidden()Z
                 move-result v0
@@ -408,7 +408,7 @@ internal val lyricsScrollSyncPatch = bytecodePatch {
                 return v0
             """,
         )
-        fragmentClass.addBridge("voidhackScrollState", emptyList(), "I", 3,
+        fragmentClass.addBridge("applepatchesScrollState", emptyList(), "I", 3,
             """
                 ${invokeVirtualOrInterface(getRecyclerViewMethod)} {p0}, $getRecyclerViewMethod
                 move-result-object v0
@@ -421,7 +421,7 @@ internal val lyricsScrollSyncPatch = bytecodePatch {
                 return v0
             """,
         )
-        fragmentClass.addBridge("voidhackFirstVisiblePosition", emptyList(), "I", 3,
+        fragmentClass.addBridge("applepatchesFirstVisiblePosition", emptyList(), "I", 3,
             """
                 iget-object v0, p0, $layoutManagerField
                 if-eqz v0, :none
@@ -433,7 +433,7 @@ internal val lyricsScrollSyncPatch = bytecodePatch {
                 return v0
             """,
         )
-        fragmentClass.addBridge("voidhackLastVisiblePosition", emptyList(), "I", 3,
+        fragmentClass.addBridge("applepatchesLastVisiblePosition", emptyList(), "I", 3,
             """
                 iget-object v0, p0, $layoutManagerField
                 if-eqz v0, :none
@@ -445,19 +445,19 @@ internal val lyricsScrollSyncPatch = bytecodePatch {
                 return v0
             """,
         )
-        fragmentClass.addBridge("voidhackActiveLineStart", emptyList(), "I", 2,
+        fragmentClass.addBridge("applepatchesActiveLineStart", emptyList(), "I", 2,
             """
                 iget v0, p0, $firstActiveLineField
                 return v0
             """,
         )
-        fragmentClass.addBridge("voidhackActiveLineEnd", emptyList(), "I", 2,
+        fragmentClass.addBridge("applepatchesActiveLineEnd", emptyList(), "I", 2,
             """
                 iget v0, p0, $lastActiveLineField
                 return v0
             """,
         )
-        fragmentClass.addBridge("voidhackIsScrolledAway", emptyList(), "Z", 3,
+        fragmentClass.addBridge("applepatchesIsScrolledAway", emptyList(), "Z", 3,
             """
                 iget-object v0, p0, $activeAdapterField
                 if-eqz v0, :no
@@ -469,32 +469,32 @@ internal val lyricsScrollSyncPatch = bytecodePatch {
                 return v0
             """,
         )
-        fragmentClass.addBridge("voidhackIsSharePending", emptyList(), "Z", 2,
+        fragmentClass.addBridge("applepatchesIsSharePending", emptyList(), "Z", 2,
             """
                 iget-boolean v0, p0, $sharePendingField
                 return v0
             """,
         )
-        fragmentClass.addBridge("voidhackIsPossibleShare", emptyList(), "Z", 2,
+        fragmentClass.addBridge("applepatchesIsPossibleShare", emptyList(), "Z", 2,
             """
                 iget-boolean v0, p0, $possibleShareField
                 return v0
             """,
         )
-        fragmentClass.addBridge("voidhackClearSharePending", emptyList(), "V", 2,
+        fragmentClass.addBridge("applepatchesClearSharePending", emptyList(), "V", 2,
             """
                 const/4 v0, 0x0
                 iput-boolean v0, p0, $sharePendingField
                 return-void
             """,
         )
-        fragmentClass.addBridge("voidhackClearShareLock", emptyList(), "V", 2,
+        fragmentClass.addBridge("applepatchesClearShareLock", emptyList(), "V", 2,
             """
                 ${invokeVirtualOrInterface(clearShareLockRef)} {p0}, $clearShareLockRef
                 return-void
             """,
         )
-        fragmentClass.addBridge("voidhackSetScrolledAway", listOf("Z"), "V", 3,
+        fragmentClass.addBridge("applepatchesSetScrolledAway", listOf("Z"), "V", 3,
             """
                 iget-object v0, p0, $activeAdapterField
                 if-eqz v0, :done
@@ -506,13 +506,13 @@ internal val lyricsScrollSyncPatch = bytecodePatch {
                 return-void
             """,
         )
-        fragmentClass.addBridge("voidhackSetForceSync", listOf("Z"), "V", 2,
+        fragmentClass.addBridge("applepatchesSetForceSync", listOf("Z"), "V", 2,
             """
                 iput-boolean p1, p0, $forceSyncField
                 return-void
             """,
         )
-        fragmentClass.addBridge("voidhackTopOffset", emptyList(), "I", 3,
+        fragmentClass.addBridge("applepatchesTopOffset", emptyList(), "I", 3,
             """
                 iget-object v0, p0, $spacingObservableField
                 if-eqz v0, :zero
@@ -526,7 +526,7 @@ internal val lyricsScrollSyncPatch = bytecodePatch {
                 return v0
             """,
         )
-        fragmentClass.addBridge("voidhackSnapToSyncedPosition", listOf("I", "I", "Z"), "V", 8,
+        fragmentClass.addBridge("applepatchesSnapToSyncedPosition", listOf("I", "I", "Z"), "V", 8,
             """
                 invoke-virtual {p0}, $FRAGMENT->getView()$VIEW
                 move-result-object v0
@@ -551,14 +551,14 @@ internal val lyricsScrollSyncPatch = bytecodePatch {
                 const/4 v3, 0x1
                 iput-boolean v3, p0, $bgOffsetResetField
                 if-ltz p1, :done
-                invoke-virtual {p0}, $FRAGMENT->voidhackTopOffset()I
+                invoke-virtual {p0}, $FRAGMENT->applepatchesTopOffset()I
                 move-result v3
                 ${invokeVirtualOrInterface(scrollToPosOffsetMethod)} {v2, p1, v3}, $scrollToPosOffsetMethod
                 :done
                 return-void
             """,
         )
-        fragmentClass.addBridge("voidhackEnsureLyricsTimerRunning", emptyList(), "V", 3,
+        fragmentClass.addBridge("applepatchesEnsureLyricsTimerRunning", emptyList(), "V", 3,
             """
                 ${invokeVirtualOrInterface(getMediaBrowserMethod)} {p0}, $getMediaBrowserMethod
                 move-result-object v0
@@ -573,7 +573,7 @@ internal val lyricsScrollSyncPatch = bytecodePatch {
                 return-void
             """,
         )
-        fragmentClass.addBridge("voidhackLineToAdapterPosition", listOf("I"), "I", 4,
+        fragmentClass.addBridge("applepatchesLineToAdapterPosition", listOf("I"), "I", 4,
             """
                 iget-object v0, p0, $activeAdapterField
                 if-eqz v0, :passthrough
@@ -585,7 +585,7 @@ internal val lyricsScrollSyncPatch = bytecodePatch {
                 return p1
             """,
         )
-        fragmentClass.addBridge("voidhackAdapterItemCount", emptyList(), "I", 3,
+        fragmentClass.addBridge("applepatchesAdapterItemCount", emptyList(), "I", 3,
             """
                 iget-object v0, p0, $activeAdapterField
                 if-eqz v0, :zero
@@ -597,7 +597,7 @@ internal val lyricsScrollSyncPatch = bytecodePatch {
                 return v0
             """,
         )
-        fragmentClass.addBridge("voidhackAdapterItemViewType", listOf("I"), "I", 3,
+        fragmentClass.addBridge("applepatchesAdapterItemViewType", listOf("I"), "I", 3,
             """
                 iget-object v0, p0, $activeAdapterField
                 if-eqz v0, :none
@@ -609,11 +609,11 @@ internal val lyricsScrollSyncPatch = bytecodePatch {
                 return v0
             """,
         )
-        fragmentClass.addBridge("voidhackPlaybackLineIndex", emptyList(), "I", 5,
+        fragmentClass.addBridge("applepatchesPlaybackLineIndex", emptyList(), "I", 5,
             """
                 iget-object v0, p0, $songInfoField
                 if-eqz v0, :none
-                invoke-virtual {p0}, $FRAGMENT->voidhackPlaybackPositionMs()J
+                invoke-virtual {p0}, $FRAGMENT->applepatchesPlaybackPositionMs()J
                 move-result-wide v1
                 invoke-static {v0, v1, v2}, $SYNC->findLineIndexForTime(Ljava/lang/Object;J)I
                 move-result v0
@@ -623,7 +623,7 @@ internal val lyricsScrollSyncPatch = bytecodePatch {
                 return v0
             """,
         )
-        fragmentClass.addBridge("voidhackIsAlignedNearTop", listOf("I"), "Z", 5,
+        fragmentClass.addBridge("applepatchesIsAlignedNearTop", listOf("I"), "Z", 5,
             """
                 ${invokeVirtualOrInterface(getRecyclerViewMethod)} {p0}, $getRecyclerViewMethod
                 move-result-object v0
@@ -632,7 +632,7 @@ internal val lyricsScrollSyncPatch = bytecodePatch {
                 if-eqz v1, :no
                 ${invokeVirtualOrInterface(findViewByPositionMethod)} {v1, p1}, $findViewByPositionMethod
                 move-result-object v1
-                invoke-virtual {p0}, $FRAGMENT->voidhackTopOffset()I
+                invoke-virtual {p0}, $FRAGMENT->applepatchesTopOffset()I
                 move-result v2
                 invoke-static {v0, v1, p1, v2}, $SYNC->isViewAlignedNearTop(${VIEW}${VIEW}II)Z
                 move-result v0
@@ -671,7 +671,7 @@ internal val lyricsScrollSyncPatch = bytecodePatch {
         }
 
         val origTapTouchName = tapTouchOnTouch.name
-        tapTouchOnTouch.name = "voidhackNativeOnTouch"
+        tapTouchOnTouch.name = "applepatchesNativeOnTouch"
         tapTouchClass.addBridge(origTapTouchName, listOf(VIEW, MOTION_EVENT), "Z", 11,
             """
                 iget-object v0, p0, $tapFragField
@@ -698,7 +698,7 @@ internal val lyricsScrollSyncPatch = bytecodePatch {
                 return v1
                 :native_touch
                 invoke-static {v0, p1, p2}, $SYNC->onTapTargetTouchBefore(Ljava/lang/Object;${VIEW}${MOTION_EVENT})V
-                invoke-virtual {p0, p1, p2}, $tapTouchType->voidhackNativeOnTouch(${VIEW}${MOTION_EVENT})Z
+                invoke-virtual {p0, p1, p2}, $tapTouchType->applepatchesNativeOnTouch(${VIEW}${MOTION_EVENT})Z
                 move-result v1
                 invoke-static {v0, p1, p2}, $SYNC->onTapTargetTouchAfter(Ljava/lang/Object;${VIEW}${MOTION_EVENT})V
                 return v1
@@ -718,12 +718,12 @@ internal val lyricsScrollSyncPatch = bytecodePatch {
             "invoke-virtual {v$getActionReg}, $MOTION_EVENT->getActionMasked()I",
         )
         val origItemTouchName = itemTouchMethod.name
-        itemTouchMethod.name = "voidhackNativeInterceptTouch"
+        itemTouchMethod.name = "applepatchesNativeInterceptTouch"
         itemTouchClass.addBridge(origItemTouchName, listOf(RECYCLER_VIEW, MOTION_EVENT), "Z", 5,
             """
                 iget-object v0, p0, $itemTouchFragField
                 invoke-static {v0, p2}, $SYNC->onRecyclerTouchBefore(Ljava/lang/Object;${MOTION_EVENT})V
-                invoke-virtual {p0, p1, p2}, ${itemTouchClass.type}->voidhackNativeInterceptTouch(${RECYCLER_VIEW}${MOTION_EVENT})Z
+                invoke-virtual {p0, p1, p2}, ${itemTouchClass.type}->applepatchesNativeInterceptTouch(${RECYCLER_VIEW}${MOTION_EVENT})Z
                 move-result v1
                 invoke-static {v0, p2}, $SYNC->onRecyclerTouchAfter(Ljava/lang/Object;${MOTION_EVENT})V
                 return v1
@@ -732,10 +732,10 @@ internal val lyricsScrollSyncPatch = bytecodePatch {
 
         // 10. Hook L.a(RecyclerView, int)V.
         val origScrollName = scrollMethod.name
-        scrollMethod.name = "voidhackNativeScrollStateChanged"
+        scrollMethod.name = "applepatchesNativeScrollStateChanged"
         scrollClass.addBridge(origScrollName, listOf(RECYCLER_VIEW, "I"), "V", 4,
             """
-                invoke-virtual {p0, p1, p2}, ${scrollClass.type}->voidhackNativeScrollStateChanged(${RECYCLER_VIEW}I)V
+                invoke-virtual {p0, p1, p2}, ${scrollClass.type}->applepatchesNativeScrollStateChanged(${RECYCLER_VIEW}I)V
                 iget-object v0, p0, $scrollFragField
                 invoke-static {v0, p2}, $SYNC->onScrollStateChanged(Ljava/lang/Object;I)V
                 return-void
@@ -744,12 +744,12 @@ internal val lyricsScrollSyncPatch = bytecodePatch {
 
         // 11. Hook K.b(int, int)V and K.a(int)V.
         val origActiveLineName = activeLineMethod.name
-        activeLineMethod.name = "voidhackNativeActiveLineChanged"
+        activeLineMethod.name = "applepatchesNativeActiveLineChanged"
         callbackClass.addBridge(origActiveLineName, listOf("I", "I"), "V", 4,
             """
                 iget-object v0, p0, $callbackFragField
                 invoke-static {v0, p1, p2}, $SYNC->beforeActiveLineUpdate(Ljava/lang/Object;II)V
-                invoke-virtual {p0, p1, p2}, ${callbackClass.type}->voidhackNativeActiveLineChanged(II)V
+                invoke-virtual {p0, p1, p2}, ${callbackClass.type}->applepatchesNativeActiveLineChanged(II)V
                 invoke-static {v0, p1, p2}, $SYNC->afterActiveLineUpdate(Ljava/lang/Object;II)V
                 return-void
             """,
@@ -764,10 +764,10 @@ internal val lyricsScrollSyncPatch = bytecodePatch {
 
         // 12. Hook H.onWindowFocusChanged(boolean)V.
         val origWindowFocusName = windowFocusMethod.name
-        windowFocusMethod.name = "voidhackNativeWindowFocusChanged"
+        windowFocusMethod.name = "applepatchesNativeWindowFocusChanged"
         windowFocusClass.addBridge(origWindowFocusName, listOf("Z"), "V", 3,
             """
-                invoke-virtual {p0, p1}, ${windowFocusClass.type}->voidhackNativeWindowFocusChanged(Z)V
+                invoke-virtual {p0, p1}, ${windowFocusClass.type}->applepatchesNativeWindowFocusChanged(Z)V
                 iget-object v0, p0, $windowFocusFragField
                 invoke-static {v0, p1}, $SYNC->onWindowFocusChanged(Ljava/lang/Object;Z)V
                 return-void
@@ -781,20 +781,20 @@ internal val lyricsScrollSyncPatch = bytecodePatch {
         )
 
         val origPlaybackStateName = playbackStateMethod.name
-        playbackStateMethod.name = "voidhackNativePlaybackStateChanged"
+        playbackStateMethod.name = "applepatchesNativePlaybackStateChanged"
         fragmentClass.addBridge(origPlaybackStateName, listOf("I"), "V", 2,
             """
-                invoke-virtual {p0, p1}, $FRAGMENT->voidhackNativePlaybackStateChanged(I)V
+                invoke-virtual {p0, p1}, $FRAGMENT->applepatchesNativePlaybackStateChanged(I)V
                 invoke-static {p0}, $SYNC->onPlaybackStateChanged(Ljava/lang/Object;)V
                 return-void
             """,
         )
 
         val onResume = fragmentClass.methods.single { it.name == "onResume" && it.parameterTypes.isEmpty() }
-        onResume.name = "voidhackNativeOnResume"
+        onResume.name = "applepatchesNativeOnResume"
         fragmentClass.addBridge("onResume", emptyList(), "V", 1,
             """
-                invoke-virtual {p0}, $FRAGMENT->voidhackNativeOnResume()V
+                invoke-virtual {p0}, $FRAGMENT->applepatchesNativeOnResume()V
                 invoke-static {p0}, $SYNC->onBecameVisible(Ljava/lang/Object;)V
                 return-void
             """,
@@ -807,10 +807,10 @@ internal val lyricsScrollSyncPatch = bytecodePatch {
         )
 
         val onHiddenChanged = fragmentClass.methods.single { it.name == "onHiddenChanged" && it.parameterTypes == listOf("Z") }
-        onHiddenChanged.name = "voidhackNativeOnHiddenChanged"
+        onHiddenChanged.name = "applepatchesNativeOnHiddenChanged"
         fragmentClass.addBridge("onHiddenChanged", listOf("Z"), "V", 2,
             """
-                invoke-virtual {p0, p1}, $FRAGMENT->voidhackNativeOnHiddenChanged(Z)V
+                invoke-virtual {p0, p1}, $FRAGMENT->applepatchesNativeOnHiddenChanged(Z)V
                 if-eqz p1, :shown
                 invoke-static {p0}, $SYNC->onBecameHidden(Ljava/lang/Object;)V
                 return-void

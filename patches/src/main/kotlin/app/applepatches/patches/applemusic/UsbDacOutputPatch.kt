@@ -12,14 +12,14 @@ import com.android.tools.smali.dexlib2.AccessFlags
 
 private val usbDacResources = resourcePatch {
     execute {
-        // Bundle userspace USB Audio Class native driver (libvoidhack_usb_audio.so) for every ABI in the APK.
+        // Bundle userspace USB Audio Class native driver (libapplepatches_usb_audio.so) for every ABI in the APK.
         listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86").forEach { abi ->
             if (listApkEntries("lib/$abi/").isNotEmpty()) {
-                val resPath = "/applemusic/usb-audio/jni/$abi/libvoidhack_usb_audio.so"
+                val resPath = "/applemusic/usb-audio/jni/$abi/libapplepatches_usb_audio.so"
                 checkNotNull(UsbSinkConfigure::class.java.getResourceAsStream(resPath)) {
                     "Missing bundled USB audio native library $resPath."
                 }.use { input ->
-                    get("lib/$abi/libvoidhack_usb_audio.so", false).outputStream().use { input.copyTo(it) }
+                    get("lib/$abi/libapplepatches_usb_audio.so", false).outputStream().use { input.copyTo(it) }
                 }
             }
         }
@@ -29,7 +29,7 @@ private val usbDacResources = resourcePatch {
         checkNotNull(UsbSinkConfigure::class.java.getResourceAsStream(noticePath)) {
             "Missing bundled notice $noticePath."
         }.use { input ->
-            get("assets/voidhack/quality/LICENSE-DecentUsbAudio.txt", false).outputStream().use { input.copyTo(it) }
+            get("assets/applepatches/quality/LICENSE-DecentUsbAudio.txt", false).outputStream().use { input.copyTo(it) }
         }
     }
 }
@@ -167,7 +167,7 @@ val usbDacOutputPatch = bytecodePatch(
         val configClass = UsbSinkConfigCreateAudioTrackV21.classDef
         val createTrackMethod = UsbSinkConfigCreateAudioTrackV21.method
         configClass.addQualityHelperMethod(
-            name = "voidhackTryCreateBitPerfectTrack",
+            name = "applepatchesTryCreateBitPerfectTrack",
             parameters = listOf("Z", EXO_AUDIO_ATTRS, "I"),
             returnType = "Landroid/media/AudioTrack;",
             registers = 12,
@@ -198,14 +198,14 @@ val usbDacOutputPatch = bytecodePatch(
         createTrackMethod.addInstructionsWithLabels(
             0,
             """
-                invoke-direct/range {p0 .. p3}, $SINK_CONFIG->voidhackTryCreateBitPerfectTrack(Z${EXO_AUDIO_ATTRS}I)Landroid/media/AudioTrack;
+                invoke-direct/range {p0 .. p3}, $SINK_CONFIG->applepatchesTryCreateBitPerfectTrack(Z${EXO_AUDIO_ATTRS}I)Landroid/media/AudioTrack;
                 move-result-object v0
-                if-nez v0, :voidhack_return_bp
-                goto :voidhack_native_track
-                :voidhack_return_bp
+                if-nez v0, :applepatches_return_bp
+                goto :applepatches_native_track
+                :applepatches_return_bp
                 return-object v0
             """,
-            ExternalLabel("voidhack_native_track", createTrackMethod.getInstruction(0)),
+            ExternalLabel("applepatches_native_track", createTrackMethod.getInstruction(0)),
         )
 
         UsbSinkWriteNonBlockingV21.method.addInstructions(
@@ -219,7 +219,7 @@ val usbDacOutputPatch = bytecodePatch(
 
         val sinkClass = UsbSinkHandleBuffer.classDef
         sinkClass.addQualityHelperMethod(
-            name = "voidhackHandleDirectOrReconfigure",
+            name = "applepatchesHandleDirectOrReconfigure",
             parameters = listOf("Ljava/nio/ByteBuffer;", "J"),
             returnType = "I",
             registers = 9,
@@ -252,17 +252,17 @@ val usbDacOutputPatch = bytecodePatch(
         handleBufferMethod.addInstructionsWithLabels(
             0,
             """
-                invoke-direct/range {p0 .. p3}, $DEFAULT_AUDIO_SINK->voidhackHandleDirectOrReconfigure(Ljava/nio/ByteBuffer;J)I
+                invoke-direct/range {p0 .. p3}, $DEFAULT_AUDIO_SINK->applepatchesHandleDirectOrReconfigure(Ljava/nio/ByteBuffer;J)I
                 move-result v0
-                if-ltz v0, :voidhack_native_handle_buffer
-                if-eqz v0, :voidhack_hb_false
+                if-ltz v0, :applepatches_native_handle_buffer
+                if-eqz v0, :applepatches_hb_false
                 const/4 v0, 0x1
                 return v0
-                :voidhack_hb_false
+                :applepatches_hb_false
                 const/4 v0, 0x0
                 return v0
             """,
-            ExternalLabel("voidhack_native_handle_buffer", handleBufferMethod.getInstruction(0)),
+            ExternalLabel("applepatches_native_handle_buffer", handleBufferMethod.getInstruction(0)),
         )
 
         // 3. Userspace USB Direct lifecycle, playback clock, EOS, and AUDIO_BECOMING_NOISY suppression.
@@ -272,12 +272,12 @@ val usbDacOutputPatch = bytecodePatch(
             """
                 invoke-static {p0}, $USB_DIRECT_ENGINE->isActiveForSink(Ljava/lang/Object;)Z
                 move-result v0
-                if-eqz v0, :voidhack_native_pos
+                if-eqz v0, :applepatches_native_pos
                 invoke-static {p0, p1}, $USB_DIRECT_ENGINE->getCurrentPositionUs(Ljava/lang/Object;Z)J
                 move-result-wide v0
                 return-wide v0
             """,
-            ExternalLabel("voidhack_native_pos", getPosMethod.getInstruction(0)),
+            ExternalLabel("applepatches_native_pos", getPosMethod.getInstruction(0)),
         )
 
         val hasPendingMethod = UsbSinkHasPendingData.method
@@ -286,15 +286,15 @@ val usbDacOutputPatch = bytecodePatch(
             """
                 invoke-static {p0}, $USB_DIRECT_ENGINE->tryHasPendingData(Ljava/lang/Object;)I
                 move-result v0
-                if-ltz v0, :voidhack_native_pending
-                if-eqz v0, :voidhack_pending_false
+                if-ltz v0, :applepatches_native_pending
+                if-eqz v0, :applepatches_pending_false
                 const/4 v0, 0x1
                 return v0
-                :voidhack_pending_false
+                :applepatches_pending_false
                 const/4 v0, 0x0
                 return v0
             """,
-            ExternalLabel("voidhack_native_pending", hasPendingMethod.getInstruction(0)),
+            ExternalLabel("applepatches_native_pending", hasPendingMethod.getInstruction(0)),
         )
 
         val isEndedMethod = UsbSinkIsEnded.method
@@ -303,15 +303,15 @@ val usbDacOutputPatch = bytecodePatch(
             """
                 invoke-static {p0}, $USB_DIRECT_ENGINE->tryIsEnded(Ljava/lang/Object;)I
                 move-result v0
-                if-ltz v0, :voidhack_native_ended
-                if-eqz v0, :voidhack_ended_false
+                if-ltz v0, :applepatches_native_ended
+                if-eqz v0, :applepatches_ended_false
                 const/4 v0, 0x1
                 return v0
-                :voidhack_ended_false
+                :applepatches_ended_false
                 const/4 v0, 0x0
                 return v0
             """,
-            ExternalLabel("voidhack_native_ended", isEndedMethod.getInstruction(0)),
+            ExternalLabel("applepatches_native_ended", isEndedMethod.getInstruction(0)),
         )
 
         val playToEosMethod = UsbSinkPlayToEndOfStream.method
@@ -320,10 +320,10 @@ val usbDacOutputPatch = bytecodePatch(
             """
                 invoke-static {p0}, $USB_DIRECT_ENGINE->tryPlayToEndOfStream(Ljava/lang/Object;)Z
                 move-result v0
-                if-eqz v0, :voidhack_native_eos
+                if-eqz v0, :applepatches_native_eos
                 return-void
             """,
-            ExternalLabel("voidhack_native_eos", playToEosMethod.getInstruction(0)),
+            ExternalLabel("applepatches_native_eos", playToEosMethod.getInstruction(0)),
         )
 
         UsbSinkPlay.method.addInstruction(
@@ -352,7 +352,7 @@ val usbDacOutputPatch = bytecodePatch(
 
         val noisyClass = UsbNoisyReceiverOnReceive.classDef
         val noisyReceiveMethod = UsbNoisyReceiverOnReceive.method
-        val nativeOnReceiveName = "voidhackNativeOnReceive"
+        val nativeOnReceiveName = "applepatchesNativeOnReceive"
         noisyReceiveMethod.name = nativeOnReceiveName
         noisyClass.addQualityHelperMethod(
             name = "onReceive",

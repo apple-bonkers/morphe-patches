@@ -168,10 +168,10 @@ private fun blockDeferredRecipeWrite(method: MutableMethod) {
             move-result-object $scratchReg
             invoke-static/range {$scratchReg .. $scratchReg}, $HOOK->isDeferredRecipeVersion(Ljava/lang/String;)Z
             move-result $scratchReg
-            if-eqz $scratchReg, :voidhack_allow_recipe
+            if-eqz $scratchReg, :applepatches_allow_recipe
             return-void
         """,
-        ExternalLabel("voidhack_allow_recipe", method.getInstruction(sgetIdx)),
+        ExternalLabel("applepatches_allow_recipe", method.getInstruction(sgetIdx)),
     )
 }
 
@@ -323,17 +323,17 @@ private fun blockDeferredRecipeAutoGeneration(method: MutableMethod) {
     method.addInstructionsWithLabels(
         0,
         """
-            if-nez p2, :voidhack_check_recipe_version
+            if-nez p2, :applepatches_check_recipe_version
             return-void
-            :voidhack_check_recipe_version
+            :applepatches_check_recipe_version
             invoke-virtual/range {p2 .. p2}, $COVER_ARTWORK_RECIPE->getVersion()Ljava/lang/String;
             move-result-object v0
             invoke-static {v0}, $HOOK->isDeferredRecipeVersion(Ljava/lang/String;)Z
             move-result v0
-            if-eqz v0, :voidhack_allow_recipe_cover
+            if-eqz v0, :applepatches_allow_recipe_cover
             return-void
         """,
-        ExternalLabel("voidhack_allow_recipe_cover", method.getInstruction(0)),
+        ExternalLabel("applepatches_allow_recipe_cover", method.getInstruction(0)),
     )
 }
 

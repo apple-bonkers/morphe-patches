@@ -109,7 +109,7 @@ internal val karaokePronunciationPatch = bytecodePatch {
             null,
             MutableMethodImplementation(11),
         ).toMutable()
-        wordLayout.name = "voidhackLayoutKaraokeWords"
+        wordLayout.name = "applepatchesLayoutKaraokeWords"
         wrapper.addInstructions(
             0,
             """
@@ -139,7 +139,7 @@ internal val karaokePronunciationPatch = bytecodePatch {
             null,
             MutableMethodImplementation(5),
         ).toMutable()
-        updateLines.name = "voidhackUpdateKaraokeLines"
+        updateLines.name = "applepatchesUpdateKaraokeLines"
         lineWrapper.addInstructions(
             0,
             """

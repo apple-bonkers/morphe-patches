@@ -5,7 +5,7 @@ package app.applepatches.extension.applemusic.quality;
  * permission reconciliation, and pause-on-unplug handling.
  */
 final class UsbDirectLifecyclePolicy {
-    // Linux asm-generic errno values returned negated by libvoidhack_usb_audio.so on USB unplug.
+    // Linux asm-generic errno values returned negated by libapplepatches_usb_audio.so on USB unplug.
     static final int ERRNO_ENODEV = 19;
     static final int ERRNO_ESHUTDOWN = 108;
 

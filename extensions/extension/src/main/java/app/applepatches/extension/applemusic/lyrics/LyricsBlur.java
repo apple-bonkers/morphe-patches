@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 public final class LyricsBlur {
-    private static final String PREFS_NAME = "voidhack_lyrics_blur";
+    private static final String PREFS_NAME = "applepatches_lyrics_blur";
     private static final String ENABLED = "enabled";
     private static final int SCROLL_IDLE = 0;
     private static final int SCROLL_DRAGGING = 1;

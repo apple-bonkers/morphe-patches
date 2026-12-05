@@ -19,7 +19,7 @@ import java.util.WeakHashMap;
  */
 public final class PlayerActionRow {
     public interface TranslationsHost {
-        void voidhackOpenTranslationsMenu(View anchor);
+        void applepatchesOpenTranslationsMenu(View anchor);
     }
 
     private static final Set<ImageView> BOUND_BUTTONS =
@@ -41,7 +41,7 @@ public final class PlayerActionRow {
     /** Binds the extra action buttons on Song and Up Next pages when the 5-button layout is active. */
     public static void bindPage(View root) {
         if (root == null) return;
-        View view = namedView(root, "voidhack_translations_button");
+        View view = namedView(root, "applepatches_translations_button");
         if (!(view instanceof ImageView button)) return;
 
         BOUND_BUTTONS.add(button);
@@ -152,7 +152,7 @@ public final class PlayerActionRow {
         TranslationsHost host = activeHost.get();
         if (host == null) return;
         try {
-            host.voidhackOpenTranslationsMenu(anchor);
+            host.applepatchesOpenTranslationsMenu(anchor);
         } catch (Throwable ignored) {
         }
     }

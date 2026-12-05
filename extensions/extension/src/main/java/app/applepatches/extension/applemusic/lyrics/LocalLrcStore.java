@@ -19,7 +19,7 @@ import java.util.Set;
  */
 final class LocalLrcStore {
     private static final String TAG = "AppleMusicLrclib";
-    private static final String DIR_NAME = "voidhack_local_lrc";
+    private static final String DIR_NAME = "applepatches_local_lrc";
 
     private LocalLrcStore() {}
 

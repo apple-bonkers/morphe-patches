@@ -32,7 +32,7 @@ private const val SCORE = "Lcom/google/android/exoplayer2/trackselection/Default
 private const val LIST = "Ljava/util/ArrayList;"
 private const val SPATIAL = "Lapp/applepatches/extension/applemusic/quality/SpatialRenditions;"
 private const val SONG = "Lcom/apple/android/music/playback/model/PlayerMediaItem;"
-private const val PREFER_BINAURAL = "$BINAURAL->voidhackPreferBinaural($CONTEXT)Z"
+private const val PREFER_BINAURAL = "$BINAURAL->applepatchesPreferBinaural($CONTEXT)Z"
 
 private object MusicAudioSettings : Fingerprint(
     definingClass = "Lcom/apple/android/music/settings2/model/SettingsViewModel;",
@@ -85,7 +85,7 @@ internal fun BytecodePatchContext.installBinauralSettings() {
 private fun BytecodePatchContext.requestBinauralStreams() {
     val extension = mutableClassDefBy(BINAURAL)
     extension.addQualityHelperMethod(
-        "voidhackPreferBinaural", listOf(CONTEXT), "Z", 2, AccessFlags.PUBLIC.value or AccessFlags.STATIC.value,
+        "applepatchesPreferBinaural", listOf(CONTEXT), "Z", 2, AccessFlags.PUBLIC.value or AccessFlags.STATIC.value,
         """
             invoke-interface {p0}, $CONTEXT->canMakeNetworkRequestWithCurrentConditions()Z
             move-result v0
@@ -167,7 +167,7 @@ private fun BytecodePatchContext.selectBinauralTracks() {
         it.name == "getFormatSupport" && it.parameterTypes == listOf("I") && it.returnType == "I"
     }
     selector.addQualityHelperMethod(
-        "voidhackFindBinauralGroup", listOf(GROUPS, "[[I", PARAMS, LIST), "I", 12, AccessFlags.PRIVATE.value,
+        "applepatchesFindBinauralGroup", listOf(GROUPS, "[[I", PARAMS, LIST), "I", 12, AccessFlags.PRIVATE.value,
         """
             const/4 v4, 0
             :group
@@ -218,7 +218,7 @@ private fun BytecodePatchContext.selectBinauralTracks() {
     )
 
     selector.addQualityHelperMethod(
-        "voidhackChooseBinauralGroup", listOf(SONG, LIST, "I", "Z"), "I", 8, AccessFlags.PRIVATE.value,
+        "applepatchesChooseBinauralGroup", listOf(SONG, LIST, "I", "Z"), "I", 8, AccessFlags.PRIVATE.value,
         """
             iget-object v0, p0, $SELECTOR->playerContext:$CONTEXT
             invoke-static {v0}, $PREFER_BINAURAL
@@ -273,9 +273,9 @@ private fun BytecodePatchContext.selectBinauralTracks() {
     check(start.opcode == Opcode.MOVE && (start as OneRegisterInstruction).registerA == loopIndex)
     check(select.instructions[initialize + 1].opcode == Opcode.IGET && select.instructions[initialize + 2].opcode == Opcode.IF_GE)
     select.addInstructionsWithLabels(initialize, """
-        invoke-direct {p0, p1, p2, p3, v$list}, $SELECTOR->voidhackFindBinauralGroup(${GROUPS}[[I$PARAMS$LIST)I
+        invoke-direct {p0, p1, p2, p3, v$list}, $SELECTOR->applepatchesFindBinauralGroup(${GROUPS}[[I$PARAMS$LIST)I
         move-result v$loopIndex
-        invoke-direct {p0, v$itemRegister, v$list, v$loopIndex, v$downloaded}, $SELECTOR->voidhackChooseBinauralGroup($SONG${LIST}IZ)I
+        invoke-direct {p0, v$itemRegister, v$list, v$loopIndex, v$downloaded}, $SELECTOR->applepatchesChooseBinauralGroup($SONG${LIST}IZ)I
         move-result v$loopIndex
         if-ltz v$loopIndex, :native
         const/4 v$downloaded, 0
@@ -288,7 +288,7 @@ private fun BytecodePatchContext.reportPlayingRendition() {
     val item = "Lcom/apple/android/music/playback/model/PlayerQueueItem;"
     val media = "Lcom/apple/android/music/playback/model/PlayerMediaItem;"
     player.addQualityHelperMethod(
-        "voidhackReportCurrentItem", emptyList(), "V", 6, AccessFlags.PRIVATE.value,
+        "applepatchesReportCurrentItem", emptyList(), "V", 6, AccessFlags.PRIVATE.value,
         """
             const/4 v4, 0
             const-wide/16 v0, -1
@@ -326,7 +326,7 @@ private fun BytecodePatchContext.reportPlayingRendition() {
             if (instruction.opcode != Opcode.IPUT_OBJECT ||
                 (instruction as ReferenceInstruction).reference != currentItemField) continue
             val owner = (instruction as TwoRegisterInstruction).registerB
-            method.addInstruction(index + 1, "invoke-direct/range {v$owner .. v$owner}, $EXO_PLAYER->voidhackReportCurrentItem()V")
+            method.addInstruction(index + 1, "invoke-direct/range {v$owner .. v$owner}, $EXO_PLAYER->applepatchesReportCurrentItem()V")
             currentItemWrites++
         }
     }

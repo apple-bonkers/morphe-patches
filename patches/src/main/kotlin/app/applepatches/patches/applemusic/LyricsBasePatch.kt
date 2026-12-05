@@ -28,7 +28,7 @@ internal const val PLAYBACK_ITEM = "Lcom/apple/android/music/model/PlaybackItem;
 internal const val SONG_INFO_PTR = "Lcom/apple/android/music/ttml/javanative/model/SongInfo\$SongInfoPtr;"
 internal const val LYRICS_VM = "Lcom/apple/android/music/player/viewmodel/PlayerLyricsViewModel;"
 internal const val LYRICS_FRAGMENT = "Lcom/apple/android/music/player/fragment/PlayerLyricsViewFragment;"
-internal const val NATIVE_RENDER_LYRICS = "voidhackNativeRenderLyrics"
+internal const val NATIVE_RENDER_LYRICS = "applepatchesNativeRenderLyrics"
 
 internal fun BytecodePatchContext.enableLyricsFeature(methodName: String) {
     val method = mutableClassDefBy(LYRICS_FEATURES).methods.single {
@@ -109,9 +109,9 @@ internal val lyricsBasePatch = bytecodePatch {
             """
                 invoke-static {p0, p1}, $LYRICS_CONTROLLER->onLoadLyrics(Ljava/lang/Object;Ljava/lang/Object;)Z
                 move-result v0
-                if-eqz v0, :voidhack_continue_load
+                if-eqz v0, :applepatches_continue_load
                 return-void
-                :voidhack_continue_load
+                :applepatches_continue_load
                 nop
             """,
         )
@@ -170,12 +170,12 @@ internal val lyricsBasePatch = bytecodePatch {
                     check-cast ${fmtReg(firstReg)}, $SONG_INFO_PTR
                     invoke-static {${fmtReg(vmReg)}, ${fmtReg(firstReg)}, ${fmtReg(secondReg)}}, $LYRICS_CONTROLLER->onNativeLyricsResult(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Throwable;)Z
                     move-result v$scratchReg
-                    if-eqz v$scratchReg, :voidhack_emit_native
-                    goto :voidhack_skip_emit
-                    :voidhack_emit_native
+                    if-eqz v$scratchReg, :applepatches_emit_native
+                    goto :applepatches_skip_emit
+                    :applepatches_emit_native
                     nop
                 """,
-                ExternalLabel("voidhack_skip_emit", targetAfterEmit),
+                ExternalLabel("applepatches_skip_emit", targetAfterEmit),
             )
         }
 

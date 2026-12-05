@@ -63,7 +63,7 @@ import java.util.function.UnaryOperator;
 final class LyricsEditorPage {
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(r -> {
-        Thread t = new Thread(r, "VoidhackLyricsEditor");
+        Thread t = new Thread(r, "ApplepatchesLyricsEditor");
         t.setDaemon(true);
         return t;
     });

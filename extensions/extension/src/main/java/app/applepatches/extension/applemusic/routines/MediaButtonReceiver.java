@@ -15,7 +15,7 @@ import android.util.Log;
 import android.view.KeyEvent;
 
 public final class MediaButtonReceiver extends BroadcastReceiver {
-    private static final String TAG = "VoidhackMediaButton";
+    private static final String TAG = "ApplepatchesMediaButton";
     private static final String PLAYBACK_SERVICE =
             "com.apple.android.music.player.MediaPlaybackService";
     private static final long CONNECTION_TIMEOUT_MS = 5_000;

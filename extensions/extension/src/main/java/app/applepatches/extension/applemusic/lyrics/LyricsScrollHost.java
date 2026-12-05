@@ -5,49 +5,49 @@ package app.applepatches.extension.applemusic.lyrics;
  * so scroll/sync recovery logic avoids runtime reflection on obfuscated Apple Music members.
  */
 public interface LyricsScrollHost {
-    boolean voidhackIsSyncedLyrics();
+    boolean applepatchesIsSyncedLyrics();
 
-    boolean voidhackIsPlaying();
+    boolean applepatchesIsPlaying();
 
-    long voidhackPlaybackPositionMs();
+    long applepatchesPlaybackPositionMs();
 
-    boolean voidhackIsUiActive();
+    boolean applepatchesIsUiActive();
 
-    int voidhackScrollState();
+    int applepatchesScrollState();
 
-    int voidhackFirstVisiblePosition();
+    int applepatchesFirstVisiblePosition();
 
-    int voidhackLastVisiblePosition();
+    int applepatchesLastVisiblePosition();
 
-    int voidhackActiveLineStart();
+    int applepatchesActiveLineStart();
 
-    int voidhackActiveLineEnd();
+    int applepatchesActiveLineEnd();
 
-    boolean voidhackIsScrolledAway();
+    boolean applepatchesIsScrolledAway();
 
-    boolean voidhackIsSharePending();
+    boolean applepatchesIsSharePending();
 
-    boolean voidhackIsPossibleShare();
+    boolean applepatchesIsPossibleShare();
 
-    void voidhackClearSharePending();
+    void applepatchesClearSharePending();
 
-    void voidhackClearShareLock();
+    void applepatchesClearShareLock();
 
-    void voidhackSetScrolledAway(boolean scrolledAway);
+    void applepatchesSetScrolledAway(boolean scrolledAway);
 
-    void voidhackSetForceSync(boolean forceSync);
+    void applepatchesSetForceSync(boolean forceSync);
 
-    void voidhackSnapToSyncedPosition(int adapterPosition, int activeLineEnd, boolean setForceSync);
+    void applepatchesSnapToSyncedPosition(int adapterPosition, int activeLineEnd, boolean setForceSync);
 
-    void voidhackEnsureLyricsTimerRunning();
+    void applepatchesEnsureLyricsTimerRunning();
 
-    int voidhackLineToAdapterPosition(int lineIndex);
+    int applepatchesLineToAdapterPosition(int lineIndex);
 
-    int voidhackAdapterItemCount();
+    int applepatchesAdapterItemCount();
 
-    int voidhackAdapterItemViewType(int position);
+    int applepatchesAdapterItemViewType(int position);
 
-    int voidhackPlaybackLineIndex();
+    int applepatchesPlaybackLineIndex();
 
-    boolean voidhackIsAlignedNearTop(int adapterPosition);
+    boolean applepatchesIsAlignedNearTop(int adapterPosition);
 }

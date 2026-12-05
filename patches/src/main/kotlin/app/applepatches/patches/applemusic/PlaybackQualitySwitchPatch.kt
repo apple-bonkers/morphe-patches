@@ -38,7 +38,7 @@ private const val EXO_PLAYER_API = "Lcom/google/android/exoplayer2/Player;"
 private const val QUEUE = "Lcom/apple/android/music/playback/queue/PlaybackQueueManager;"
 private const val QUEUE_UPDATE = "Lcom/apple/android/music/playback/queue/PlaybackQueueUpdate;"
 private const val READ_MODE = "$SWITCH->mode()I"
-private const val APPLY_MODE = "$EXO_PLAYER->voidhackApplyQualityModeIfNeeded()Z"
+private const val APPLY_MODE = "$EXO_PLAYER->applepatchesApplyQualityModeIfNeeded()Z"
 private const val MODE_BEST_QUALITY = 1
 private const val MODE_ATMOS = 2
 
@@ -161,7 +161,7 @@ val playbackQualitySwitchPatch = bytecodePatch(
 
         val playerContext = mutableClassDefBy(BASE_CONTEXT)
         playerContext.addQualityHelperMethod(
-            name = "voidhackGetPlaybackAtmosState",
+            name = "applepatchesGetPlaybackAtmosState",
             parameters = listOf(PLAYBACK_PREFERENCES),
             returnType = ATMOS_STATE,
             registers = 3,
@@ -196,7 +196,7 @@ val playbackQualitySwitchPatch = bytecodePatch(
             method.replaceInstruction(
                 index,
                 "invoke-static/range {v$register .. v$register}, " +
-                    "$BASE_CONTEXT->voidhackGetPlaybackAtmosState($PLAYBACK_PREFERENCES)$ATMOS_STATE",
+                    "$BASE_CONTEXT->applepatchesGetPlaybackAtmosState($PLAYBACK_PREFERENCES)$ATMOS_STATE",
             )
         }
         val getQuality = playerContext.methods.single {
@@ -226,7 +226,7 @@ val playbackQualitySwitchPatch = bytecodePatch(
 
         val exoClass = ExoPreparePlayer.classDef
         val preparedMode = ImmutableField(
-            EXO_PLAYER, "voidhackPreparedQualityMode", "I", AccessFlags.PRIVATE.value, null, null, null,
+            EXO_PLAYER, "applepatchesPreparedQualityMode", "I", AccessFlags.PRIVATE.value, null, null, null,
         ).toMutable()
         exoClass.instanceFields.add(preparedMode)
         ExoPreparePlayer.method.addInstructions(
@@ -251,7 +251,7 @@ val playbackQualitySwitchPatch = bytecodePatch(
 
         // The native invalidation keeps the prepared playing period, so changing modes needs a new source.
         exoClass.addQualityHelperMethod(
-            name = "voidhackApplyQualityModeIfNeeded",
+            name = "applepatchesApplyQualityModeIfNeeded",
             parameters = emptyList(),
             returnType = "Z",
             registers = 6,
@@ -286,7 +286,7 @@ val playbackQualitySwitchPatch = bytecodePatch(
             """,
         )
         exoClass.addQualityHelperMethod(
-            name = "voidhackRefreshPlaybackQuality",
+            name = "applepatchesRefreshPlaybackQuality",
             parameters = emptyList(),
             returnType = "V",
             registers = 2,
@@ -304,7 +304,7 @@ val playbackQualitySwitchPatch = bytecodePatch(
         )
         queueUpdate.replaceInstruction(
             invalidateIndex,
-            "invoke-direct/range {p0 .. p0}, $EXO_PLAYER->voidhackRefreshPlaybackQuality()V",
+            "invoke-direct/range {p0 .. p0}, $EXO_PLAYER->applepatchesRefreshPlaybackQuality()V",
         )
 
         // A change made while the player was preparing is retried once it reaches STATE_READY.
@@ -355,12 +355,12 @@ private fun BytecodePatchContext.installDownloadFallback() {
     }
     val nativeLookup = (request.instructions[downloadLookup] as ReferenceInstruction).reference
     val downloadMode = ImmutableField(
-        ASSET_REQUEST, "voidhackDownloadLookupState", "I", AccessFlags.PRIVATE.value, null, null, null,
+        ASSET_REQUEST, "applepatchesDownloadLookupState", "I", AccessFlags.PRIVATE.value, null, null, null,
     ).toMutable()
     requestClass.instanceFields.add(downloadMode)
 
     requestClass.addQualityHelperMethod(
-        name = "voidhackFindDownloadedAudio",
+        name = "applepatchesFindDownloadedAudio",
         parameters = listOf(MEDIA_ITEM, "I", "I"),
         returnType = ASSET_INFO,
         registers = 6,
@@ -400,9 +400,9 @@ private fun BytecodePatchContext.installDownloadFallback() {
         .joinToString(", ") { "v$it" }
     request.replaceInstruction(
         downloadLookup,
-        "invoke-direct {$args}, $ASSET_REQUEST->voidhackFindDownloadedAudio(${MEDIA_ITEM}II)$ASSET_INFO",
+        "invoke-direct {$args}, $ASSET_REQUEST->applepatchesFindDownloadedAudio(${MEDIA_ITEM}II)$ASSET_INFO",
     )
-    request.name = "voidhackRequestSubscriptionAsset"
+    request.name = "applepatchesRequestSubscriptionAsset"
     requestClass.addQualityHelperMethod(
         name = "requestAsset",
         parameters = emptyList(),
@@ -440,7 +440,7 @@ private fun BytecodePatchContext.pinHighestQuality() {
     val index = select.callIndex(PLAYER_CONTEXT, "isBitStreamSwitchingEnabled", emptyList(), "Z")
     val register = (select.instructions[index] as FiveRegisterInstruction).registerC
     selector.addQualityHelperMethod(
-        name = "voidhackAllowAdaptiveQuality",
+        name = "applepatchesAllowAdaptiveQuality",
         parameters = listOf(PLAYER_CONTEXT),
         returnType = "Z",
         registers = 3,
@@ -460,6 +460,6 @@ private fun BytecodePatchContext.pinHighestQuality() {
     )
     select.replaceInstruction(
         index,
-        "invoke-static/range {v$register .. v$register}, $TRACK_SELECTOR->voidhackAllowAdaptiveQuality($PLAYER_CONTEXT)Z",
+        "invoke-static/range {v$register .. v$register}, $TRACK_SELECTOR->applepatchesAllowAdaptiveQuality($PLAYER_CONTEXT)Z",
     )
 }

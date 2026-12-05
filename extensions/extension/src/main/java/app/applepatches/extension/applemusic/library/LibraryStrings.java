@@ -24,11 +24,11 @@ final class LibraryStrings {
     }
 
     static String text(Context context, String name, Object... arguments) {
-        return resources(context).getString(id(context, "string", "voidhack_library_" + name), arguments);
+        return resources(context).getString(id(context, "string", "applepatches_library_" + name), arguments);
     }
 
     static String quantity(Context context, String name, int count) {
-        return resources(context).getQuantityString(id(context, "plurals", "voidhack_library_" + name), count, count);
+        return resources(context).getQuantityString(id(context, "plurals", "applepatches_library_" + name), count, count);
     }
 
     static String counts(Context context, LibraryBackup backup) {

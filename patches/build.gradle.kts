@@ -56,7 +56,7 @@ val kuromojiNoticeResources = tasks.register<Sync>("kuromojiNoticeResources") {
 sourceSets["main"].resources.srcDir(kuromojiNoticeResources)
 
 val compileUsbAudioNative = tasks.register("compileUsbAudioNative") {
-    val sourceFile = layout.projectDirectory.file("src/main/native/usb-audio/voidhack_usb_audio.c")
+    val sourceFile = layout.projectDirectory.file("src/main/native/usb-audio/applepatches_usb_audio.c")
     val outputRoot = layout.buildDirectory.dir("generated/usbAudioNative")
     inputs.file(sourceFile)
     outputs.dir(outputRoot)
@@ -118,7 +118,7 @@ val compileUsbAudioNative = tasks.register("compileUsbAudioNative") {
             check(compiler.isFile) { "Missing NDK compiler ${compiler.absolutePath}" }
             val outDir = outputRoot.get().file("applemusic/usb-audio/jni/$abi").asFile
             outDir.mkdirs()
-            val outSo = File(outDir, "libvoidhack_usb_audio.so")
+            val outSo = File(outDir, "libapplepatches_usb_audio.so")
 
             val cmd = listOf(
                 compiler.absolutePath,
@@ -143,7 +143,7 @@ val compileUsbAudioNative = tasks.register("compileUsbAudioNative") {
             val log = proc.inputStream.bufferedReader().readText()
             val exit = proc.waitFor()
             if (exit != 0) {
-                error("Failed to compile libvoidhack_usb_audio.so for $abi (exit $exit):\n$log")
+                error("Failed to compile libapplepatches_usb_audio.so for $abi (exit $exit):\n$log")
             }
             if (stripExe.isFile) {
                 val stripProc = ProcessBuilder(stripExe.absolutePath, "--strip-unneeded", outSo.absolutePath)

@@ -12,6 +12,6 @@ final class MetadataStrings {
         Configuration configuration = new Configuration(context.getResources().getConfiguration());
         configuration.setLocale("ja".equals(configuration.getLocales().get(0).getLanguage()) ? Locale.JAPANESE : Locale.ENGLISH);
         Context localized = context.createConfigurationContext(configuration);
-        return localized.getString(LibraryStrings.id(context, "string", "voidhack_metadata_" + name), arguments);
+        return localized.getString(LibraryStrings.id(context, "string", "applepatches_metadata_" + name), arguments);
     }
 }

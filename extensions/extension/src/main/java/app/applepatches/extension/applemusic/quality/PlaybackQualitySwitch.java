@@ -16,7 +16,7 @@ public final class PlaybackQualitySwitch {
     private PlaybackQualitySwitch() {}
 
     public static void initialize(Context context) {
-        preferences = context.getSharedPreferences("voidhack_playback_quality", Context.MODE_PRIVATE);
+        preferences = context.getSharedPreferences("applepatches_playback_quality", Context.MODE_PRIVATE);
         mode = preferences.getInt(MODE_KEY, DEFAULT);
         SpatialRenditions.initialize(preferences);
     }

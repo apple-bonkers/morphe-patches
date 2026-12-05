@@ -12,7 +12,7 @@ import java.util.regex.Pattern;
 /**
  * Rewrites the Apple Music Replay web application's main JS bundle so that Replay highlight reels
  * can dynamically render in any supported style generation (2025, 2024, 2023, or original 2026)
- * controlled at runtime via {@code window.VoidhackReplay} (or {@code globalThis.__vhStyleYear} in
+ * controlled at runtime via {@code window.ApplepatchesReplay} (or {@code globalThis.__vhStyleYear} in
  * tests) while preserving accurate year branding, localized strings, and image/video share support.
  *
  * <p>All rewrite rules avoid hardcoded minified variable names and rely on structural anchors and
@@ -285,7 +285,7 @@ public final class ReplayBundleRewriter {
                     return "const __vhS=__vhResolveStyle(" + tVar + "),"
                             + nVar + "=__vhS<=2023?2023:__vhS;"
                             + map2026
-                            + "console.log(\"[VoidhackReplay25] templateMap actual=\"+" + tVar
+                            + "console.log(\"[ApplepatchesReplay25] templateMap actual=\"+" + tVar
                             + "+\" style=\"+" + nVar + ");";
                 }, results, totalEdits);
 
@@ -299,7 +299,7 @@ public final class ReplayBundleRewriter {
         current = applyAnchoredRule(current, "kO_yearMonthly", true, 1,
                 ".attributes.year===2026&&", 32, 16, P_KO_YEAR_MONTHLY, m ->
                         "(globalThis.__vhReplayYear=" + m.group(1)
-                                + ",console.log(\"[VoidhackReplay25] processData actual=\"+" + m.group(1)
+                                + ",console.log(\"[ApplepatchesReplay25] processData actual=\"+" + m.group(1)
                                 + "+\" style=\"+__vhResolveStyle(" + m.group(1) + ")),"
                                 + "__vhResolveStyle(" + m.group(1) + ")===2026)&&",
                 results, totalEdits);
@@ -351,7 +351,7 @@ public final class ReplayBundleRewriter {
                     String load2026Block = m.group(6);
                     return prefix
                             + "const __vhS=__vhResolveStyle(" + yearArg + ");"
-                            + "console.log(\"[VoidhackReplay25] slideConfig actual=\"+" + yearArg + "+\" style=\"+__vhS);"
+                            + "console.log(\"[ApplepatchesReplay25] slideConfig actual=\"+" + yearArg + "+\" style=\"+__vhS);"
                             + "if(__vhS===2026)" + load2026Block
                             + "return " + mapVar + "[__vhS]??" + fallbackVar + "}";
                 }, results, totalEdits);
@@ -366,7 +366,7 @@ public final class ReplayBundleRewriter {
                     return sig
                             + "globalThis.__vhReplayYear=" + yearArg + ";"
                             + "const __vhS=__vhResolveStyle(" + yearArg + ");"
-                            + "console.log(\"[VoidhackReplay25] generateHighlightsSlides actual=\"+" + yearArg
+                            + "console.log(\"[ApplepatchesReplay25] generateHighlightsSlides actual=\"+" + yearArg
                             + "+\" style=\"+__vhS);"
                             + pre + "__vhS===2026" + load2026;
                 }, results, totalEdits);
@@ -378,7 +378,7 @@ public final class ReplayBundleRewriter {
                     String full = m.group(1);
                     int semi = full.indexOf(';');
                     return full.substring(0, semi)
-                            + ";console.log(\"[VoidhackReplay25] slides count=\"+" + slidesVar
+                            + ";console.log(\"[ApplepatchesReplay25] slides count=\"+" + slidesVar
                             + ".length+\" keys=\"+" + slidesVar
                             + ".map(__s=>__s?.jsonKey||__s?.id||\"?\").join(\",\"))"
                             + full.substring(semi);
@@ -472,7 +472,7 @@ public final class ReplayBundleRewriter {
                             + "const __vhK=__vhY+\":\"+" + keyVar + ";"
                             + "(globalThis.__vhI18nLogged||(globalThis.__vhI18nLogged=new Set())).has(__vhK)"
                             + "||(globalThis.__vhI18nLogged.add(__vhK),"
-                            + "console.log(\"[VoidhackReplay25] i18n \"+" + keyVar + "+\" -> \"+__vhN));"
+                            + "console.log(\"[ApplepatchesReplay25] i18n \"+" + keyVar + "+\" -> \"+__vhN));"
                             + "__vhV=__vhN;}}return __vhV}";
                 }, results, totalEdits);
 
@@ -512,9 +512,9 @@ public final class ReplayBundleRewriter {
                         + "const __y=Number(__rawY)||0;"
                         + "let __cfg=2025,__past=!1;"
                         + "try{"
-                        + "if(typeof window!==\"undefined\"&&window.VoidhackReplay){"
-                        + "__cfg=Number(window.VoidhackReplay.getStyleYear())||0;"
-                        + "__past=!!window.VoidhackReplay.isApplyToPastYears();"
+                        + "if(typeof window!==\"undefined\"&&window.ApplepatchesReplay){"
+                        + "__cfg=Number(window.ApplepatchesReplay.getStyleYear())||0;"
+                        + "__past=!!window.ApplepatchesReplay.isApplyToPastYears();"
                         + "}else if(typeof globalThis.__vhStyleYear===\"number\"){"
                         + "__cfg=globalThis.__vhStyleYear;"
                         + "__past=!!globalThis.__vhApplyPast;"
@@ -524,14 +524,14 @@ public final class ReplayBundleRewriter {
                         + "if(__y>=2026||(__past&&__y>=2022&&__cfg<=2025))return __cfg;"
                         + "return __y;"
                         + "};"
-                        + "console.log(\"[VoidhackReplay25] Patched Replay bundle active: "
+                        + "console.log(\"[ApplepatchesReplay25] Patched Replay bundle active: "
                         + escapedSummary
-                        + " | style=\"+(typeof window!==\"undefined\"&&window.VoidhackReplay?window.VoidhackReplay.getStyleYear():globalThis.__vhStyleYear??2025)"
-                        + "+\" past=\"+(typeof window!==\"undefined\"&&window.VoidhackReplay?window.VoidhackReplay.isApplyToPastYears():!!globalThis.__vhApplyPast));"
+                        + " | style=\"+(typeof window!==\"undefined\"&&window.ApplepatchesReplay?window.ApplepatchesReplay.getStyleYear():globalThis.__vhStyleYear??2025)"
+                        + "+\" past=\"+(typeof window!==\"undefined\"&&window.ApplepatchesReplay?window.ApplepatchesReplay.isApplyToPastYears():!!globalThis.__vhApplyPast));"
                         + "if(typeof window!==\"undefined\"&&!window.__vhReplayErrHooked){"
                         + "window.__vhReplayErrHooked=!0;"
-                        + "window.addEventListener(\"error\",__e=>console.error(\"[VoidhackReplay25] window.error:\",__e?.message||__e));"
-                        + "window.addEventListener(\"unhandledrejection\",__e=>console.error(\"[VoidhackReplay25] unhandledrejection:\",__e?.reason?.message||__e?.reason||__e));"
+                        + "window.addEventListener(\"error\",__e=>console.error(\"[ApplepatchesReplay25] window.error:\",__e?.message||__e));"
+                        + "window.addEventListener(\"unhandledrejection\",__e=>console.error(\"[ApplepatchesReplay25] unhandledrejection:\",__e?.reason?.message||__e?.reason||__e));"
                         + "}\n";
 
         return new RewriteResult(true, runtimeHelper + current, results, totalEdits[0]);

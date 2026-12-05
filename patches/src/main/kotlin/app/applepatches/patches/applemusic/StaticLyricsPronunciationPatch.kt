@@ -92,7 +92,7 @@ internal val staticLyricsPronunciationPatch = bytecodePatch {
         )
         val refresh = ImmutableMethod(
             adapter.type,
-            "voidhackRefreshStaticLyrics",
+            "applepatchesRefreshStaticLyrics",
             emptyList(),
             "V",
             AccessFlags.PUBLIC.value,

@@ -63,7 +63,7 @@ final class UnavailableRepairPage {
     private static final int MAX_ARTWORK_BYTES = 512 * 1024;
     private static final LruCache<String, Bitmap> ARTWORK_CACHE = new LruCache<>(64);
     private static final ExecutorService ARTWORK_EXECUTOR = Executors.newFixedThreadPool(3, runnable -> {
-        Thread thread = new Thread(runnable, "voidhack-unavail-art");
+        Thread thread = new Thread(runnable, "applepatches-unavail-art");
         thread.setDaemon(true);
         return thread;
     });

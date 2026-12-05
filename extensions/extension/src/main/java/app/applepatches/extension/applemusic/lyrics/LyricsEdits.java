@@ -20,8 +20,8 @@ import java.util.Map;
 
 final class LyricsEdits {
     private static final String TAG = "AppleMusicLrclib";
-    private static final String PREFS_NAME = "voidhack_lyrics_line_edits";
-    private static final String META_PREFS_NAME = "voidhack_lyrics_line_edits_meta";
+    private static final String PREFS_NAME = "applepatches_lyrics_line_edits";
+    private static final String META_PREFS_NAME = "applepatches_lyrics_line_edits_meta";
 
     static final class StoredLineEdit {
         final int index;

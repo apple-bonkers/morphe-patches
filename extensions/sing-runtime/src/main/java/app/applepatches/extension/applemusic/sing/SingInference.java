@@ -44,7 +44,7 @@ import java.util.Properties;
 import javax.net.ssl.HttpsURLConnection;
 
 final class SingInference implements AutoCloseable {
-    private static final String TAG = "VoidhackSing";
+    private static final String TAG = "ApplepatchesSing";
     private static final String MODEL_NAME = "UVR_MDXNET_1_9703.onnx";
     private static final String MODEL_URL = "https://huggingface.co/Francasio/sing-android-weights-db/resolve/"
         + "988da1f91b7941690aefa892c44cb4ffe5af8f8c/" + MODEL_NAME;
@@ -551,12 +551,12 @@ final class SingInference implements AutoCloseable {
         }
         File temp = new File(parent, CACHE_FILE_NAME + ".tmp");
         try (FileOutputStream output = new FileOutputStream(temp)) {
-            state.toProperties().store(output, "Voidhack Sing backend state");
+            state.toProperties().store(output, "Applepatches Sing backend state");
             output.flush();
             output.getFD().sync();
             if (!temp.renameTo(cacheFile)) {
                 try (FileOutputStream direct = new FileOutputStream(cacheFile)) {
-                    state.toProperties().store(direct, "Voidhack Sing backend state");
+                    state.toProperties().store(direct, "Applepatches Sing backend state");
                     direct.flush();
                     direct.getFD().sync();
                 }
@@ -613,7 +613,7 @@ final class SingInference implements AutoCloseable {
     }
 
     private static File ensureDataDirectory(Context context) throws IOException {
-        File directory = new File(context.getNoBackupFilesDir(), "voidhack-sing");
+        File directory = new File(context.getNoBackupFilesDir(), "applepatches-sing");
         if (!directory.isDirectory() && !directory.mkdirs() && !directory.isDirectory()) {
             throw new IOException("Could not create vocal model directory");
         }

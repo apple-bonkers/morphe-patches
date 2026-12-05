@@ -37,7 +37,7 @@ internal fun BytecodePatchContext.restoreLastPlaybackQuality() {
     val event = PlaybackVariantEvent.method
     // The period in the callback can belong to an adjacent item during a transition.
     events.addQualityHelperMethod(
-        "voidhackRememberQuality", event.parameterTypes.map { it.toString() }, "V", 14,
+        "applepatchesRememberQuality", event.parameterTypes.map { it.toString() }, "V", 14,
         AccessFlags.PRIVATE.value or AccessFlags.STATIC.value, """
             if-eqz p5, :done
             invoke-interface {p0}, $PLAYER->getCurrentItem()$QUEUE_ITEM
@@ -102,7 +102,7 @@ internal fun BytecodePatchContext.restoreLastPlaybackQuality() {
             return-void
         """,
     )
-    event.addInstruction(0, "invoke-static/range {p1 .. p6}, ${events.type}->voidhackRememberQuality(${PLAYER}IJ${PLAYBACK_FORMAT}$PLAYBACK_FORMAT)V")
+    event.addInstruction(0, "invoke-static/range {p1 .. p6}, ${events.type}->applepatchesRememberQuality(${PLAYER}IJ${PLAYBACK_FORMAT}$PLAYBACK_FORMAT)V")
 
     val fragment = PlayerBadgeFormat.classDef
     val bind = PlayerBadgeFormat.method
@@ -112,7 +112,7 @@ internal fun BytecodePatchContext.restoreLastPlaybackQuality() {
     val metadata = references.filterIsInstance<MethodReference>().distinct().single {
         it.parameterTypes.isEmpty() && it.returnType == extras.definingClass
     }
-    fragment.addQualityHelperMethod("voidhackBadgeExtras", listOf(BUNDLE), BUNDLE, 4, AccessFlags.PRIVATE.value, """
+    fragment.addQualityHelperMethod("applepatchesBadgeExtras", listOf(BUNDLE), BUNDLE, 4, AccessFlags.PRIVATE.value, """
         invoke-interface {p0}, $browser
         move-result-object v0
         if-eqz v0, :native
@@ -129,7 +129,7 @@ internal fun BytecodePatchContext.restoreLastPlaybackQuality() {
         return-object p1
     """)
     bind.addInstructions(0, """
-        invoke-direct/range {p0 .. p1}, ${fragment.type}->voidhackBadgeExtras($BUNDLE)$BUNDLE
+        invoke-direct/range {p0 .. p1}, ${fragment.type}->applepatchesBadgeExtras($BUNDLE)$BUNDLE
         move-result-object p1
     """)
 }

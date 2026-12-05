@@ -21,7 +21,7 @@ private val customFontResources = resourcePatch {
         listOf("values", "values-ja").forEach { directory ->
             checkNotNull(
                 SfTypefaceBuild::class.java.getResourceAsStream(
-                    "/applemusic/font/$directory/voidhack_custom_font.xml",
+                    "/applemusic/font/$directory/applepatches_custom_font.xml",
                 ),
             ).use { input ->
                 document(input).use { translations ->
@@ -104,7 +104,7 @@ val customFontPatch = bytecodePatch(
         val origBuildName = buildMethod.name
         val origBuildAccess = buildMethod.accessFlags
         val buildDesc = buildMethod.parameterTypes.joinToString("")
-        val nativeBuildName = "voidhackNativeBuildTypeface"
+        val nativeBuildName = "applepatchesNativeBuildTypeface"
         buildMethod.name = nativeBuildName
 
         val buildWrapper = ImmutableMethod(
@@ -134,7 +134,7 @@ val customFontPatch = bytecodePatch(
         val origSpacingName = spacingMethod.name
         val origSpacingAccess = spacingMethod.accessFlags
         val spacingDesc = spacingMethod.parameterTypes.joinToString("")
-        val nativeSpacingName = "voidhackNativeLetterSpacing"
+        val nativeSpacingName = "applepatchesNativeLetterSpacing"
         spacingMethod.name = nativeSpacingName
 
         val spacingWrapper = ImmutableMethod(
@@ -164,7 +164,7 @@ val customFontPatch = bytecodePatch(
         val origApplyName = applyMethod.name
         val origApplyAccess = applyMethod.accessFlags
         val applyDesc = applyMethod.parameterTypes.joinToString("")
-        val nativeApplyName = "voidhackNativeApplyTextView"
+        val nativeApplyName = "applepatchesNativeApplyTextView"
         applyMethod.name = nativeApplyName
 
         val applyWrapper = ImmutableMethod(

@@ -21,7 +21,7 @@ import java.util.WeakHashMap;
 
 /** The patch binds this view to Apple Music's CustomTextView before XML inflation. */
 public final class TabletLyricTextView extends TextView {
-    private static final String PREFS = "voidhack_tablet_lyrics";
+    private static final String PREFS = "applepatches_tablet_lyrics";
     private static final String SIZE = "size_percent";
     private static final int MIN = 75;
     private static final int MAX = 150;
@@ -32,7 +32,7 @@ public final class TabletLyricTextView extends TextView {
 
     public interface Host {
         View getView();
-        void voidhackRebuildLyrics();
+        void applepatchesRebuildLyrics();
     }
 
     public static void registerHost(Host host) {
@@ -86,7 +86,7 @@ public final class TabletLyricTextView extends TextView {
         heading.setGravity(Gravity.CENTER_VERTICAL);
         panel.addView(heading, -1, -2);
         TextView label = new TextView(context);
-        int title = context.getResources().getIdentifier("voidhack_tablet_lyric_size", "string", context.getPackageName());
+        int title = context.getResources().getIdentifier("applepatches_tablet_lyric_size", "string", context.getPackageName());
         label.setText(title);
         label.setTextSize(16);
         label.setTextColor(color(context, "label_color"));
@@ -122,7 +122,7 @@ public final class TabletLyricTextView extends TextView {
                         View root = host.getView();
                         if (root != null && root.getResources().getConfiguration().orientation
                                 == Configuration.ORIENTATION_LANDSCAPE) {
-                            host.voidhackRebuildLyrics();
+                            host.applepatchesRebuildLyrics();
                         }
                     }
                 }

@@ -38,8 +38,8 @@ public final class LrclibController {
     private static final String LRCLIB_LYRICS_ID_PREFIX = "lrclib:";
     private static final String LRC_RED_LYRICS_ID_PREFIX = "lrc_red:";
     private static final String LOCAL_LYRICS_ID_PREFIX = "local_lrc:";
-    private static final String TAG_BADGE_VIEW = "voidhack_lrclib_badge";
-    private static final String TAG_PILL_VIEW = "voidhack_lrclib_pill";
+    private static final String TAG_BADGE_VIEW = "applepatches_lrclib_badge";
+    private static final String TAG_PILL_VIEW = "applepatches_lrclib_pill";
     private static final long PREFETCH_DEBOUNCE_MS = 450L;
 
     // Capsule color presets
@@ -67,7 +67,7 @@ public final class LrclibController {
 
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor(r -> {
-        Thread t = new Thread(r, "VoidhackLrclib");
+        Thread t = new Thread(r, "ApplepatchesLrclib");
         t.setDaemon(true);
         return t;
     });
@@ -1629,7 +1629,7 @@ public final class LrclibController {
         int controlsId = LrclibStrings.id(ctx, "id", "controls");
         final View controlsAnchor = controlsId != 0 ? container.findViewById(controlsId) : null;
         final View controlsFade = resolveControlsFadeTarget(container, controlsAnchor);
-        int footerId = LrclibStrings.id(ctx, "id", "voidhack_split_lyrics_footer");
+        int footerId = LrclibStrings.id(ctx, "id", "applepatches_split_lyrics_footer");
         FrameLayout footer = footerId == 0 ? null : container.findViewById(footerId);
 
         TextView pill = container.findViewWithTag(TAG_PILL_VIEW);

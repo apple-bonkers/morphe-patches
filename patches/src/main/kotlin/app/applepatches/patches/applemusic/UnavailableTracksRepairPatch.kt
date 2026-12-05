@@ -11,7 +11,7 @@ private val unavailableTracksResources = resourcePatch {
     execute {
         listOf("values", "values-ja").forEach { directory ->
             checkNotNull(LibrarySettingsCreated::class.java.getResourceAsStream(
-                "/applemusic/unavailable/$directory/voidhack_unavailable_repair.xml",
+                "/applemusic/unavailable/$directory/applepatches_unavailable_repair.xml",
             )).use { input ->
                 document(input).use { translations ->
                     document("res/$directory/strings.xml").use { destination ->

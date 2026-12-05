@@ -6,7 +6,7 @@ import android.content.SharedPreferences;
 import java.io.File;
 
 final class FontPrefs {
-    private static final String PREFS_NAME = "voidhack_custom_font";
+    private static final String PREFS_NAME = "applepatches_custom_font";
 
     private static final String KEY_ENABLED = "enabled";
     private static final String KEY_SOURCE = "source";
@@ -135,7 +135,7 @@ final class FontPrefs {
     }
 
     static File fontDir(Context ctx) {
-        File dir = new File(ctx.getApplicationContext().getFilesDir(), "voidhack_custom_font");
+        File dir = new File(ctx.getApplicationContext().getFilesDir(), "applepatches_custom_font");
         if (!dir.exists()) dir.mkdirs();
         return dir;
     }

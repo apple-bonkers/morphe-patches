@@ -12,7 +12,7 @@ private val libraryToolsResources = resourcePatch {
     execute {
         listOf("values", "values-ja").forEach { directory ->
             val source = checkNotNull(LibraryPrepareMenu::class.java.getResourceAsStream(
-                "/applemusic/library/$directory/voidhack_library_tools.xml",
+                "/applemusic/library/$directory/applepatches_library_tools.xml",
             ))
             source.use { input ->
                 document(input).use { translations ->
@@ -28,7 +28,7 @@ private val libraryToolsResources = resourcePatch {
                 }
             }
         }
-        val path = "layout/voidhack_library_progress.xml"
+        val path = "layout/applepatches_library_progress.xml"
         checkNotNull(LibraryPrepareMenu::class.java.getResourceAsStream("/applemusic/library/$path")).use { input ->
             get("res/$path", false).outputStream().use { input.copyTo(it) }
         }

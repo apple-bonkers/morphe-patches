@@ -99,7 +99,7 @@ public class ReplayBundleRewriterTest {
         assertTrue("Expected rewrite to apply: " + result.summary(), result.applied);
         assertTrue(result.failedRules().isEmpty());
         assertTrue(result.output.contains("const __vhResolveStyle="));
-        assertTrue(result.output.contains("[VoidhackReplay25] Patched Replay bundle active"));
+        assertTrue(result.output.contains("[ApplepatchesReplay25] Patched Replay bundle active"));
         assertTrue(result.output.contains("const __vhS=__vhResolveStyle($y),$n=__vhS<=2023?2023:__vhS;"));
         assertTrue(result.output.contains("const $f=__vhResolveStyle($c)>=2024?$A:$B"));
         assertTrue(result.output.contains("globalThis.__vhReplayYear=$t.attributes.year"));

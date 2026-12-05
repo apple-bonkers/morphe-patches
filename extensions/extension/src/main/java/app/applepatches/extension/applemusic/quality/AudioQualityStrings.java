@@ -5,7 +5,7 @@ import android.content.Context;
 import java.util.concurrent.ConcurrentHashMap;
 
 final class AudioQualityStrings {
-    private static final String PREFIX = "voidhack_aq_";
+    private static final String PREFIX = "applepatches_aq_";
     private static final ConcurrentHashMap<String, Integer> CACHE = new ConcurrentHashMap<>();
 
     private AudioQualityStrings() {}

@@ -47,7 +47,7 @@ final class LibraryUi {
 
     Dialog progress(String message) {
         try {
-            View content = LayoutInflater.from(context).inflate(id(context, "layout", "voidhack_library_progress"), null);
+            View content = LayoutInflater.from(context).inflate(id(context, "layout", "applepatches_library_progress"), null);
             ((TextView) content.findViewById(android.R.id.message)).setText(message);
             call(builder, "setView", content);
             Dialog dialog = (Dialog) call(builder, "create");

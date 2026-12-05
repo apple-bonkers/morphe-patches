@@ -81,7 +81,7 @@ internal val lyricsGuideSourceMenuPatch = bytecodePatch {
         val params = listOf(setTitle.definingClass, STRING, CONTEXT, FRAGMENT)
         val wrapper = ImmutableMethod(
             menu.definingClass,
-            "voidhackSetPronunciationTitle",
+            "applepatchesSetPronunciationTitle",
             params.map { ImmutableMethodParameter(it, null, null) },
             "V",
             AccessFlags.PRIVATE.value or AccessFlags.STATIC.value,

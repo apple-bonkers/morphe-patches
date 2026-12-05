@@ -93,42 +93,42 @@ public final class LyricsScrollSyncPolicyTest {
         int lastSnapEnd = -1;
         boolean lastSnapForceSync = false;
 
-        @Override public boolean voidhackIsSyncedLyrics() { return syncedLyrics; }
-        @Override public boolean voidhackIsPlaying() { return playing; }
-        @Override public long voidhackPlaybackPositionMs() { return playbackPositionMs; }
-        @Override public boolean voidhackIsUiActive() { return uiActive; }
-        @Override public int voidhackScrollState() { return scrollState; }
-        @Override public int voidhackFirstVisiblePosition() { return firstVisible; }
-        @Override public int voidhackLastVisiblePosition() { return lastVisible; }
-        @Override public int voidhackActiveLineStart() { return activeStart; }
-        @Override public int voidhackActiveLineEnd() { return activeEnd; }
-        @Override public boolean voidhackIsScrolledAway() { return scrolledAway; }
-        @Override public boolean voidhackIsSharePending() { return sharePending; }
-        @Override public boolean voidhackIsPossibleShare() { return possibleShare; }
+        @Override public boolean applepatchesIsSyncedLyrics() { return syncedLyrics; }
+        @Override public boolean applepatchesIsPlaying() { return playing; }
+        @Override public long applepatchesPlaybackPositionMs() { return playbackPositionMs; }
+        @Override public boolean applepatchesIsUiActive() { return uiActive; }
+        @Override public int applepatchesScrollState() { return scrollState; }
+        @Override public int applepatchesFirstVisiblePosition() { return firstVisible; }
+        @Override public int applepatchesLastVisiblePosition() { return lastVisible; }
+        @Override public int applepatchesActiveLineStart() { return activeStart; }
+        @Override public int applepatchesActiveLineEnd() { return activeEnd; }
+        @Override public boolean applepatchesIsScrolledAway() { return scrolledAway; }
+        @Override public boolean applepatchesIsSharePending() { return sharePending; }
+        @Override public boolean applepatchesIsPossibleShare() { return possibleShare; }
 
         @Override
-        public void voidhackClearSharePending() {
+        public void applepatchesClearSharePending() {
             sharePending = false;
         }
 
         @Override
-        public void voidhackClearShareLock() {
+        public void applepatchesClearShareLock() {
             possibleShare = false;
             clearShareLockCount++;
         }
 
         @Override
-        public void voidhackSetScrolledAway(boolean value) {
+        public void applepatchesSetScrolledAway(boolean value) {
             scrolledAway = value;
         }
 
         @Override
-        public void voidhackSetForceSync(boolean value) {
+        public void applepatchesSetForceSync(boolean value) {
             forceSync = value;
         }
 
         @Override
-        public void voidhackSnapToSyncedPosition(int adapterPosition, int activeLineEnd, boolean setForceSync) {
+        public void applepatchesSnapToSyncedPosition(int adapterPosition, int activeLineEnd, boolean setForceSync) {
             snapCount++;
             lastSnapPos = adapterPosition;
             lastSnapEnd = activeLineEnd;
@@ -141,25 +141,25 @@ public final class LyricsScrollSyncPolicyTest {
         }
 
         @Override
-        public void voidhackEnsureLyricsTimerRunning() {
+        public void applepatchesEnsureLyricsTimerRunning() {
             ensureTimerCount++;
         }
 
         @Override
-        public int voidhackLineToAdapterPosition(int lineIndex) {
+        public int applepatchesLineToAdapterPosition(int lineIndex) {
             if (instrumentalPos >= 0 && lineIndex >= instrumentalPos) return lineIndex + 1;
             return lineIndex;
         }
 
-        @Override public int voidhackAdapterItemCount() { return itemCount; }
+        @Override public int applepatchesAdapterItemCount() { return itemCount; }
 
         @Override
-        public int voidhackAdapterItemViewType(int position) {
+        public int applepatchesAdapterItemViewType(int position) {
             return position == instrumentalPos ? LyricsScrollSyncPolicy.VIEW_TYPE_INSTRUMENTAL : 0;
         }
 
-        @Override public int voidhackPlaybackLineIndex() { return playbackLineIndex; }
-        @Override public boolean voidhackIsAlignedNearTop(int adapterPosition) { return alignedNearTop; }
+        @Override public int applepatchesPlaybackLineIndex() { return playbackLineIndex; }
+        @Override public boolean applepatchesIsAlignedNearTop(int adapterPosition) { return alignedNearTop; }
     }
 
     @Test

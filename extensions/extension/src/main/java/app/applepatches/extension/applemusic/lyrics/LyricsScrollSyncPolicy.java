@@ -134,7 +134,7 @@ final class LyricsScrollSyncPolicy {
     }
 
     private boolean isShareGuarded(LyricsScrollHost host, State s) {
-        if (host.voidhackIsSharePending()) return true;
+        if (host.applepatchesIsSharePending()) return true;
         if (!s.shareTransitionActive) return false;
         if (clock.nowMs() - s.shareLaunchTimeMs > SHARE_LAUNCH_GUARD_MS) {
             s.shareTransitionActive = false;
@@ -144,8 +144,8 @@ final class LyricsScrollSyncPolicy {
     }
 
     private void clearLeakedShareLock(LyricsScrollHost host, State s) {
-        if (!s.isTouching() && !isShareGuarded(host, s) && host.voidhackIsPossibleShare()) {
-            host.voidhackClearShareLock();
+        if (!s.isTouching() && !isShareGuarded(host, s) && host.applepatchesIsPossibleShare()) {
+            host.applepatchesClearShareLock();
         }
     }
 
@@ -184,7 +184,7 @@ final class LyricsScrollSyncPolicy {
             s.touchingRecycler = true;
             s.cancelAutoReturn();
             // A stale share-pending flag from an earlier delayed share must not poison this gesture.
-            host.voidhackClearSharePending();
+            host.applepatchesClearSharePending();
         }
     }
 
@@ -205,7 +205,7 @@ final class LyricsScrollSyncPolicy {
     void onScrollStateChanged(LyricsScrollHost host, int scrollState) {
         if (host == null) return;
         State s = state(host);
-        if (!host.voidhackIsSyncedLyrics()) {
+        if (!host.applepatchesIsSyncedLyrics()) {
             s.cancelAutoReturn();
             return;
         }
@@ -214,8 +214,8 @@ final class LyricsScrollSyncPolicy {
             s.userScrolled = true;
             s.shareTransitionActive = false;
             s.cancelAutoReturn();
-            if (!host.voidhackIsSharePending() && host.voidhackIsPossibleShare()) {
-                host.voidhackClearShareLock();
+            if (!host.applepatchesIsSharePending() && host.applepatchesIsPossibleShare()) {
+                host.applepatchesClearShareLock();
             }
             return;
         }
@@ -235,39 +235,39 @@ final class LyricsScrollSyncPolicy {
     }
 
     void beforeActiveLineUpdate(LyricsScrollHost host, int firstLine, int lastLine) {
-        if (host == null || !host.voidhackIsSyncedLyrics()) return;
+        if (host == null || !host.applepatchesIsSyncedLyrics()) return;
         State s = state(host);
-        if (host.voidhackScrollState() == SCROLL_STATE_IDLE) {
+        if (host.applepatchesScrollState() == SCROLL_STATE_IDLE) {
             clearLeakedShareLock(host, s);
         }
     }
 
     void afterActiveLineUpdate(LyricsScrollHost host, int firstLine, int lastLine) {
-        if (host == null || !host.voidhackIsSyncedLyrics()) return;
+        if (host == null || !host.applepatchesIsSyncedLyrics()) return;
         State s = state(host);
 
         if (firstLine < 0) {
-            if (host.voidhackIsScrolledAway()
-                    && host.voidhackIsPlaying()
-                    && host.voidhackIsUiActive()
-                    && host.voidhackScrollState() == SCROLL_STATE_IDLE
+            if (host.applepatchesIsScrolledAway()
+                    && host.applepatchesIsPlaying()
+                    && host.applepatchesIsUiActive()
+                    && host.applepatchesScrollState() == SCROLL_STATE_IDLE
                     && !s.isTouching()) {
                 s.scheduleAutoReturnIfAbsent(AUTO_RETURN_DELAY_MS);
             }
             return;
         }
 
-        if (host.voidhackIsScrolledAway()) {
-            if (host.voidhackIsPlaying()
-                    && host.voidhackIsUiActive()
-                    && host.voidhackScrollState() == SCROLL_STATE_IDLE
+        if (host.applepatchesIsScrolledAway()) {
+            if (host.applepatchesIsPlaying()
+                    && host.applepatchesIsUiActive()
+                    && host.applepatchesScrollState() == SCROLL_STATE_IDLE
                     && !s.isTouching()) {
                 s.scheduleAutoReturnIfAbsent(AUTO_RETURN_DELAY_MS);
             }
             return;
         }
 
-        if (s.isTouching() || host.voidhackScrollState() != SCROLL_STATE_IDLE || host.voidhackIsPossibleShare()) {
+        if (s.isTouching() || host.applepatchesScrollState() != SCROLL_STATE_IDLE || host.applepatchesIsPossibleShare()) {
             s.missedSyncWhileBusy = true;
             return;
         }
@@ -285,8 +285,8 @@ final class LyricsScrollSyncPolicy {
         s.userScrolled = false;
         s.missedSyncWhileBusy = false;
         s.shareTransitionActive = false;
-        if (!host.voidhackIsSharePending() && host.voidhackIsPossibleShare()) {
-            host.voidhackClearShareLock();
+        if (!host.applepatchesIsSharePending() && host.applepatchesIsPossibleShare()) {
+            host.applepatchesClearShareLock();
         }
     }
 
@@ -316,13 +316,13 @@ final class LyricsScrollSyncPolicy {
             return;
         }
         clearLeakedShareLock(host, s);
-        if (!host.voidhackIsSyncedLyrics()
-                || !host.voidhackIsPlaying()
-                || !host.voidhackIsUiActive()
-                || host.voidhackScrollState() != SCROLL_STATE_IDLE) {
+        if (!host.applepatchesIsSyncedLyrics()
+                || !host.applepatchesIsPlaying()
+                || !host.applepatchesIsUiActive()
+                || host.applepatchesScrollState() != SCROLL_STATE_IDLE) {
             return;
         }
-        if (host.voidhackIsScrolledAway()) {
+        if (host.applepatchesIsScrolledAway()) {
             s.scheduleAutoReturnIfAbsent(AUTO_RETURN_DELAY_MS);
         } else if (s.missedSyncWhileBusy) {
             snapBackNow(host, s, false);
@@ -335,18 +335,18 @@ final class LyricsScrollSyncPolicy {
         s.touchingTapTarget = false;
         s.touchingRecycler = false;
         s.shareTransitionActive = false;
-        if (!host.voidhackIsSyncedLyrics()) {
+        if (!host.applepatchesIsSyncedLyrics()) {
             s.cancelAutoReturn();
             return;
         }
         clearLeakedShareLock(host, s);
-        if (host.voidhackIsPlaying()) {
-            host.voidhackEnsureLyricsTimerRunning();
+        if (host.applepatchesIsPlaying()) {
+            host.applepatchesEnsureLyricsTimerRunning();
         }
-        if (host.voidhackScrollState() == SCROLL_STATE_IDLE) {
+        if (host.applepatchesScrollState() == SCROLL_STATE_IDLE) {
             int target = resolveSyncTarget(host);
-            if (target >= 0 && (host.voidhackIsScrolledAway() || !isTargetVisible(host, target))) {
-                snapBackNow(host, s, host.voidhackActiveLineStart() < 0);
+            if (target >= 0 && (host.applepatchesIsScrolledAway() || !isTargetVisible(host, target))) {
+                snapBackNow(host, s, host.applepatchesActiveLineStart() < 0);
             }
         }
     }
@@ -372,15 +372,15 @@ final class LyricsScrollSyncPolicy {
     void onPlaybackStateChanged(LyricsScrollHost host) {
         if (host == null) return;
         State s = state(host);
-        if (!host.voidhackIsSyncedLyrics() || !host.voidhackIsPlaying()) {
+        if (!host.applepatchesIsSyncedLyrics() || !host.applepatchesIsPlaying()) {
             s.cancelAutoReturn();
             return;
         }
-        if (!host.voidhackIsUiActive() || host.voidhackScrollState() != SCROLL_STATE_IDLE || s.isTouching()) {
+        if (!host.applepatchesIsUiActive() || host.applepatchesScrollState() != SCROLL_STATE_IDLE || s.isTouching()) {
             return;
         }
         clearLeakedShareLock(host, s);
-        if (host.voidhackIsScrolledAway()) {
+        if (host.applepatchesIsScrolledAway()) {
             s.scheduleAutoReturnIfAbsent(AUTO_RETURN_DELAY_MS);
         } else if (s.missedSyncWhileBusy) {
             snapBackNow(host, s, false);
@@ -395,39 +395,39 @@ final class LyricsScrollSyncPolicy {
         s.touchingRecycler = false;
         s.userScrolled = false;
         s.missedSyncWhileBusy = false;
-        if (!hasSongInfo || !host.voidhackIsSyncedLyrics()) {
+        if (!hasSongInfo || !host.applepatchesIsSyncedLyrics()) {
             return;
         }
         clearLeakedShareLock(host, s);
-        if (host.voidhackIsPlaying()) {
-            if (host.voidhackActiveLineStart() < 0) {
-                host.voidhackSetForceSync(true);
+        if (host.applepatchesIsPlaying()) {
+            if (host.applepatchesActiveLineStart() < 0) {
+                host.applepatchesSetForceSync(true);
             }
-        } else if (host.voidhackScrollState() == SCROLL_STATE_IDLE) {
+        } else if (host.applepatchesScrollState() == SCROLL_STATE_IDLE) {
             int target = resolveSyncTarget(host);
             if (target > 0) {
-                host.voidhackSnapToSyncedPosition(target, target, false);
+                host.applepatchesSnapToSyncedPosition(target, target, false);
             }
         }
     }
 
     private void onTouchIdleSettled(LyricsScrollHost host, State s) {
-        if (s.isTouching() || host.voidhackScrollState() != SCROLL_STATE_IDLE) {
+        if (s.isTouching() || host.applepatchesScrollState() != SCROLL_STATE_IDLE) {
             return;
         }
         clearLeakedShareLock(host, s);
-        if (!host.voidhackIsSyncedLyrics() || !host.voidhackIsPlaying() || !host.voidhackIsUiActive()) {
+        if (!host.applepatchesIsSyncedLyrics() || !host.applepatchesIsPlaying() || !host.applepatchesIsUiActive()) {
             return;
         }
-        if (s.missedSyncWhileBusy && !host.voidhackIsScrolledAway()) {
-            snapBackNow(host, s, host.voidhackActiveLineStart() < 0);
+        if (s.missedSyncWhileBusy && !host.applepatchesIsScrolledAway()) {
+            snapBackNow(host, s, host.applepatchesActiveLineStart() < 0);
             return;
         }
-        if (host.voidhackIsScrolledAway()) {
+        if (host.applepatchesIsScrolledAway()) {
             s.scheduleAutoReturnIfAbsent(AUTO_RETURN_DELAY_MS);
         } else if (s.userScrolled) {
             int target = resolveSyncTarget(host);
-            if (target >= 0 && !host.voidhackIsAlignedNearTop(target)) {
+            if (target >= 0 && !host.applepatchesIsAlignedNearTop(target)) {
                 s.scheduleAutoReturnIfAbsent(REALIGN_DELAY_MS);
             }
         }
@@ -438,14 +438,14 @@ final class LyricsScrollSyncPolicy {
         boolean visible = isSyncRegionVisible(host, target);
 
         if (visible) {
-            host.voidhackSetScrolledAway(false);
-            if (host.voidhackActiveLineStart() < 0) {
+            host.applepatchesSetScrolledAway(false);
+            if (host.applepatchesActiveLineStart() < 0) {
                 // During a gap/intro/instrumental where activeLineStart == -1, ensure the upcoming
                 // line transition immediately tracks once it begins.
-                host.voidhackSetForceSync(true);
+                host.applepatchesSetForceSync(true);
             }
-            if (host.voidhackIsPlaying() && host.voidhackIsUiActive()) {
-                if (target >= 0 && !host.voidhackIsAlignedNearTop(target)) {
+            if (host.applepatchesIsPlaying() && host.applepatchesIsUiActive()) {
+                if (target >= 0 && !host.applepatchesIsAlignedNearTop(target)) {
                     s.scheduleAutoReturn(REALIGN_DELAY_MS);
                 } else {
                     s.cancelAutoReturn();
@@ -458,8 +458,8 @@ final class LyricsScrollSyncPolicy {
             return;
         }
 
-        host.voidhackSetScrolledAway(true);
-        if (host.voidhackIsPlaying() && host.voidhackIsUiActive()) {
+        host.applepatchesSetScrolledAway(true);
+        if (host.applepatchesIsPlaying() && host.applepatchesIsUiActive()) {
             s.scheduleAutoReturn(AUTO_RETURN_DELAY_MS);
         } else {
             s.cancelAutoReturn();
@@ -467,10 +467,10 @@ final class LyricsScrollSyncPolicy {
     }
 
     private void onAutoReturnTimer(LyricsScrollHost host, State s) {
-        if (!host.voidhackIsSyncedLyrics()
-                || !host.voidhackIsPlaying()
-                || !host.voidhackIsUiActive()
-                || host.voidhackScrollState() != SCROLL_STATE_IDLE
+        if (!host.applepatchesIsSyncedLyrics()
+                || !host.applepatchesIsPlaying()
+                || !host.applepatchesIsUiActive()
+                || host.applepatchesScrollState() != SCROLL_STATE_IDLE
                 || s.isTouching()
                 || isShareGuarded(host, s)) {
             return;
@@ -479,11 +479,11 @@ final class LyricsScrollSyncPolicy {
     }
 
     private void snapBackNow(LyricsScrollHost host, State s, boolean forceNextSync) {
-        if (host.voidhackIsPossibleShare() && !isShareGuarded(host, s)) {
-            host.voidhackClearShareLock();
+        if (host.applepatchesIsPossibleShare() && !isShareGuarded(host, s)) {
+            host.applepatchesClearShareLock();
         }
         int target = resolveSyncTarget(host);
-        int activeEnd = host.voidhackActiveLineEnd();
+        int activeEnd = host.applepatchesActiveLineEnd();
         if (activeEnd < 0) {
             activeEnd = target;
         }
@@ -491,17 +491,17 @@ final class LyricsScrollSyncPolicy {
         s.userScrolled = false;
         s.missedSyncWhileBusy = false;
         if (target >= 0) {
-            host.voidhackSnapToSyncedPosition(target, activeEnd, forceNextSync);
+            host.applepatchesSnapToSyncedPosition(target, activeEnd, forceNextSync);
         } else {
-            host.voidhackSetScrolledAway(false);
+            host.applepatchesSetScrolledAway(false);
             if (forceNextSync) {
-                host.voidhackSetForceSync(true);
+                host.applepatchesSetForceSync(true);
             }
         }
     }
 
     int resolveSyncTarget(LyricsScrollHost host) {
-        int activeStart = host.voidhackActiveLineStart();
+        int activeStart = host.applepatchesActiveLineStart();
         if (activeStart >= 0) {
             // PlayerLyricsViewFragment.G0/H0 already hold adapter positions (passed directly to e2/u1).
             return clampPosition(host, activeStart);
@@ -510,25 +510,25 @@ final class LyricsScrollSyncPolicy {
         if (instrumental >= 0) {
             return instrumental;
         }
-        int lineIndex = host.voidhackPlaybackLineIndex();
+        int lineIndex = host.applepatchesPlaybackLineIndex();
         if (lineIndex >= 0) {
-            return clampPosition(host, host.voidhackLineToAdapterPosition(lineIndex));
+            return clampPosition(host, host.applepatchesLineToAdapterPosition(lineIndex));
         }
         return -1;
     }
 
     private boolean isSyncRegionVisible(LyricsScrollHost host, int targetPos) {
         if (isTargetVisible(host, targetPos)) return true;
-        int activeEnd = host.voidhackActiveLineEnd();
+        int activeEnd = host.applepatchesActiveLineEnd();
         if (activeEnd >= 0) {
             int endPos = clampPosition(host, activeEnd);
             if (isTargetVisible(host, endPos)) return true;
         }
-        int first = host.voidhackFirstVisiblePosition();
-        int last = host.voidhackLastVisiblePosition();
+        int first = host.applepatchesFirstVisiblePosition();
+        int last = host.applepatchesLastVisiblePosition();
         if (first >= 0 && last >= first) {
             for (int pos = first; pos <= last; pos++) {
-                if (host.voidhackAdapterItemViewType(pos) == VIEW_TYPE_INSTRUMENTAL) {
+                if (host.applepatchesAdapterItemViewType(pos) == VIEW_TYPE_INSTRUMENTAL) {
                     return true;
                 }
             }
@@ -538,15 +538,15 @@ final class LyricsScrollSyncPolicy {
 
     private static boolean isTargetVisible(LyricsScrollHost host, int position) {
         if (position < 0) return false;
-        int first = host.voidhackFirstVisiblePosition();
-        int last = host.voidhackLastVisiblePosition();
+        int first = host.applepatchesFirstVisiblePosition();
+        int last = host.applepatchesLastVisiblePosition();
         return first >= 0 && last >= first && position >= first && position <= last;
     }
 
     private static int findInstrumentalPosition(LyricsScrollHost host) {
-        int count = host.voidhackAdapterItemCount();
+        int count = host.applepatchesAdapterItemCount();
         for (int i = 0; i < count; i++) {
-            if (host.voidhackAdapterItemViewType(i) == VIEW_TYPE_INSTRUMENTAL) {
+            if (host.applepatchesAdapterItemViewType(i) == VIEW_TYPE_INSTRUMENTAL) {
                 return i;
             }
         }
@@ -554,7 +554,7 @@ final class LyricsScrollSyncPolicy {
     }
 
     private static int clampPosition(LyricsScrollHost host, int position) {
-        int count = host.voidhackAdapterItemCount();
+        int count = host.applepatchesAdapterItemCount();
         if (count <= 0) return position;
         if (position < 0) return -1;
         return Math.min(position, count - 1);

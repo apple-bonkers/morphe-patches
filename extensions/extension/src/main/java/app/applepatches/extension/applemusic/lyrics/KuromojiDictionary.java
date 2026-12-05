@@ -68,7 +68,7 @@ final class KuromojiDictionary {
     static synchronized void install(Context context) throws IOException {
         if (get(context) != null) return;
         File installed = archive(context);
-        File temporary = File.createTempFile("voidhack-ipadic-", ".download", installed.getParentFile());
+        File temporary = File.createTempFile("applepatches-ipadic-", ".download", installed.getParentFile());
         try {
             download(temporary);
             Tokenizer downloaded = load(temporary);
@@ -84,7 +84,7 @@ final class KuromojiDictionary {
     }
 
     private static File archive(Context context) {
-        return new File(context.getNoBackupFilesDir(), "voidhack-ipadic-0.9.0.zip");
+        return new File(context.getNoBackupFilesDir(), "applepatches-ipadic-0.9.0.zip");
     }
 
     private static void download(File destination) throws IOException {

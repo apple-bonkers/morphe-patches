@@ -6,7 +6,7 @@ import app.morphe.patcher.patch.resourcePatch
 internal val lrclibRomanizationResources = resourcePatch {
     execute {
         listOf("CONTRIBUTORS.md", "LICENSE.md", "NOTICE.md").forEach { entry ->
-            copyLyricsResource("kuromoji/META-INF/$entry", "assets/voidhack/lyrics/kuromoji/$entry")
+            copyLyricsResource("kuromoji/META-INF/$entry", "assets/applepatches/lyrics/kuromoji/$entry")
         }
     }
 }

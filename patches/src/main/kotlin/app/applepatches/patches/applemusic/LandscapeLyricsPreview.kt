@@ -37,7 +37,7 @@ private const val POPUP_WINDOW = "Landroid/widget/PopupWindow;"
 private const val MUTABLE_LIVE_DATA = "Landroidx/lifecycle/MutableLiveData;"
 private const val BUNDLE = "Landroid/os/Bundle;"
 private const val VIEW = "Landroid/view/View;"
-private const val PREVIEW_TAG = "voidhack_landscape_lyrics"
+private const val PREVIEW_TAG = "applepatches_landscape_lyrics"
 
 internal fun BytecodePatchContext.bindLandscapeLyricsPreview(spacingMethod: MutableMethod) {
     val songClass = mutableClassDefBy(SONG_FRAGMENT)
@@ -133,7 +133,7 @@ private fun patchPlayerSheetStateLookup(playerBaseClass: MutableClass, fragmentT
             }
     }
     val resolveParent = playerBaseClass.addHelper(
-        name = "voidhackResolvePlayerParent",
+        name = "applepatchesResolvePlayerParent",
         parameters = emptyList(),
         returnType = fragmentType,
         registers = 3,
@@ -170,7 +170,7 @@ private fun patchSongFragmentHost(
 ) {
     // 1. Drop any restored preview child fragment synchronously in onCreate before portrait/tablet views inflate.
     val clearRestored = songClass.addHelper(
-        name = "voidhackClearRestoredLandscapeLyrics",
+        name = "applepatchesClearRestoredLandscapeLyrics",
         parameters = emptyList(),
         returnType = "V",
         registers = 4,
@@ -192,7 +192,7 @@ private fun patchSongFragmentHost(
 
     // 2. Attach preview fragment only when the landscape preview container is present and Song page is visible.
     val syncPreview = songClass.addHelper(
-        name = "voidhackSyncLandscapeLyrics",
+        name = "applepatchesSyncLandscapeLyrics",
         parameters = emptyList(),
         returnType = "V",
         registers = 6,
@@ -248,7 +248,7 @@ private fun patchSongFragmentHost(
     )
 
     val removePreview = songClass.addHelper(
-        name = "voidhackRemoveLandscapeLyrics",
+        name = "applepatchesRemoveLandscapeLyrics",
         parameters = emptyList(),
         returnType = "V",
         registers = 5,
@@ -276,7 +276,7 @@ private fun patchSongFragmentHost(
     )
 
     val forwardMedia = songClass.addHelper(
-        name = "voidhackForwardLandscapeLyricsMedia",
+        name = "applepatchesForwardLandscapeLyricsMedia",
         parameters = emptyList(),
         returnType = "V",
         registers = 3,
@@ -335,7 +335,7 @@ private fun BytecodePatchContext.patchWordHighlightIsolation(lyricsClass: Mutabl
         .single { it > 0 }
 
     val emitToTarget = vmClass.addHelper(
-        name = "voidhackEmitWordHighlight",
+        name = "applepatchesEmitWordHighlight",
         parameters = listOf(MUTABLE_LIVE_DATA, "I", "I", "I", "Z"),
         returnType = "V",
         registers = 16,
@@ -361,7 +361,7 @@ private fun BytecodePatchContext.patchWordHighlightIsolation(lyricsClass: Mutabl
 
     val wordField = ImmutableField(
         LYRICS_FRAGMENT,
-        "voidhackWordHighlights",
+        "applepatchesWordHighlights",
         MUTABLE_LIVE_DATA,
         AccessFlags.PRIVATE.value,
         null,
@@ -377,7 +377,7 @@ private fun BytecodePatchContext.patchWordHighlightIsolation(lyricsClass: Mutabl
     val liveDataType = getWordHighlights.returnType
 
     val isPreview = lyricsClass.addHelper(
-        name = "voidhackIsPreview",
+        name = "applepatchesIsPreview",
         parameters = emptyList(),
         returnType = "Z",
         registers = 2,
@@ -391,7 +391,7 @@ private fun BytecodePatchContext.patchWordHighlightIsolation(lyricsClass: Mutabl
     )
 
     val wordHighlightsLiveData = lyricsClass.addHelper(
-        name = "voidhackWordHighlightsLiveData",
+        name = "applepatchesWordHighlightsLiveData",
         parameters = emptyList(),
         returnType = liveDataType,
         registers = 2,
@@ -417,7 +417,7 @@ private fun BytecodePatchContext.patchWordHighlightIsolation(lyricsClass: Mutabl
         it.name == "getLiveShareLyricsLifetime" && it.parameterTypes.isEmpty()
     }
     val shareLiveData = lyricsClass.addHelper(
-        name = "voidhackShareLyricsLiveData",
+        name = "applepatchesShareLyricsLiveData",
         parameters = emptyList(),
         returnType = liveDataType,
         registers = 2,
@@ -440,7 +440,7 @@ private fun BytecodePatchContext.patchWordHighlightIsolation(lyricsClass: Mutabl
         it.name == "getLiveLyricsDeeplink" && it.parameterTypes.isEmpty()
     }
     val deeplinkLiveData = lyricsClass.addHelper(
-        name = "voidhackDeeplinkLiveData",
+        name = "applepatchesDeeplinkLiveData",
         parameters = emptyList(),
         returnType = liveDataType,
         registers = 2,
@@ -468,7 +468,7 @@ private fun BytecodePatchContext.patchWordHighlightIsolation(lyricsClass: Mutabl
     onCreateView.replaceVmGetter(getDeeplink.name, deeplinkLiveData)
 
     val notifyWordHelper = lyricsClass.addHelper(
-        name = "voidhackNotifyWord",
+        name = "applepatchesNotifyWord",
         parameters = listOf("I", "I", "I", "Z"),
         returnType = "V",
         registers = 6,
@@ -510,10 +510,10 @@ private fun BytecodePatchContext.patchLyricsFragmentPreviewMode(
 ) {
     lyricsClass.interfaces.add(PREVIEW_HOST)
 
-    val isPreview = lyricsClass.methods.single { it.name == "voidhackIsPreview" }
+    val isPreview = lyricsClass.methods.single { it.name == "applepatchesIsPreview" }
 
     val relayoutPreview = lyricsClass.addHelper(
-        name = "voidhackRelayoutPreview",
+        name = "applepatchesRelayoutPreview",
         parameters = emptyList(),
         returnType = "V",
         registers = 2,
@@ -535,7 +535,7 @@ private fun BytecodePatchContext.patchLyricsFragmentPreviewMode(
     }
     val createViewParams = nativeCreateView.parameters
     val createViewFlags = nativeCreateView.accessFlags
-    nativeCreateView.name = "voidhackNativeOnCreateView"
+    nativeCreateView.name = "applepatchesNativeOnCreateView"
     val wrappedCreateView = ImmutableMethod(
         LYRICS_FRAGMENT,
         "onCreateView",
@@ -549,7 +549,7 @@ private fun BytecodePatchContext.patchLyricsFragmentPreviewMode(
     wrappedCreateView.addInstructionsWithLabels(
         0,
         """
-            invoke-virtual {p0, p1, p2, p3}, $LYRICS_FRAGMENT->voidhackNativeOnCreateView(Landroid/view/LayoutInflater;Landroid/view/ViewGroup;$BUNDLE)$VIEW
+            invoke-virtual {p0, p1, p2, p3}, $LYRICS_FRAGMENT->applepatchesNativeOnCreateView(Landroid/view/LayoutInflater;Landroid/view/ViewGroup;$BUNDLE)$VIEW
             move-result-object v0
             invoke-direct {p0}, $isPreview
             move-result v1
@@ -563,7 +563,7 @@ private fun BytecodePatchContext.patchLyricsFragmentPreviewMode(
 
     // Bind media browser and layout metrics when preview resumes.
     val onPreviewResume = lyricsClass.addHelper(
-        name = "voidhackOnPreviewResume",
+        name = "applepatchesOnPreviewResume",
         parameters = emptyList(),
         returnType = "V",
         registers = 2,
@@ -589,7 +589,7 @@ private fun BytecodePatchContext.patchLyricsFragmentPreviewMode(
         it.parameterTypes.isEmpty() &&
             it.returnType == "Lcom/apple/android/music/player/mediarouter/cast/CustomMediaRouteButton;"
     }
-    lyricsClass.wrapMethod(routeButton, "voidhackNativeMediaRouteButton", 2) { nativeName ->
+    lyricsClass.wrapMethod(routeButton, "applepatchesNativeMediaRouteButton", 2) { nativeName ->
         """
             invoke-direct {p0}, $isPreview
             move-result v0
@@ -610,7 +610,7 @@ private fun BytecodePatchContext.patchLyricsFragmentPreviewMode(
                 ((it as? ReferenceInstruction)?.reference as? MethodReference)?.name == "isStateSaved"
             }
     }
-    lyricsClass.wrapMethod(handleNoLyrics, "voidhackNativeHandleNoLyrics", 3) { nativeName ->
+    lyricsClass.wrapMethod(handleNoLyrics, "applepatchesNativeHandleNoLyrics", 3) { nativeName ->
         """
             invoke-direct {p0}, $isPreview
             move-result v0
@@ -638,7 +638,7 @@ private fun BytecodePatchContext.patchLyricsFragmentPreviewMode(
                 ((it as? ReferenceInstruction)?.reference as? MethodReference)?.name == "setVisibility"
             }
     }
-    lyricsClass.wrapMethod(showNoLyricsMsg, "voidhackNativeShowNoLyricsMessage", 4) { nativeName ->
+    lyricsClass.wrapMethod(showNoLyricsMsg, "applepatchesNativeShowNoLyricsMessage", 4) { nativeName ->
         """
             invoke-direct {p0}, $isPreview
             move-result v0
@@ -666,7 +666,7 @@ private fun BytecodePatchContext.patchLyricsFragmentPreviewMode(
                 ref?.parameterTypes?.size == 2 && ref.parameterTypes[1] == "Z" && ref.returnType == "V"
             }
     }
-    lyricsClass.wrapMethod(keepScreenOn, "voidhackNativeKeepScreenOn", 3) { nativeName ->
+    lyricsClass.wrapMethod(keepScreenOn, "applepatchesNativeKeepScreenOn", 3) { nativeName ->
         """
             invoke-direct {p0}, $isPreview
             move-result v0
@@ -686,7 +686,7 @@ private fun BytecodePatchContext.patchLyricsFragmentPreviewMode(
                     "Lcom/apple/android/music/common/views/VocalAttenuationControl;"
             }
     }
-    lyricsClass.wrapMethod(showVocalControl, "voidhackNativeShowVocalControl", 3) { nativeName ->
+    lyricsClass.wrapMethod(showVocalControl, "applepatchesNativeShowVocalControl", 3) { nativeName ->
         """
             invoke-direct {p0}, $isPreview
             move-result v0
@@ -717,7 +717,7 @@ private fun BytecodePatchContext.patchLyricsFragmentPreviewMode(
     val liveDataType = getPronSel.returnType
     val getLiveValue = "${liveDataType}->getValue()Ljava/lang/Object;"
     val notifyTranslationsUpdated = lyricsClass.addHelper(
-        name = "voidhackNotifyTranslationsUpdated",
+        name = "applepatchesNotifyTranslationsUpdated",
         parameters = emptyList(),
         returnType = "V",
         registers = 9,
@@ -768,7 +768,7 @@ private fun BytecodePatchContext.patchLyricsFragmentPreviewMode(
                 ((it as? ReferenceInstruction)?.reference as? MethodReference)?.name == "setPronunciation"
             }
     }
-    lyricsClass.wrapMethod(updateTranslations, "voidhackNativeUpdateTranslations", 3) { nativeName ->
+    lyricsClass.wrapMethod(updateTranslations, "applepatchesNativeUpdateTranslations", 3) { nativeName ->
         """
             invoke-virtual {p0, p1}, $LYRICS_FRAGMENT->$nativeName($SONG_INFO_PTR)V
             invoke-direct {p0}, $notifyTranslationsUpdated
@@ -785,7 +785,7 @@ private fun BytecodePatchContext.patchLyricsFragmentPreviewMode(
                     "Lcom/apple/android/music/common/views/VocalAttenuationControl;"
             }
     }
-    lyricsClass.wrapMethod(onControlsHidden, "voidhackNativeOnControlsHidden", 4) { nativeName ->
+    lyricsClass.wrapMethod(onControlsHidden, "applepatchesNativeOnControlsHidden", 4) { nativeName ->
         """
             invoke-direct {p0}, $isPreview
             move-result v0
@@ -807,7 +807,7 @@ private fun BytecodePatchContext.patchLyricsFragmentPreviewMode(
                     "Lcom/apple/android/music/common/views/VocalAttenuationControl;"
             }
     }
-    lyricsClass.wrapMethod(onControlsShowing, "voidhackNativeOnControlsShowing", 3) { nativeName ->
+    lyricsClass.wrapMethod(onControlsShowing, "applepatchesNativeOnControlsShowing", 3) { nativeName ->
         """
             invoke-direct {p0}, $isPreview
             move-result v0
@@ -840,7 +840,7 @@ private fun BytecodePatchContext.patchLyricsFragmentPreviewMode(
     val staticHolderField = holderFields[1]
 
     val applyPreviewSpacing = lyricsClass.addHelper(
-        name = "voidhackApplyPreviewSpacing",
+        name = "applepatchesApplyPreviewSpacing",
         parameters = emptyList(),
         returnType = "V",
         registers = 6,
@@ -973,7 +973,7 @@ private fun BytecodePatchContext.patchPlayerActionRow(
     // 3. Implement TranslationsHost on PlayerLyricsViewFragment so Song & Up Next buttons open the native menu.
     lyricsClass.interfaces.add(TRANSLATIONS_HOST)
     lyricsClass.addHelper(
-        name = "voidhackOpenTranslationsMenu",
+        name = "applepatchesOpenTranslationsMenu",
         parameters = listOf(VIEW),
         returnType = "V",
         registers = 3,
@@ -988,7 +988,7 @@ private fun BytecodePatchContext.patchPlayerActionRow(
 
     // 4. Sync combined selection LiveData observer (PlayerLyricsViewFragment$35) with all bound buttons.
     val nativeCreateView = lyricsClass.methods.single {
-        it.name == "voidhackNativeOnCreateView" &&
+        it.name == "applepatchesNativeOnCreateView" &&
             it.parameterTypes == listOf("Landroid/view/LayoutInflater;", "Landroid/view/ViewGroup;", BUNDLE)
     }
     val createInsns = nativeCreateView.instructions.toList()
@@ -1007,7 +1007,7 @@ private fun BytecodePatchContext.patchPlayerActionRow(
     val onChanged = observerClass.methods.single {
         it.name == "onChanged" && it.parameterTypes == listOf("Ljava/lang/Boolean;") && it.returnType == "V"
     }
-    observerClass.wrapMethod(onChanged, "voidhackNativeOnChanged", 3) { nativeName ->
+    observerClass.wrapMethod(onChanged, "applepatchesNativeOnChanged", 3) { nativeName ->
         """
             invoke-virtual {p0, p1}, ${observerClass.type}->$nativeName(Ljava/lang/Boolean;)V
             iget-object v0, p0, $outerField
@@ -1128,7 +1128,7 @@ internal fun BytecodePatchContext.useOriginalForMissingPronunciation() {
         val args = if (reading.parameterTypes.isEmpty()) "{p0}" else "{p0, p1}"
         val readWords = if (reading == text) "" else "invoke-virtual $args, $reading\nmove-result-object v0"
         reading to line.addHelper(
-            name = "voidhack${readingName.removePrefix("get")}OrOriginal",
+            name = "applepatches${readingName.removePrefix("get")}OrOriginal",
             parameters = reading.parameterTypes.map(CharSequence::toString),
             returnType = reading.returnType,
             registers = 3 + reading.parameterTypes.size,

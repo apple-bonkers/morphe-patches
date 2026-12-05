@@ -62,7 +62,7 @@ internal fun BytecodePatchContext.bindTabletLyricReflow() {
     val createView = fragment.methods.single { it.name == "onCreateView" }
     createView.addInstruction(0, "invoke-static/range {p0 .. p0}, $TEXT->registerHost($HOST)V")
     fragment.addHelper(
-        name = "voidhackRebuildLyrics",
+        name = "applepatchesRebuildLyrics",
         parameters = emptyList(),
         returnType = "V",
         registers = 8,

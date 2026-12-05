@@ -38,15 +38,15 @@ import java.util.concurrent.atomic.AtomicInteger;
  * Userspace USB Audio Class (UAC 1.0 / UAC 2.0) exclusive bit-perfect audio engine.
  *
  * Routes music PCM around Android's AudioTrack, AudioFlinger, and vendor USB Audio HAL
- * via Linux usbdevfs isochronous transfers (libvoidhack_usb_audio.so), enabling true
+ * via Linux usbdevfs isochronous transfers (libapplepatches_usb_audio.so), enabling true
  * bit-perfect playback even on phones whose HAL does not expose Android 14's
  * MIXER_BEHAVIOR_BIT_PERFECT.
  */
 public final class UsbDirectAudioEngine {
-    private static final String TAG = "VoidhackUsbDirect";
-    private static final String PREFS_NAME = "voidhack_audio_quality";
+    private static final String TAG = "ApplepatchesUsbDirect";
+    private static final String PREFS_NAME = "applepatches_audio_quality";
     private static final String KEY_USB_DIRECT_ENABLED = "usb_direct_driver_enabled";
-    private static final String ACTION_USB_PERMISSION_SUFFIX = ".VOIDHACK_USB_AUDIO_PERMISSION";
+    private static final String ACTION_USB_PERMISSION_SUFFIX = ".APPLEPATCHES_USB_AUDIO_PERMISSION";
     private static final String ACTION_VOLUME_CHANGED = "android.media.VOLUME_CHANGED_ACTION";
     private static final String ACTION_STREAM_MUTE_CHANGED = "android.media.STREAM_MUTE_CHANGED_ACTION";
     private static final String EXTRA_VOLUME_STREAM_TYPE = "android.media.EXTRA_VOLUME_STREAM_TYPE";
@@ -69,7 +69,7 @@ public final class UsbDirectAudioEngine {
     private static final Object NATIVE_HANDLE_LOCK = new Object();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final ExecutorService CTRL_EXECUTOR = Executors.newSingleThreadExecutor(r -> {
-        Thread t = new Thread(r, "VoidhackUsbControl");
+        Thread t = new Thread(r, "ApplepatchesUsbControl");
         t.setDaemon(true);
         return t;
     });
@@ -288,7 +288,7 @@ public final class UsbDirectAudioEngine {
                     AudioQualityBitPerfect.requestReconfigure();
                     AudioQualityMonitor.notifyUsbDirectStateChanged();
                 }
-            }, "VoidhackUsbRelease").start();
+            }, "ApplepatchesUsbRelease").start();
         }
     }
 
@@ -1914,7 +1914,7 @@ public final class UsbDirectAudioEngine {
         }
 
         void start() {
-            thread = new Thread(this::runLoop, "VoidhackUsbStream");
+            thread = new Thread(this::runLoop, "ApplepatchesUsbStream");
             thread.setPriority(Thread.MAX_PRIORITY);
             thread.start();
         }

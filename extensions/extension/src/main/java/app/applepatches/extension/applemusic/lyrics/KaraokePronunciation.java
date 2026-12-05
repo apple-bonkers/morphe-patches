@@ -116,7 +116,7 @@ public final class KaraokePronunciation {
         Configuration config = context.getResources().getConfiguration();
         return config.orientation != Configuration.ORIENTATION_LANDSCAPE
                 || config.smallestScreenWidthDp < 600 || config.screenWidthDp < 720
-                || LrclibStrings.id(context, "layout", "voidhack_split_media_controls") == 0;
+                || LrclibStrings.id(context, "layout", "applepatches_split_media_controls") == 0;
     }
 
     public static boolean usesLineGuide(Object songPtr) {

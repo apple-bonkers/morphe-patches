@@ -77,7 +77,7 @@ internal val onlineLyricsHooksPatch = bytecodePatch {
         val availMethod = LyricsAvailableCheck.method
         val origAvailName = availMethod.name
         val origAvailAccess = availMethod.accessFlags
-        val nativeAvailName = "voidhackNativeHasLyrics"
+        val nativeAvailName = "applepatchesNativeHasLyrics"
         availMethod.name = nativeAvailName
 
         val availWrapper = ImmutableMethod(
@@ -128,7 +128,7 @@ internal val onlineLyricsHooksPatch = bytecodePatch {
         val animMethod = LyricsFragmentControlsAnimator.method
         val origAnimName = animMethod.name
         val origAnimAccess = animMethod.accessFlags
-        val nativeAnimName = "voidhackNativeControlsAnimator"
+        val nativeAnimName = "applepatchesNativeControlsAnimator"
         animMethod.name = nativeAnimName
         val animWrapper = ImmutableMethod(
             lyricsClass.type,
@@ -165,7 +165,7 @@ internal val onlineLyricsHooksPatch = bytecodePatch {
         val offlineMethod = LyricsFragmentOfflineCheck.method
         val origOfflineName = offlineMethod.name
         val origOfflineAccess = offlineMethod.accessFlags
-        val nativeOfflineName = "voidhackNativeHasOfflineLyrics"
+        val nativeOfflineName = "applepatchesNativeHasOfflineLyrics"
         offlineMethod.name = nativeOfflineName
         val offlineWrapper = ImmutableMethod(
             lyricsClass.type,
@@ -202,9 +202,9 @@ internal val onlineLyricsHooksPatch = bytecodePatch {
             """
                 invoke-static {p0, p1}, $LYRICS_CONTROLLER->shouldBlockControlsVisibilityChange(Ljava/lang/Object;I)Z
                 move-result v0
-                if-eqz v0, :voidhack_allow_controls_vis
+                if-eqz v0, :applepatches_allow_controls_vis
                 return-void
-                :voidhack_allow_controls_vis
+                :applepatches_allow_controls_vis
                 nop
             """,
         )

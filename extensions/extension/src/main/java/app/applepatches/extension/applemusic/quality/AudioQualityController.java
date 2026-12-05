@@ -22,7 +22,7 @@ import java.util.WeakHashMap;
  * audio quality badge views and native settings navigation.
  */
 public final class AudioQualityController {
-    private static final String TAG = "VoidhackAudioQuality";
+    private static final String TAG = "ApplepatchesAudioQuality";
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     // Native bindings and refreshes use the main thread. The map follows the views' lifetime.
     private static final Map<TextView, EntryState> BOUND_ENTRIES = new WeakHashMap<>();
@@ -66,7 +66,7 @@ public final class AudioQualityController {
     public static void updateQualityEntry(View badge, int capabilities, String codec) {
         if (!AudioQualityFeatures.playbackQualitySwitch() || badge == null
                 || !(badge.getParent() instanceof View parent)) return;
-        if (!(parent.findViewWithTag("voidhack_quality_action") instanceof TextView entry)) return;
+        if (!(parent.findViewWithTag("applepatches_quality_action") instanceof TextView entry)) return;
         EntryState state = BOUND_ENTRIES.computeIfAbsent(entry, unused -> new EntryState());
         state.trackHasAtmos = (capabilities & AudioQualityModels.CAP_DOLBY_ATMOS) != 0;
         state.aac = "AAC".equals(AudioQualityModels.normalizeCodecLabel(codec));

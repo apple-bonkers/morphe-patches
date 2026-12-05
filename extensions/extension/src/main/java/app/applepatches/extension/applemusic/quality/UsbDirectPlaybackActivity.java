@@ -23,7 +23,7 @@ final class UsbDirectPlaybackActivity {
                 track.pause();
             }
         } catch (RuntimeException error) {
-            Log.w("VoidhackUsbDirect", "Could not update Android audio playback activity", error);
+            Log.w("ApplepatchesUsbDirect", "Could not update Android audio playback activity", error);
             release();
         }
     }

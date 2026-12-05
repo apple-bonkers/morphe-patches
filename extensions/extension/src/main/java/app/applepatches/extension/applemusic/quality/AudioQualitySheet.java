@@ -836,7 +836,7 @@ final class AudioQualitySheet {
         if (outputOptionsExpanded) renderOutputPaths(data);
 
         // 1. Userspace USB Direct Driver toggle (only shown when USB DAC bit-perfect output patch is enabled
-        //    and a USB Audio Class DAC is connected with libvoidhack_usb_audio.so loaded)
+        //    and a USB Audio Class DAC is connected with libapplepatches_usb_audio.so loaded)
         boolean usbDacEnabled = AudioQualityFeatures.usbDacOutput();
         boolean showUsbDirectToggle = usbDacEnabled
                 && data.usbDirect.nativeLoaded

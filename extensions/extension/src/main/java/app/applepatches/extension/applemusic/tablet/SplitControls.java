@@ -165,7 +165,7 @@ public final class SplitControls extends FrameLayout {
     public static void syncSplitPill(View page, boolean alwaysVisible) {
         SplitControls controls = findControls(page);
         if (controls == null) return;
-        View footer = namedView(page, "voidhack_split_lyrics_footer");
+        View footer = namedView(page, "applepatches_split_lyrics_footer");
         if (footer == null || footer.getVisibility() == GONE) return;
         boolean wasAlwaysVisible = controls.keepPillVisible;
         controls.keepPillVisible = alwaysVisible;
@@ -187,7 +187,7 @@ public final class SplitControls extends FrameLayout {
 
     public static void fadeSplitPill(View page, boolean show) {
         if (page == null) return;
-        View footer = namedView(page, "voidhack_split_lyrics_footer");
+        View footer = namedView(page, "applepatches_split_lyrics_footer");
         if (footer == null || footer.getVisibility() == GONE) return;
         footer.animate().cancel();
         if (show) {
@@ -205,7 +205,7 @@ public final class SplitControls extends FrameLayout {
 
     private void revealSplitPill(View page, long hideDelayMs) {
         if (page == null) return;
-        View footer = namedView(page, "voidhack_split_lyrics_footer");
+        View footer = namedView(page, "applepatches_split_lyrics_footer");
         if (footer == null || footer.getVisibility() == GONE) return;
         fadeSplitPill(page, true);
         if (keepPillVisible || isTouchExplorationEnabled()) {
@@ -261,7 +261,7 @@ public final class SplitControls extends FrameLayout {
                 addOnLayoutChangeListener(clearQueuePadding);
                 queueContent.addOnLayoutChangeListener(clearQueuePadding);
             }
-            View footer = namedView(page, "voidhack_split_lyrics_footer");
+            View footer = namedView(page, "applepatches_split_lyrics_footer");
             if (footer != null && footer.getVisibility() == VISIBLE && !keepPillVisible) {
                 scheduleAutoHide(AUTO_HIDE_DELAY_MS);
             }
@@ -293,7 +293,7 @@ public final class SplitControls extends FrameLayout {
                 if (panel && !hits(lyrics, event) && !hits(queue, event)) return false;
             }
             if (getParent() instanceof View page) {
-                View footer = namedView(page, "voidhack_split_lyrics_footer");
+                View footer = namedView(page, "applepatches_split_lyrics_footer");
                 if (footer != null && (footer.getVisibility() == INVISIBLE || footer.getAlpha() < 0.99f)) {
                     revealSplitPill(page, TOUCH_REVEAL_HIDE_MS);
                 }

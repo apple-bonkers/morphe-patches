@@ -26,8 +26,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * and safe seamless fallback to Apple Music's standard AudioTrack.
  */
 public final class AudioQualityBitPerfect {
-    private static final String TAG = "VoidhackBitPerfect";
-    private static final String PREFS_NAME = "voidhack_audio_quality";
+    private static final String TAG = "ApplepatchesBitPerfect";
+    private static final String PREFS_NAME = "applepatches_audio_quality";
     private static final String KEY_USB_EXCLUSIVE = "usb_exclusive_bit_perfect";
     private static final int MAX_CHUNK_FRAMES = 4096;
 

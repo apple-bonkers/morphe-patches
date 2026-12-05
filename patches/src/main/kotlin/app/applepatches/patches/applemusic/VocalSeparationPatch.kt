@@ -42,7 +42,7 @@ private val viewCreatedParameters = listOf("Landroid/view/View;", "Landroid/os/B
 private val singStrings = resourcePatch {
     execute {
         listOf("values", "values-ja").forEach { directory ->
-            val source = "/applemusic/sing/$directory/voidhack_sing.xml"
+            val source = "/applemusic/sing/$directory/applepatches_sing.xml"
             checkNotNull(PlaybackProcessors::class.java.getResourceAsStream(source)).use { input ->
                 document(input).use { translations ->
                     document("res/$directory/strings.xml").use { destination ->
@@ -56,7 +56,7 @@ private val singStrings = resourcePatch {
                 }
             }
         }
-        val slotLayout = "layout/voidhack_sing_slot.xml"
+        val slotLayout = "layout/applepatches_sing_slot.xml"
         checkNotNull(PlaybackProcessors::class.java.getResourceAsStream("/applemusic/sing/$slotLayout")).use { input ->
             get("res/$slotLayout", false).outputStream().use { input.copyTo(it) }
         }
@@ -123,7 +123,7 @@ val vocalSeparationPatch = bytecodePatch(
 
         val createProcessors = PlaybackProcessors.method
         val originalName = createProcessors.name
-        val nativeName = "voidhackNativeAudioProcessors"
+        val nativeName = "applepatchesNativeAudioProcessors"
         createProcessors.name = nativeName
         PlaybackProcessors.classDef.addSingMethod(
             name = originalName,
@@ -282,7 +282,7 @@ private fun MutableClass.bindSingControlsFade(
 ) {
     interfaces.add(PLAYER_CONTROLS)
     addSingMethod(
-        name = "voidhackShowControls",
+        name = "applepatchesShowControls",
         parameters = emptyList(),
         returnType = "V",
         registers = 3,
@@ -296,7 +296,7 @@ private fun MutableClass.bindSingControlsFade(
         """,
     )
     addSingMethod(
-        name = "voidhackResumeControlsFade",
+        name = "applepatchesResumeControlsFade",
         parameters = emptyList(),
         returnType = "V",
         registers = 1,
@@ -363,7 +363,7 @@ private fun MutableClass.bindSingProcessor() {
             if-nez v0, :write
             move-object v0, p1
             :write
-            invoke-direct {p0, v0}, $SING_PROCESSOR->voidhackWriteSingOutput($BUFFER)V
+            invoke-direct {p0, v0}, $SING_PROCESSOR->applepatchesWriteSingOutput($BUFFER)V
             return-void
         """,
     )
@@ -388,7 +388,7 @@ private fun MutableClass.bindSingProcessor() {
         """,
     )
     addSingMethod(
-        name = "voidhackWriteSingOutput",
+        name = "applepatchesWriteSingOutput",
         parameters = listOf(BUFFER),
         returnType = "V",
         registers = 4,

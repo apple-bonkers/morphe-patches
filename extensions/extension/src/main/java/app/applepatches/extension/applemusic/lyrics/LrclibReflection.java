@@ -354,7 +354,7 @@ public final class LrclibReflection {
 
     static boolean isPreviewFragment(Object fragment) {
         Object args = callNoArgs(fragment, "getArguments");
-        return args instanceof Bundle && ((Bundle) args).getBoolean("voidhack_preview", false);
+        return args instanceof Bundle && ((Bundle) args).getBoolean("applepatches_preview", false);
     }
 
     static boolean isResumed(Object fragment) {

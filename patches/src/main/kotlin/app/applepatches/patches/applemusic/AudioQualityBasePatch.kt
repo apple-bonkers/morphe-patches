@@ -98,7 +98,7 @@ internal val audioQualityBaseResources = resourcePatch {
         }
 
         listOf("values", "values-ja").forEach { directory ->
-            val source = "/applemusic/quality/$directory/voidhack_audio_quality.xml"
+            val source = "/applemusic/quality/$directory/applepatches_audio_quality.xml"
             checkNotNull(PlayerProgressSeekBarClick::class.java.getResourceAsStream(source)).use { input ->
                 document(input).use { translations ->
                     document("res/$directory/strings.xml").use { destination ->
@@ -131,7 +131,7 @@ internal val playbackQualityEntryResources = resourcePatch {
                     action.setAttribute(attr.nodeName, attr.nodeValue)
                 }
             }
-            action.setAttribute("android:tag", "voidhack_quality_action")
+            action.setAttribute("android:tag", "applepatches_quality_action")
             action.setAttribute("android:textColor", "@color/audio_badge_color")
             action.setAttribute("android:textSize", "12sp")
             action.setAttribute("android:gravity", "center")
@@ -315,7 +315,7 @@ internal val audioQualityBasePatch = bytecodePatch {
             }
 
         clickClass.addQualityHelperMethod(
-            name = "voidhackHandleAudioBadgeClick",
+            name = "applepatchesHandleAudioBadgeClick",
             parameters = listOf("Landroid/view/View;"),
             returnType = "Z",
             registers = 10,
@@ -346,12 +346,12 @@ internal val audioQualityBasePatch = bytecodePatch {
         clickMethod.addInstructionsWithLabels(
             0,
             """
-                invoke-direct {p0, p1}, ${clickClass.type}->voidhackHandleAudioBadgeClick(Landroid/view/View;)Z
+                invoke-direct {p0, p1}, ${clickClass.type}->applepatchesHandleAudioBadgeClick(Landroid/view/View;)Z
                 move-result v0
-                if-eqz v0, :voidhack_native_click
+                if-eqz v0, :applepatches_native_click
                 return-void
             """,
-            ExternalLabel("voidhack_native_click", clickMethod.getInstruction(0)),
+            ExternalLabel("applepatches_native_click", clickMethod.getInstruction(0)),
         )
 
         // 3. Also make the Dolby Atmos badge (audio_badge_no_text, the sole ImageView field on superclass) clickable.
@@ -392,7 +392,7 @@ internal val audioQualityBasePatch = bytecodePatch {
 
         // The separate entry is present only with the switch. Read the binding's current
         // song traits after Apple has applied both native badge visibilities.
-        clickClass.addQualityHelperMethod("voidhackRefreshQualityEntry", emptyList(), "V", 4,
+        clickClass.addQualityHelperMethod("applepatchesRefreshQualityEntry", emptyList(), "V", 4,
             AccessFlags.PRIVATE.value, """
                 iget-object v0, p0, $stateField
                 const/4 v1, 0
@@ -413,7 +413,7 @@ internal val audioQualityBasePatch = bytecodePatch {
         for (index in returns.asReversed()) {
             executeBindings.replaceInstruction(
                 index,
-                "invoke-direct/range {p0 .. p0}, ${clickClass.type}->voidhackRefreshQualityEntry()V",
+                "invoke-direct/range {p0 .. p0}, ${clickClass.type}->applepatchesRefreshQualityEntry()V",
             )
             executeBindings.addInstruction(index + 1, "return-void")
         }
@@ -422,7 +422,7 @@ internal val audioQualityBasePatch = bytecodePatch {
         val exoClass = ExoAudioFormatChanged.classDef
         val exoMethod = ExoAudioFormatChanged.method
         exoClass.addQualityHelperMethod(
-            name = "voidhackReportExoFormat",
+            name = "applepatchesReportExoFormat",
             parameters = listOf(EXO_FORMAT, "I"),
             returnType = "V",
             registers = 12,
@@ -460,14 +460,14 @@ internal val audioQualityBasePatch = bytecodePatch {
         val variantReg = moveVariant.registerA
         exoMethod.addInstruction(
             getVariantIdx + 2,
-            "invoke-static {p2, v$variantReg}, $EXO_PLAYER->voidhackReportExoFormat(${EXO_FORMAT}I)V",
+            "invoke-static {p2, v$variantReg}, $EXO_PLAYER->applepatchesReportExoFormat(${EXO_FORMAT}I)V",
         )
 
         // 5. Observe SVAudioRendererV2 decoded ALAC/AAC parameters & Sound Check state.
         val svClass = SvInitializeAudioSink.classDef
         val svMethod = SvInitializeAudioSink.method
         svClass.addQualityHelperMethod(
-            name = "voidhackReportDecoder",
+            name = "applepatchesReportDecoder",
             parameters = emptyList(),
             returnType = "V",
             registers = 9,
@@ -486,7 +486,7 @@ internal val audioQualityBasePatch = bytecodePatch {
         )
         svMethod.addInstruction(
             0,
-            "invoke-direct/range {p0 .. p0}, $SV_RENDERER->voidhackReportDecoder()V",
+            "invoke-direct/range {p0 .. p0}, $SV_RENDERER->applepatchesReportDecoder()V",
         )
 
         // 6. Observe DefaultAudioSink configure / initialize / flush for read-only AudioTrack & pipeline inspection.
@@ -498,7 +498,7 @@ internal val audioQualityBasePatch = bytecodePatch {
         val sinkClass = SinkInitialize.classDef
         val sinkInitMethod = SinkInitialize.method
         sinkClass.addQualityHelperMethod(
-            name = "voidhackReportAudioTrack",
+            name = "applepatchesReportAudioTrack",
             parameters = emptyList(),
             returnType = "V",
             registers = 9,
@@ -527,7 +527,7 @@ internal val audioQualityBasePatch = bytecodePatch {
         check(putTrackIdx >= 0) { "Missing audioTrack assignment in DefaultAudioSink.initialize." }
         sinkInitMethod.addInstruction(
             putTrackIdx + 1,
-            "invoke-direct/range {p0 .. p0}, $DEFAULT_AUDIO_SINK->voidhackReportAudioTrack()V",
+            "invoke-direct/range {p0 .. p0}, $DEFAULT_AUDIO_SINK->applepatchesReportAudioTrack()V",
         )
 
         val flushMethod = SinkFlushObserve.method

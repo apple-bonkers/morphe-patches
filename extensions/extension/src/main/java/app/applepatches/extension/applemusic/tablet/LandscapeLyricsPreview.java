@@ -9,8 +9,8 @@ import java.lang.reflect.Method;
 
 /** Configures an embedded native PlayerLyricsViewFragment for the landscape phone preview pane. */
 public final class LandscapeLyricsPreview {
-    public static final String TAG = "voidhack_landscape_lyrics";
-    public static final String PREVIEW_ARG = "voidhack_preview";
+    public static final String TAG = "applepatches_landscape_lyrics";
+    public static final String PREVIEW_ARG = "applepatches_preview";
 
     private static final String[] CHROME_IDS = {
             "current_player_item",
@@ -23,7 +23,7 @@ public final class LandscapeLyricsPreview {
             "va_bubble_tip",
             "translations_bubble_tip",
             "no_lyrics_available_message",
-            "voidhack_split_lyrics_footer",
+            "applepatches_split_lyrics_footer",
     };
 
     private static final String[] DYNAMIC_CHROME_IDS = {
@@ -37,7 +37,7 @@ public final class LandscapeLyricsPreview {
     };
 
     public interface Host {
-        void voidhackRelayoutPreview();
+        void applepatchesRelayoutPreview();
     }
 
     private LandscapeLyricsPreview() {}
@@ -86,7 +86,7 @@ public final class LandscapeLyricsPreview {
             View child = namedView(root, id);
             if (child != null) child.setVisibility(View.GONE);
         }
-        View footer = namedView(root, "voidhack_split_lyrics_footer");
+        View footer = namedView(root, "applepatches_split_lyrics_footer");
         if (footer != null) footer.setMinimumHeight(0);
 
         View loading = namedView(root, "loading_progress");
@@ -138,7 +138,7 @@ public final class LandscapeLyricsPreview {
                     int h = b - t;
                     if (h > 0 && h != lastHeight) {
                         lastHeight = h;
-                        v.post(host::voidhackRelayoutPreview);
+                        v.post(host::applepatchesRelayoutPreview);
                     }
                 }
             });

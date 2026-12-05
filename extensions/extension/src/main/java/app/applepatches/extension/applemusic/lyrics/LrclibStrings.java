@@ -21,7 +21,7 @@ final class LrclibStrings {
 
     static String text(Context context, String key, Object... args) {
         if (context == null) return key;
-        int resId = id(context, "string", "voidhack_lrclib_" + key);
+        int resId = id(context, "string", "applepatches_lrclib_" + key);
         if (resId == 0) {
             return fallback(key, args);
         }

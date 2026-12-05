@@ -4,7 +4,7 @@
 
 - JDK 21 for Gradle, matching the upstream release workflow.
 - Android SDK Platform 36, Android SDK Build Tools 36.0.0, and an Android NDK
-  installation (for compiling `libvoidhack_usb_audio.so`). The Morphe extension
+  installation (for compiling `libapplepatches_usb_audio.so`). The Morphe extension
   plugin currently selects `compileSdk = 36`.
 - Git, GitHub CLI, and a GitHub account with access to GitHub Packages.
 - Optional: Android Studio or IntelliJ IDEA with Kotlin support, jadx,
@@ -88,7 +88,7 @@ selectable patches sharing an internal sheet/observation base (`AudioQualityBase
   plain audio-quality alert on the Now Playing screen (when tapping the Lossless
   or Hi-Res Lossless badge, and makes the Dolby Atmos badge tappable as well)
   with a read-only dark bottom sheet. It does not intercept `DefaultAudioSink`
-  playback or bundle `libvoidhack_usb_audio.so`. **Current Output** identifies
+  playback or bundle `libapplepatches_usb_audio.so`. **Current Output** identifies
   the active route, **Output Paths** lists OS/HAL routes, and the 3-stage
   signal path shows:
   - **Source**: track quality tier (Hi-Res Lossless, Lossless, Dolby Atmos, Dolby
@@ -111,7 +111,7 @@ selectable patches sharing an internal sheet/observation base (`AudioQualityBase
   - **USB Bit-Perfect (Android)** uses `MIXER_BEHAVIOR_BIT_PERFECT` (or native-rate
     USB mixer attributes) when the Android 14+ USB HAL supports it.
   - **USB Direct** is opt-in and experimental. Its userspace UAC 1.0 / UAC 2.0
-    driver (`libvoidhack_usb_audio.so`, adapted from the MIT-licensed
+    driver (`libapplepatches_usb_audio.so`, adapted from the MIT-licensed
     `decent-usb-audio-driver` in `Ma145/decent-player`) sends music PCM directly
     to the DAC. When the DAC exposes UAC hardware volume, its gain follows
     Android's media volume and can be adjusted in the sheet.
@@ -386,8 +386,8 @@ toggle to apply the selected classic format to earlier years (2022–2025):
 
 - Wraps the Replay `WebViewClient` and `WebChromeClient` (preserving Apple's
   domain checks, error dialogs, and transparent `getDefaultVideoPoster()`),
-  registers a `@JavascriptInterface` (`window.VoidhackReplay`) backed by
-  `SharedPreferences("voidhack_replay_reel")` (defaulting to `2025` style,
+  registers a `@JavascriptInterface` (`window.ApplepatchesReplay`) backed by
+  `SharedPreferences("applepatches_replay_reel")` (defaulting to `2025` style,
   past years unmodified), and adds a compact bottom-center switcher pill in
   `ReplayFragment`'s `action_sheet_list` overlay that opens an Apple Music-styled
   dark bottom sheet (`ReplayStyleSheet`) with a one-tap **Hide Button** option
@@ -411,10 +411,10 @@ toggle to apply the selected classic format to earlier years (2022–2025):
     `CoverSlide2026`, `ShareSlide2026`, and lazy `config-*.js`.
   If any required rule fails to match a future upstream bundle, the hook logs
   the failed rule names and falls back to the unmodified script.
-- Emits structured diagnostics under `adb logcat -s VoidhackReplay25` (including
+- Emits structured diagnostics under `adb logcat -s ApplepatchesReplay25` (including
   active style selection, intercepted bundle rule counts, `/api/replay-assets/`
   requests, sanitized bridge calls, and forwarded WebView JS console messages).
-  Run `adb shell setprop log.tag.VoidhackReplay25 VERBOSE` before opening Replay
+  Run `adb shell setprop log.tag.ApplepatchesReplay25 VERBOSE` before opening Replay
   to also enable Chrome DevTools WebView inspection
   (`setWebContentsDebuggingEnabled`).
 

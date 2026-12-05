@@ -30,8 +30,8 @@ private const val HOLDER = "Landroidx/recyclerview/widget/RecyclerView\$D;"
 private const val BINDING = "Landroidx/databinding/ViewDataBinding;"
 private const val VIEW = "Landroid/view/View;"
 private const val HOOK = "Lapp/applepatches/extension/applemusic/lyrics/LyricsLineGestures;"
-private const val SHARE = "voidhackNativeShareLyricLine"
-private const val TIMED_TARGET = "voidhackTimedLyricTarget"
+private const val SHARE = "applepatchesNativeShareLyricLine"
+private const val TIMED_TARGET = "applepatchesTimedLyricTarget"
 
 private object ShareTimedLyric : Fingerprint(
     definingClass = FRAGMENT,

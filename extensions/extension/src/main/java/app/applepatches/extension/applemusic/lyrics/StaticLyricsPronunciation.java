@@ -56,7 +56,7 @@ public final class StaticLyricsPronunciation {
         Object adapter = sheet.adapter == null ? null : sheet.adapter.get();
         if (adapter == null) return;
         try {
-            call(adapter, "voidhackRefreshStaticLyrics");
+            call(adapter, "applepatchesRefreshStaticLyrics");
         } catch (ReflectiveOperationException | RuntimeException e) {
             Log.w(TAG, "Could not refresh the static lyrics adapter", e);
         }
