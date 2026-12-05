@@ -1,3 +1,9 @@
+## [1.11.1-dev.2](https://github.com/apple-bonkers/morphe-patches/compare/v1.11.1-dev.1...v1.11.1-dev.2) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* discord rpc not working ([b1c4945](https://github.com/apple-bonkers/morphe-patches/commit/b1c494588cdc81e61439f4be80202c8333d18296))
+
 ## [1.11.1-dev.1](https://github.com/apple-bonkers/morphe-patches/compare/v1.11.0...v1.11.1-dev.1) (2026-12-05)
 
 ### 🐛 Bug Fixes
