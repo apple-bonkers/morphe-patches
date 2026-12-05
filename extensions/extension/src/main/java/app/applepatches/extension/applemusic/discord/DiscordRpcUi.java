@@ -203,13 +203,18 @@ final class DiscordRpcUi {
         ws.setJavaScriptEnabled(true);
         ws.setDomStorageEnabled(true);
         ws.setDatabaseEnabled(true);
+        String defaultUa = ws.getUserAgentString();
+        if (defaultUa != null && defaultUa.contains("; wv)")) {
+            ws.setUserAgentString(defaultUa.replace("; wv)", ")"));
+        }
 
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
 
         final boolean[] captured = new boolean[]{false};
+        final boolean[] dismissed = new boolean[]{false};
         final Runnable tryExtractToken = () -> {
-            if (captured[0] || !page.isShowing()) return;
+            if (captured[0] || dismissed[0] || !page.isShowing()) return;
             String js = "(function(){"
                     + "try{"
                     + "var f=document.createElement('iframe');"
@@ -222,7 +227,7 @@ final class DiscordRpcUi {
                     + "return '';"
                     + "})();";
             webView.evaluateJavascript(js, value -> {
-                if (captured[0] || value == null) return;
+                if (captured[0] || dismissed[0] || value == null) return;
                 String clean = value.trim();
                 if (clean.startsWith("\"") && clean.endsWith("\"") && clean.length() >= 2) {
                     clean = clean.substring(1, clean.length() - 1);
@@ -233,6 +238,7 @@ final class DiscordRpcUi {
                 UI_EXECUTOR.execute(() -> {
                     String username = DiscordArtworkResolver.fetchUsername(token);
                     MAIN.post(() -> {
+                        if (dismissed[0]) return;
                         if (username != null) {
                             DiscordRpcPrefs.setToken(activity, token);
                             DiscordRpcPrefs.setUsername(activity, username);
@@ -249,7 +255,23 @@ final class DiscordRpcUi {
             });
         };
 
+        final Runnable[] pollToken = new Runnable[1];
+        pollToken[0] = () -> {
+            if (captured[0] || dismissed[0] || !page.isShowing()) return;
+            String currentUrl = webView.getUrl();
+            if (currentUrl != null && (currentUrl.contains("discord.com/app") || currentUrl.contains("discord.com/channels"))) {
+                tryExtractToken.run();
+            }
+            MAIN.postDelayed(pollToken[0], 1200L);
+        };
+
         webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                if (url == null) return false;
+                return !(url.startsWith("https://") || url.startsWith("http://"));
+            }
+
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
@@ -270,8 +292,13 @@ final class DiscordRpcUi {
         });
 
         page.setBody(webView);
-        page.dialog.setOnDismissListener(d -> webView.destroy());
+        page.dialog.setOnDismissListener(d -> {
+            dismissed[0] = true;
+            MAIN.removeCallbacks(pollToken[0]);
+            webView.destroy();
+        });
         webView.loadUrl("https://discord.com/login");
+        MAIN.postDelayed(pollToken[0], 1500L);
     }
 
     private static void openManualTokenDialog(final Activity activity, final Runnable onSignedIn) {
