@@ -1,3 +1,9 @@
+## [1.11.1-dev.1](https://github.com/apple-bonkers/morphe-patches/compare/v1.11.0...v1.11.1-dev.1) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* lyric button showing string ([ef96fa6](https://github.com/apple-bonkers/morphe-patches/commit/ef96fa672304155648b3a59de7b96efabebccc0f))
+
 ## [1.11.0](https://github.com/apple-bonkers/morphe-patches/compare/v1.10.1...v1.11.0) (2026-12-05)
 
 ### ✨ New Features
