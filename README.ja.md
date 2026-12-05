@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://morphe.software">Morphe</a> 向けの apple-bonkers によるカスタムパッチ集</strong><br>
+  <strong><a href="https://morphe.software">Morphe</a> 向けの Nich87 によるカスタムパッチ集（applebonkers による機能追加）</strong><br>
   本プロジェクトは <a href="https://github.com/MorpheApp/morphe-patches-template">Morphe patches template</a> をベースにした独立したプロジェクトです。<br>
   Android 版 Apple Music 向けの各種拡張パッチ（Liquid Glass UI、カスタムフォント、LRCLIB／ローカル歌詞、オンデバイス発音ガイド、歌詞エディタ、オンデバイス・ボーカル分離、ライブラリ管理、日本語メタデータ修復）を提供します。各パッチは個別に選択可能です。
 </p>

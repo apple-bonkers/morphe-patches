@@ -5,7 +5,7 @@ group = "app.applepatches"
 patches {
     about {
         name = "Apple Patches"
-        description = "Custom patches by apple-bonkers for use with Morphe."
+        description = "Custom patches by Nich87, with features added by applebonkers, for use with Morphe."
         source = "https://github.com/apple-bonkers/morphe-patches"
         author = "apple-bonkers"
         contact = "https://github.com/apple-bonkers/morphe-patches/issues"

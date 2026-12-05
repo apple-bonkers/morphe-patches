@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <strong>Custom patches by apple-bonkers for use with <a href="https://morphe.software">Morphe</a>.</strong><br>
+  <strong>Custom patches by Nich87, with features added by applebonkers, for use with <a href="https://morphe.software">Morphe</a>.</strong><br>
   This is an independent project based on the <a href="https://github.com/MorpheApp/morphe-patches-template">Morphe patches template</a>.<br>
   Provides Apple Music patches (Liquid Glass bottom bar, custom fonts, LRCLIB &amp; local lyrics, on-device pronunciation guides, a full-song lyrics editor, on-device stereo &amp; Dolby Atmos vocal separation, library backup/downloads, and Japanese metadata repair). Each patch can be selected independently.
 </p>
