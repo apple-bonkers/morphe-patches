@@ -1,5 +1,11 @@
 package app.voidhack.extension.applemusic.lyrics;
 
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.NamedNodeMap;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -9,6 +15,8 @@ import java.util.function.BiFunction;
 import java.util.function.UnaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import javax.xml.XMLConstants;
 
 /**
  * Pure Java parser for LRCLIB Lyricsfile (YAML v1.0), standard/enhanced LRC, and plain lyrics,
@@ -156,6 +164,7 @@ final class LrclibParser {
 
         ParsedLyrics parsed = null;
         ParsedLyrics lyricsfileParsed = null;
+        ParsedLyrics ttmlParsed = null;
 
         if (record.lyricsfile != null) {
             lyricsfileParsed = parseLyricsfile(record.lyricsfile, fallbackDurationMs);
@@ -177,6 +186,13 @@ final class LrclibParser {
             }
         }
 
+        if (parsed == null && record.ttml != null) {
+            ttmlParsed = parseTtml(record.ttml, fallbackDurationMs, allowWordSync);
+            if (ttmlParsed != null && !ttmlParsed.lines.isEmpty() && ttmlParsed.timing != TimingType.NONE) {
+                parsed = ttmlParsed;
+            }
+        }
+
         if (parsed == null && allowPlain) {
             if (record.plainLyrics != null) {
                 ParsedLyrics plain = parsePlain(record.plainLyrics, fallbackDurationMs);
@@ -187,19 +203,23 @@ final class LrclibParser {
             if (parsed == null && lyricsfileParsed != null && !lyricsfileParsed.lines.isEmpty()) {
                 parsed = lyricsfileParsed;
             }
+            if (parsed == null && ttmlParsed != null && !ttmlParsed.lines.isEmpty()) {
+                parsed = ttmlParsed;
+            }
         }
 
         if (parsed == null || parsed.lines.isEmpty()) {
             return new PreparedRecord(null, fallbackDurationMs, LrclibModels.LyricsSource.NONE);
         }
 
+        boolean isLrcRed = record.provider == LrclibModels.OnlineProvider.LRC_RED;
         LrclibModels.LyricsSource sourceType;
         if (parsed.timing == TimingType.WORD) {
-            sourceType = LrclibModels.LyricsSource.LRCLIB_WORD;
+            sourceType = isLrcRed ? LrclibModels.LyricsSource.LRC_RED_WORD : LrclibModels.LyricsSource.LRCLIB_WORD;
         } else if (parsed.timing == TimingType.LINE) {
-            sourceType = LrclibModels.LyricsSource.LRCLIB_LINE;
+            sourceType = isLrcRed ? LrclibModels.LyricsSource.LRC_RED_LINE : LrclibModels.LyricsSource.LRCLIB_LINE;
         } else {
-            sourceType = LrclibModels.LyricsSource.LRCLIB_PLAIN;
+            sourceType = isLrcRed ? LrclibModels.LyricsSource.LRC_RED_PLAIN : LrclibModels.LyricsSource.LRCLIB_PLAIN;
         }
         return new PreparedRecord(parsed, fallbackDurationMs, sourceType);
     }
@@ -218,13 +238,21 @@ final class LrclibParser {
         if (prepared.parsed == null || prepared.parsed.lines.isEmpty()) {
             return TtmlResult.none();
         }
+        SourceOrigin origin;
+        if (prepared.sourceType.isLocal()) {
+            origin = SourceOrigin.LOCAL;
+        } else if (prepared.sourceType.isLrcRed()) {
+            origin = SourceOrigin.LRC_RED;
+        } else {
+            origin = SourceOrigin.LRCLIB;
+        }
         return renderTtml(
                 prepared.parsed,
                 prepared.fallbackDurationMs,
                 offsetMs,
                 fallbackLang,
                 romanizerFactory,
-                prepared.sourceType.isLocal()
+                origin
         );
     }
 
@@ -237,26 +265,31 @@ final class LrclibParser {
         if (record.syncedLyrics != null) {
             ParsedLyrics lrc = parseLrc(record.syncedLyrics, 0, false);
             if (lrc != null && !lrc.lines.isEmpty()) {
-                StringBuilder sb = new StringBuilder();
-                for (int i = 0; i < lrc.lines.size(); i++) {
-                    if (i > 0) sb.append('\n');
-                    sb.append(lrc.lines.get(i).text);
-                }
-                return sb.toString();
+                return joinLineTexts(lrc.lines);
             }
         }
         if (record.lyricsfile != null) {
             ParsedLyrics lf = parseLyricsfile(record.lyricsfile, 0);
             if (lf != null && !lf.lines.isEmpty()) {
-                StringBuilder sb = new StringBuilder();
-                for (int i = 0; i < lf.lines.size(); i++) {
-                    if (i > 0) sb.append('\n');
-                    sb.append(lf.lines.get(i).text);
-                }
-                return sb.toString();
+                return joinLineTexts(lf.lines);
+            }
+        }
+        if (record.ttml != null) {
+            ParsedLyrics ttml = parseTtml(record.ttml, 0, false);
+            if (ttml != null && !ttml.lines.isEmpty()) {
+                return joinLineTexts(ttml.lines);
             }
         }
         return "";
+    }
+
+    private static String joinLineTexts(List<LyricLine> lines) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < lines.size(); i++) {
+            if (i > 0) sb.append('\n');
+            sb.append(lines.get(i).text);
+        }
+        return sb.toString();
     }
 
     static String buildCustomLyricsTtml(
@@ -572,6 +605,275 @@ final class LrclibParser {
         return new ParsedLyrics(anyWordTiming ? TimingType.WORD : TimingType.LINE, language, fallbackDurationMs, lines);
     }
 
+    static ParsedLyrics parseTtml(String ttml, int fallbackDurationMs, boolean allowWordSync) {
+        if (ttml == null || ttml.trim().isEmpty()) return null;
+        try {
+            Document doc = OfficialLyricsTtml.parse(ttml);
+            if (doc == null) return null;
+            Element root = doc.getDocumentElement();
+            if (root == null) return null;
+            Element body = OfficialLyricsTtml.child(root, "body");
+            if (body == null) return null;
+
+            String language = root.getAttributeNS(XMLConstants.XML_NS_URI, "lang");
+            if (language == null || language.trim().isEmpty()) {
+                language = root.getAttribute("xml:lang");
+            }
+            language = (language == null || language.trim().isEmpty()) ? null : language.trim();
+
+            String timingAttr = findRootTimingAttribute(root);
+            boolean forceUnsynced = "none".equalsIgnoreCase(timingAttr);
+
+            int durationMs = parseTtmlTimestampMs(body.getAttribute("dur"));
+            if (durationMs <= 0) durationMs = fallbackDurationMs;
+
+            NodeList paragraphs = body.getNamespaceURI() != null
+                    ? body.getElementsByTagNameNS(body.getNamespaceURI(), "p")
+                    : body.getElementsByTagName("p");
+            if (paragraphs.getLength() == 0) {
+                paragraphs = body.getElementsByTagName("p");
+            }
+
+            List<Element> pElements = new ArrayList<>(paragraphs.getLength());
+            for (int i = 0; i < paragraphs.getLength(); i++) {
+                Node item = paragraphs.item(i);
+                if (item instanceof Element) {
+                    pElements.add((Element) item);
+                }
+            }
+            if (pElements.isEmpty()) return null;
+
+            boolean anyTimedLine = false;
+            boolean anyWords = false;
+            List<LyricLine> lines = new ArrayList<>(pElements.size());
+            int sectionIndex = 0;
+            Node lastDiv = null;
+
+            for (int i = 0; i < pElements.size(); i++) {
+                Element p = pElements.get(i);
+                Node parentDiv = findParentDiv(p, body);
+                if (lastDiv != null && parentDiv != lastDiv) {
+                    sectionIndex++;
+                }
+                lastDiv = parentDiv;
+
+                StringBuilder lineText = new StringBuilder();
+                List<WordSpan> rawWords = new ArrayList<>();
+                boolean[] pendingSpace = new boolean[]{false};
+                collectTtmlParagraph(p, lineText, rawWords, pendingSpace);
+
+                String text = lineText.toString().replaceAll("[ \\t]+", " ").trim();
+                if (text.isEmpty() && rawWords.isEmpty()) continue;
+
+                int startMs = forceUnsynced ? -1 : parseTtmlTimestampMs(p.getAttribute("begin"));
+                int endMs = forceUnsynced ? -1 : parseTtmlTimestampMs(p.getAttribute("end"));
+                if (startMs < 0 && !forceUnsynced && !rawWords.isEmpty()) {
+                    startMs = rawWords.get(0).startMs;
+                }
+                if (startMs >= 0) {
+                    anyTimedLine = true;
+                    if (endMs <= startMs) {
+                        int nextStart = -1;
+                        for (int j = i + 1; j < pElements.size(); j++) {
+                            int ns = parseTtmlTimestampMs(pElements.get(j).getAttribute("begin"));
+                            if (ns > startMs) {
+                                nextStart = ns;
+                                break;
+                            }
+                        }
+                        if (nextStart > startMs) {
+                            endMs = nextStart;
+                        } else if (durationMs > startMs) {
+                            endMs = durationMs;
+                        } else {
+                            endMs = startMs + 4000;
+                        }
+                    }
+                } else {
+                    startMs = 0;
+                    endMs = 0;
+                }
+
+                List<WordSpan> words = Collections.emptyList();
+                if (!forceUnsynced && allowWordSync && !rawWords.isEmpty()) {
+                    words = rawWords;
+                    anyWords = true;
+                }
+
+                lines.add(new LyricLine(text, startMs, endMs, words, sectionIndex));
+            }
+
+            if (lines.isEmpty()) return null;
+            TimingType timing;
+            if (forceUnsynced || !anyTimedLine) {
+                timing = TimingType.NONE;
+            } else if (anyWords && allowWordSync) {
+                timing = TimingType.WORD;
+            } else {
+                timing = TimingType.LINE;
+            }
+            return new ParsedLyrics(timing, language, durationMs, lines);
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    private static String findRootTimingAttribute(Element root) {
+        NamedNodeMap attrs = root.getAttributes();
+        for (int i = 0; i < attrs.getLength(); i++) {
+            Node attr = attrs.item(i);
+            if ("timing".equalsIgnoreCase(attr.getLocalName()) || attr.getNodeName().endsWith(":timing")) {
+                String val = attr.getNodeValue();
+                if (val != null && !val.trim().isEmpty()) return val.trim();
+            }
+        }
+        return "";
+    }
+
+    private static Node findParentDiv(Element p, Element body) {
+        for (Node cur = p.getParentNode(); cur != null && cur != body; cur = cur.getParentNode()) {
+            if (cur instanceof Element && "div".equals(cur.getLocalName())) {
+                return cur;
+            }
+        }
+        return body;
+    }
+
+    private static void collectTtmlParagraph(
+            Node node,
+            StringBuilder lineText,
+            List<WordSpan> words,
+            boolean[] pendingSpace) {
+        for (Node child = node.getFirstChild(); child != null; child = child.getNextSibling()) {
+            short type = child.getNodeType();
+            if (type == Node.TEXT_NODE || type == Node.CDATA_SECTION_NODE) {
+                String val = child.getNodeValue();
+                if (val == null || val.isEmpty()) continue;
+                boolean hasWs = containsWhitespace(val);
+                if (val.trim().isEmpty()) {
+                    if (lineText.length() > 0) {
+                        lineText.append(' ');
+                        pendingSpace[0] = true;
+                    }
+                } else {
+                    if (pendingSpace[0] && lineText.length() > 0 && !Character.isWhitespace(lineText.charAt(lineText.length() - 1))) {
+                        lineText.append(' ');
+                    }
+                    lineText.append(val);
+                    pendingSpace[0] = hasWs && Character.isWhitespace(val.charAt(val.length() - 1));
+                }
+                continue;
+            }
+            if (!(child instanceof Element)) continue;
+            Element el = (Element) child;
+            if (isBackgroundRole(el)) {
+                continue;
+            }
+            if ("br".equals(el.getLocalName())) {
+                lineText.append('\n');
+                pendingSpace[0] = false;
+                continue;
+            }
+            if ("span".equals(el.getLocalName())) {
+                int ws = parseTtmlTimestampMs(el.getAttribute("begin"));
+                int we = parseTtmlTimestampMs(el.getAttribute("end"));
+                if (ws >= 0 && !hasTimedChildSpan(el)) {
+                    String spanText = collectSpanText(el);
+                    if (!spanText.trim().isEmpty()) {
+                        if (pendingSpace[0] && lineText.length() > 0 && !Character.isWhitespace(lineText.charAt(lineText.length() - 1))) {
+                            lineText.append(' ');
+                        }
+                        String wordText = (pendingSpace[0] && !Character.isWhitespace(spanText.charAt(0)))
+                                ? (" " + spanText)
+                                : spanText;
+                        lineText.append(spanText);
+                        int effectiveEnd = we > ws ? we : ws + 250;
+                        words.add(new WordSpan(wordText, ws, effectiveEnd));
+                        pendingSpace[0] = Character.isWhitespace(spanText.charAt(spanText.length() - 1));
+                    }
+                    continue;
+                }
+            }
+            collectTtmlParagraph(el, lineText, words, pendingSpace);
+        }
+    }
+
+    private static boolean isBackgroundRole(Element el) {
+        String role = el.getAttributeNS(OfficialLyricsTtml.TTM_NS, "role");
+        if (OfficialLyricsTtml.BACKGROUND_ROLE.equals(role)) return true;
+        return OfficialLyricsTtml.BACKGROUND_ROLE.equals(el.getAttribute("ttm:role"));
+    }
+
+    private static boolean hasTimedChildSpan(Element el) {
+        for (Node c = el.getFirstChild(); c != null; c = c.getNextSibling()) {
+            if (c instanceof Element) {
+                Element childEl = (Element) c;
+                if ("span".equals(childEl.getLocalName()) && childEl.hasAttribute("begin")) {
+                    return true;
+                }
+                if (hasTimedChildSpan(childEl)) return true;
+            }
+        }
+        return false;
+    }
+
+    private static String collectSpanText(Element el) {
+        StringBuilder sb = new StringBuilder();
+        for (Node c = el.getFirstChild(); c != null; c = c.getNextSibling()) {
+            if (c.getNodeType() == Node.TEXT_NODE || c.getNodeType() == Node.CDATA_SECTION_NODE) {
+                if (c.getNodeValue() != null) sb.append(c.getNodeValue());
+            } else if (c instanceof Element) {
+                Element childEl = (Element) c;
+                if (!isBackgroundRole(childEl)) {
+                    sb.append(collectSpanText(childEl));
+                }
+            }
+        }
+        return sb.toString();
+    }
+
+    private static boolean containsWhitespace(String s) {
+        for (int i = 0; i < s.length(); i++) {
+            if (Character.isWhitespace(s.charAt(i))) return true;
+        }
+        return false;
+    }
+
+    static int parseTtmlTimestampMs(String raw) {
+        if (raw == null) return -1;
+        String s = raw.trim();
+        if (s.isEmpty()) return -1;
+        try {
+            if (s.endsWith("ms")) {
+                double val = Double.parseDouble(s.substring(0, s.length() - 2).trim());
+                return val < 0 ? -1 : (int) Math.round(val);
+            }
+            if (s.endsWith("s")) {
+                double val = Double.parseDouble(s.substring(0, s.length() - 1).trim());
+                return val < 0 ? -1 : (int) Math.round(val * 1000.0);
+            }
+            if (s.indexOf(':') >= 0) {
+                String[] parts = s.split(":");
+                if (parts.length == 2) {
+                    int min = Integer.parseInt(parts[0].trim());
+                    double sec = Double.parseDouble(parts[1].trim());
+                    return (int) Math.round(min * 60000.0 + sec * 1000.0);
+                }
+                if (parts.length == 3) {
+                    int hr = Integer.parseInt(parts[0].trim());
+                    int min = Integer.parseInt(parts[1].trim());
+                    double sec = Double.parseDouble(parts[2].trim());
+                    return (int) Math.round(hr * 3600000.0 + min * 60000.0 + sec * 1000.0);
+                }
+                return -1;
+            }
+            double sec = Double.parseDouble(s);
+            return sec < 0 ? -1 : (int) Math.round(sec * 1000.0);
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
     static ParsedLyrics parsePlain(String plain, int fallbackDurationMs) {
         if (plain == null || plain.trim().isEmpty()) return null;
         String[] rawLines = plain.split("\\r?\\n");
@@ -602,13 +904,19 @@ final class LrclibParser {
         return new ParsedLyrics(TimingType.LINE, wordLyrics.language, wordLyrics.durationMs, downgraded);
     }
 
+    private enum SourceOrigin {
+        LRCLIB,
+        LRC_RED,
+        LOCAL
+    }
+
     private static TtmlResult renderTtml(
             ParsedLyrics parsed,
             int fallbackDurationMs,
             int offsetMs,
             String fallbackLang,
             BiFunction<String, String, UnaryOperator<String>> romanizerFactory) {
-        return renderTtml(parsed, fallbackDurationMs, offsetMs, fallbackLang, romanizerFactory, false);
+        return renderTtml(parsed, fallbackDurationMs, offsetMs, fallbackLang, romanizerFactory, SourceOrigin.LRCLIB);
     }
 
     private static TtmlResult renderTtml(
@@ -617,7 +925,7 @@ final class LrclibParser {
             int offsetMs,
             String fallbackLang,
             BiFunction<String, String, UnaryOperator<String>> romanizerFactory,
-            boolean isLocalSource) {
+            SourceOrigin origin) {
         Pronunciations pronunciations = new Pronunciations(parsed, romanizerFactory);
         String lang = parsed.language != null && !parsed.language.trim().isEmpty()
                 ? parsed.language.trim()
@@ -651,10 +959,18 @@ final class LrclibParser {
                 pronunciations.writeTo(sb);
                 ttml = sb.toString();
             }
+            LrclibModels.LyricsSource plainSource;
+            if (origin == SourceOrigin.LOCAL) {
+                plainSource = LrclibModels.LyricsSource.LOCAL_PLAIN;
+            } else if (origin == SourceOrigin.LRC_RED) {
+                plainSource = LrclibModels.LyricsSource.LRC_RED_PLAIN;
+            } else {
+                plainSource = LrclibModels.LyricsSource.LRCLIB_PLAIN;
+            }
             return new TtmlResult(
                     ttml,
                     baseTtml,
-                    isLocalSource ? LrclibModels.LyricsSource.LOCAL_PLAIN : LrclibModels.LyricsSource.LRCLIB_PLAIN,
+                    plainSource,
                     keyIndex - 1,
                     false
             );
@@ -726,8 +1042,10 @@ final class LrclibParser {
             ttml = sb.toString();
         }
         LrclibModels.LyricsSource sourceType;
-        if (isLocalSource) {
+        if (origin == SourceOrigin.LOCAL) {
             sourceType = isWord ? LrclibModels.LyricsSource.LOCAL_WORD : LrclibModels.LyricsSource.LOCAL_LINE;
+        } else if (origin == SourceOrigin.LRC_RED) {
+            sourceType = isWord ? LrclibModels.LyricsSource.LRC_RED_WORD : LrclibModels.LyricsSource.LRC_RED_LINE;
         } else {
             sourceType = isWord ? LrclibModels.LyricsSource.LRCLIB_WORD : LrclibModels.LyricsSource.LRCLIB_LINE;
         }

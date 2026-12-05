@@ -38,8 +38,10 @@ final class LrclibStrings {
             case "settings_entry": return "LRCLIB lyrics settings";
             case "settings_title": return "LRCLIB lyrics";
             case "badge_short": return "LRC";
+            case "badge_short_lrc_red": return "RED";
             case "pill_official": return "Official";
             case "pill_lrclib": return "LRCLIB";
+            case "pill_lrc_red": return "lrc.red";
             case "pill_local": return "Local LRC";
             case "pill_loading": return "LRCLIB…";
             case "pill_search": return "Search LRCLIB";

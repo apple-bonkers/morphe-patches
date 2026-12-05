@@ -300,4 +300,79 @@ public final class LrclibParserTest {
         assertTrue(res.ttml.contains("<p begin=\"00:10.000\" end=\"00:14.250\" ttm:agent=\"v1\" itunes:key=\"L1\">First line</p>"));
         assertTrue(res.ttml.contains("<p begin=\"00:20.000\" end=\"00:24.500\" ttm:agent=\"v1\" itunes:key=\"L2\">Second line</p>"));
     }
+
+    @Test
+    public void mapsLrcRedLyricsfileSourceAndSupportsLineDowngrade() {
+        String yaml = "version: '1.0'\n"
+                + "metadata:\n"
+                + "  duration_ms: 185000\n"
+                + "  language: 'en'\n"
+                + "lines:\n"
+                + "  - text: 'Is this the real life?'\n"
+                + "    start_ms: 0\n"
+                + "    end_ms: 2906\n"
+                + "    words:\n"
+                + "      - text: 'Is '\n"
+                + "        start_ms: 0\n"
+                + "        end_ms: 458\n"
+                + "      - text: 'this '\n"
+                + "        start_ms: 458\n"
+                + "        end_ms: 806\n"
+                + "      - text: 'life?'\n"
+                + "        start_ms: 806\n"
+                + "        end_ms: 2906\n";
+
+        LrclibModels.LyricsRecord rec = new LrclibModels.LyricsRecord(
+                -1L, "Bohemian Rhapsody", "Queen", "A Night at the Opera", 185.0,
+                false, true, null, null, yaml,
+                LrclibModels.OnlineProvider.LRC_RED, "GBUM71029604", null);
+
+        LrclibParser.TtmlResult wordRes = LrclibParser.buildTtml(rec, 185, true, true, 0, "ja");
+        assertEquals(LrclibModels.LyricsSource.LRC_RED_WORD, wordRes.sourceType);
+        assertTrue(wordRes.hasWordTiming);
+        assertTrue(wordRes.ttml.contains("itunes:timing=\"Word\""));
+
+        LrclibParser.TtmlResult lineRes = LrclibParser.buildTtml(rec, 185, false, true, 0, "ja");
+        assertEquals(LrclibModels.LyricsSource.LRC_RED_LINE, lineRes.sourceType);
+        assertFalse(lineRes.hasWordTiming);
+        assertTrue(lineRes.ttml.contains("itunes:timing=\"Line\""));
+    }
+
+    @Test
+    public void parsesLrcRedTtmlFallbackWithWordSpansAndBackgroundSkipped() {
+        String ttml = "<tt xmlns=\"http://www.w3.org/ns/ttml\" "
+                + "xmlns:lrc=\"http://lrc.red/lyric-ttml-internal\" "
+                + "xmlns:ttm=\"http://www.w3.org/ns/ttml#metadata\" "
+                + "lrc:timing=\"Word\" xml:lang=\"en\">"
+                + "<body dur=\"5:54.320\">"
+                + "<div begin=\"0.000\" end=\"30.000\">"
+                + "<p begin=\"0.000\" end=\"2.906\" lrc:key=\"L1\" ttm:agent=\"v1\">"
+                + "<span begin=\"0.000\" end=\"0.458\">Is</span> "
+                + "<span begin=\"0.458\" end=\"0.806\">this</span> "
+                + "<span begin=\"0.806\" end=\"1.500\">fan</span><span begin=\"1.500\" end=\"2.906\">tasy?</span>"
+                + "</p>"
+                + "<p begin=\"1:00.000\" end=\"1:05.000\" lrc:key=\"L2\" ttm:agent=\"v1\">"
+                + "<span begin=\"1:00.000\" end=\"1:02.000\">Poor</span> "
+                + "<span begin=\"1:02.000\" end=\"1:04.000\">boy</span> "
+                + "<span ttm:role=\"x-bg\"><span begin=\"1:00.500\" end=\"1:03.500\">(Ooh)</span></span>"
+                + "</p>"
+                + "</div></body></tt>";
+
+        LrclibModels.LyricsRecord rec = new LrclibModels.LyricsRecord(
+                -1L, "Bohemian Rhapsody", "Queen", "A Night at the Opera", 354.32,
+                false, true, null, null, null,
+                LrclibModels.OnlineProvider.LRC_RED, "GBUM71029604", ttml);
+
+        LrclibParser.TtmlResult res = LrclibParser.buildTtml(rec, 354, true, true, 0, "ja");
+        assertEquals(LrclibModels.LyricsSource.LRC_RED_WORD, res.sourceType);
+        assertEquals(2, res.lineCount);
+        assertTrue(res.ttml.contains("itunes:timing=\"Word\""));
+        assertTrue(res.ttml.contains("<span begin=\"00:00.000\" end=\"00:00.458\">Is</span> "
+                + "<span begin=\"00:00.458\" end=\"00:00.806\">this</span> "
+                + "<span begin=\"00:00.806\" end=\"00:01.500\">fan</span>"
+                + "<span begin=\"00:01.500\" end=\"00:02.906\">tasy?</span>"));
+        assertTrue(res.ttml.contains("<span begin=\"01:00.000\" end=\"01:02.000\">Poor</span> "
+                + "<span begin=\"01:02.000\" end=\"01:04.000\">boy</span>"));
+        assertFalse(res.ttml.contains("(Ooh)"));
+    }
 }

@@ -45,6 +45,7 @@ final class LrclibPrefs {
     private static final String KEY_LOCAL_FOLDER_LABEL = "local_lrc_folder_label";
     private static final String KEY_LOCAL_FOLDER_COUNT = "local_lrc_folder_count";
     private static final String KEY_LOCAL_PRIORITY = "local_lrc_priority";
+    private static final String KEY_ONLINE_SOURCE_ORDER = "online_source_order";
 
     private static final long CACHE_HIT_TTL_MS = 7L * 24L * 60L * 60L * 1000L;
     private static final long CACHE_MISS_TTL_MS = 6L * 60L * 60L * 1000L;
@@ -203,6 +204,16 @@ final class LrclibPrefs {
                 (priority == null ? LrclibModels.LocalLrcPriority.PREFER_LOCAL : priority).name()).apply();
     }
 
+    static LrclibModels.OnlineSourceOrder getOnlineSourceOrder(Context context) {
+        return LrclibModels.OnlineSourceOrder.fromName(
+                prefs(context).getString(KEY_ONLINE_SOURCE_ORDER, LrclibModels.OnlineSourceOrder.LRCLIB_THEN_LRC_RED.name()));
+    }
+
+    static void setOnlineSourceOrder(Context context, LrclibModels.OnlineSourceOrder order) {
+        prefs(context).edit().putString(KEY_ONLINE_SOURCE_ORDER,
+                (order == null ? LrclibModels.OnlineSourceOrder.LRCLIB_THEN_LRC_RED : order).name()).apply();
+    }
+
     private static void releaseTreePermissionQuietly(Context context, String uriStr) {
         try {
             context.getApplicationContext().getContentResolver()
@@ -332,7 +343,11 @@ final class LrclibPrefs {
             obj.put("hit", record != null);
             if (record != null) {
                 obj.put("record", record.toJson());
-                writeRecordByIdCache(context, record, false);
+                if (record.provider == LrclibModels.OnlineProvider.LRC_RED) {
+                    writeRecordByIsrcCache(context, record, false);
+                } else {
+                    writeRecordByIdCache(context, record, false);
+                }
             }
             writeFileUtf8(file, obj.toString());
         } catch (IOException | JSONException e) {
@@ -389,6 +404,51 @@ final class LrclibPrefs {
         }
     }
 
+    static LrclibModels.LyricsRecord readRecordByIsrc(Context context, String isrc) {
+        if (!LrcRedApiClient.isValidIsrc(isrc)) return null;
+        String fileName = "lrc_red_" + isrc.trim() + ".json";
+        File pinned = new File(pinnedDir(context), fileName);
+        if (pinned.isFile()) {
+            try {
+                JSONObject obj = new JSONObject(readFileUtf8(pinned));
+                LrclibModels.LyricsRecord rec = LrclibModels.LyricsRecord.fromJson(obj.optJSONObject("record"));
+                if (rec != null) return rec;
+            } catch (IOException | JSONException ignored) {
+            }
+        }
+        File cached = new File(cacheDir(context), fileName);
+        if (cached.isFile()) {
+            try {
+                JSONObject obj = new JSONObject(readFileUtf8(cached));
+                long fetchedAt = obj.optLong("fetchedAt", 0L);
+                if (System.currentTimeMillis() - fetchedAt <= ID_CACHE_TTL_MS) {
+                    return LrclibModels.LyricsRecord.fromJson(obj.optJSONObject("record"));
+                }
+            } catch (IOException | JSONException ignored) {
+            }
+        }
+        return null;
+    }
+
+    static void writeRecordByIsrcCache(Context context, LrclibModels.LyricsRecord record, boolean pinOffline) {
+        if (record == null || !LrcRedApiClient.isValidIsrc(record.externalId)) return;
+        String fileName = "lrc_red_" + record.externalId.trim() + ".json";
+        try {
+            JSONObject obj = new JSONObject();
+            obj.put("fetchedAt", System.currentTimeMillis());
+            obj.put("record", record.toJson());
+            String json = obj.toString();
+            File cached = new File(cacheDir(context), fileName);
+            writeFileUtf8(cached, json);
+            if (pinOffline) {
+                File pinned = new File(pinnedDir(context), fileName);
+                writeFileUtf8(pinned, json);
+            }
+        } catch (IOException | JSONException e) {
+            Log.w(TAG, "Failed writing lrc.red record cache", e);
+        }
+    }
+
     static boolean hasOfflineLyricsForTrack(Context context, String trackKey, String autoCacheKey) {
         if (context == null || trackKey == null || trackKey.isEmpty()) return false;
         LrclibModels.TrackOverride ov = getOverride(context, trackKey);
@@ -400,6 +460,11 @@ final class LrclibPrefs {
             if (ov.mode == LrclibModels.OverrideMode.FORCE_LRCLIB_ID && ov.lrclibId > 0L) {
                 if (new File(pinnedDir(context), "id_" + ov.lrclibId + ".json").isFile()) return true;
                 if (new File(cacheDir(context), "id_" + ov.lrclibId + ".json").isFile()) return true;
+            }
+            if (ov.mode == LrclibModels.OverrideMode.FORCE_LRC_RED_ISRC && LrcRedApiClient.isValidIsrc(ov.lrcRedIsrc)) {
+                String fileName = "lrc_red_" + ov.lrcRedIsrc.trim() + ".json";
+                if (new File(pinnedDir(context), fileName).isFile()) return true;
+                if (new File(cacheDir(context), fileName).isFile()) return true;
             }
         }
         if (LocalLrcFolder.hasCachedMatch(trackKey)) {
@@ -432,10 +497,14 @@ final class LrclibPrefs {
     private static void pruneUnusedPinnedFiles(Context context) {
         Map<String, LrclibModels.TrackOverride> all = loadAllOverrides(context);
         Set<Long> usedIds = new HashSet<>();
+        Set<String> usedIsrcs = new HashSet<>();
         Set<String> activeLocalKeys = new HashSet<>();
         for (LrclibModels.TrackOverride ov : all.values()) {
             if (ov.mode == LrclibModels.OverrideMode.FORCE_LRCLIB_ID && ov.lrclibId > 0L) {
                 usedIds.add(ov.lrclibId);
+            } else if (ov.mode == LrclibModels.OverrideMode.FORCE_LRC_RED_ISRC
+                    && LrcRedApiClient.isValidIsrc(ov.lrcRedIsrc)) {
+                usedIsrcs.add(ov.lrcRedIsrc.trim());
             } else if (ov.mode == LrclibModels.OverrideMode.FORCE_LOCAL_LRC) {
                 activeLocalKeys.add(ov.trackKey);
             }
@@ -452,6 +521,11 @@ final class LrclibPrefs {
                         f.delete();
                     }
                 } catch (NumberFormatException ignored) {
+                }
+            } else if (name.startsWith("lrc_red_") && name.endsWith(".json")) {
+                String isrc = name.substring(8, name.length() - 5);
+                if (!usedIsrcs.contains(isrc)) {
+                    f.delete();
                 }
             }
         }

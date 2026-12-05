@@ -68,7 +68,7 @@ private object LyricsFragmentOfflineCheck : Fingerprint(
 @Suppress("unused")
 val lrclibLyricsPatch = bytecodePatch(
     name = "LRCLIB lyrics",
-    description = "Loads synced and unsynced local LRC files (per-song or auto-matched folder), pasted plain-text/LRC lyrics, and LRCLIB lyrics with per-song overrides, timing offsets, LRC export, and a source indicator.",
+    description = "Loads synced and unsynced local LRC files (per-song or auto-matched folder), pasted plain-text/LRC lyrics, and LRCLIB / lrc.red lyrics with per-song overrides, timing offsets, LRC export, and a source indicator.",
 ) {
 
     dependsOn(

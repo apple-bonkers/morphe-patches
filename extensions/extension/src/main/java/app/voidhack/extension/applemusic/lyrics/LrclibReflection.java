@@ -75,6 +75,10 @@ public final class LrclibReflection {
             boolean hasLyrics = Boolean.TRUE.equals(callNoArgs(playbackItem, "hasLyrics"));
             boolean hasCustom = Boolean.TRUE.equals(callNoArgs(playbackItem, "hasCustomLyrics"));
             boolean hasTimeSynced = Boolean.TRUE.equals(callNoArgs(playbackItem, "hasTimeSyncedLyrics"));
+            String isrc = firstNonEmpty(
+                    asString(callNoArgs(playbackItem, "getIsrc")),
+                    asString(callNoArgs(playbackItem, "isrc"))
+            );
 
             String trackKey = !id.isEmpty()
                     ? id
@@ -86,7 +90,7 @@ public final class LrclibReflection {
 
             return new LrclibModels.TrackQuery(
                     trackKey, adamId, queueId, title, artist, album, durationSec,
-                    hasLyrics, hasCustom, hasTimeSynced
+                    hasLyrics, hasCustom, hasTimeSynced, isrc
             );
         } catch (Throwable t) {
             Log.w(TAG, "Failed extracting TrackQuery", t);
