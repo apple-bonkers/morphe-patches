@@ -1,3 +1,9 @@
+## [1.11.2-dev.1](https://github.com/apple-bonkers/morphe-patches/compare/v1.11.1...v1.11.2-dev.1) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* them 1k problems getting on my nerves ([9153e80](https://github.com/apple-bonkers/morphe-patches/commit/9153e809302fbe3f5b4eeb75f9b2b2d73882ffd3))
+
 ## [1.11.1](https://github.com/apple-bonkers/morphe-patches/compare/v1.11.0...v1.11.1) (2026-12-05)
 
 ### 🐛 Bug Fixes
