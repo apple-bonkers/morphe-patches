@@ -104,7 +104,6 @@ final class DiscordGatewayClient {
     private volatile Options pendingOptions = new Options(true, true, true, true, true);
 
     private SSLSocket socket;
-    private InputStream in;
     private OutputStream out;
     private Thread readerThread;
     private ScheduledFuture<?> heartbeatTask;
@@ -223,7 +222,6 @@ final class DiscordGatewayClient {
                     return;
                 }
                 this.socket = s;
-                this.in = is;
                 this.out = os;
             }
 
@@ -605,7 +603,6 @@ final class DiscordGatewayClient {
         }
         closeQuietly(socket);
         socket = null;
-        in = null;
         out = null;
     }
 

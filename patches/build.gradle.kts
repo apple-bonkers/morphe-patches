@@ -157,45 +157,64 @@ val compileUsbAudioNative = tasks.register("compileUsbAudioNative") {
 }
 sourceSets["main"].resources.srcDir(compileUsbAudioNative)
 
-sourceSets["test"].java.srcDir(project(":extensions:extension").file("src/test/java"))
+sourceSets["test"].java.apply {
+    srcDir(project(":extensions:extension").file("src/test/java"))
+    srcDir(project(":extensions:extension").file("src/main/java"))
+    srcDir(project(":extensions:sing-runtime").file("src/main/java"))
+    include(
+        "**/*Test.java",
+        "app/applepatches/extension/applemusic/glass/GlassSpring.java",
+        "app/applepatches/extension/applemusic/glass/GlassPlayerGesture.java",
+        "app/applepatches/extension/applemusic/glass/GlassPlayerMorph.java",
+        "app/applepatches/extension/applemusic/glass/GlassTabletPolicy.java",
+        "app/applepatches/extension/applemusic/library/LibraryBackup.java",
+        "app/applepatches/extension/applemusic/library/LibraryImportPlan.java",
+        "app/applepatches/extension/applemusic/library/LibraryFailure.java",
+        "app/applepatches/extension/applemusic/library/DaapCodec.java",
+        "app/applepatches/extension/applemusic/library/LibraryDaap.java",
+        "app/applepatches/extension/applemusic/library/MusicReflection.java",
+        "app/applepatches/extension/applemusic/library/MusicLibrary.java",
+        "app/applepatches/extension/applemusic/library/MetadataField.java",
+        "app/applepatches/extension/applemusic/library/MetadataCatalog.java",
+        "app/applepatches/extension/applemusic/library/LibraryMetadata.java",
+        "app/applepatches/extension/applemusic/library/UnavailableModels.java",
+        "app/applepatches/extension/applemusic/library/UnavailableMatcher.java",
+        "app/applepatches/extension/applemusic/library/UnavailableCatalog.java",
+        "app/applepatches/extension/applemusic/lyrics/LrclibModels.java",
+        "app/applepatches/extension/applemusic/lyrics/LrclibMatcher.java",
+        "app/applepatches/extension/applemusic/lyrics/LrclibParser.java",
+        "app/applepatches/extension/applemusic/lyrics/LrclibApiClient.java",
+        "app/applepatches/extension/applemusic/lyrics/LrcRedApiClient.java",
+        "app/applepatches/extension/applemusic/lyrics/LocalLrcParser.java",
+        "app/applepatches/extension/applemusic/lyrics/LocalLrcMatcher.java",
+        "app/applepatches/extension/applemusic/lyrics/LyricsLrcExporter.java",
+        "app/applepatches/extension/applemusic/lyrics/OfficialLyricsTtml.java",
+        "app/applepatches/extension/applemusic/lyrics/LyricsEditTtml.java",
+        "app/applepatches/extension/applemusic/lyrics/LyricsEditorModel.java",
+        "app/applepatches/extension/applemusic/lyrics/LyricsInterludes.java",
+        "app/applepatches/extension/applemusic/lyrics/LyricsFeatures.java",
+        "app/applepatches/extension/applemusic/lyrics/LyricsBlurPolicy.java",
+        "app/applepatches/extension/applemusic/lyrics/TimedPronunciation.java",
+        "app/applepatches/extension/applemusic/lyrics/LyricsScrollHost.java",
+        "app/applepatches/extension/applemusic/lyrics/LyricsScrollSyncPolicy.java",
+        "app/applepatches/extension/applemusic/lyrics/LyricsPillVisibilityPolicy.java",
+        "app/applepatches/extension/applemusic/tablet/SplitControlsPolicy.java",
+        "app/applepatches/extension/applemusic/font/FontInspector.java",
+        "app/applepatches/extension/applemusic/playlist/ClassicPlaylistArtwork.java",
+        "app/applepatches/extension/applemusic/replay/ReplayBundleRewriter.java",
+        "app/applepatches/extension/applemusic/quality/AudioQualityModels.java",
+        "app/applepatches/extension/applemusic/quality/UsbAudioDescriptorParser.java",
+        "app/applepatches/extension/applemusic/quality/Uac2Clock.java",
+        "app/applepatches/extension/applemusic/quality/UsbDirectLifecyclePolicy.java",
+        "app/applepatches/extension/applemusic/discord/DiscordGatewayClient.java",
+        "app/applepatches/extension/applemusic/sing/SingBackendPolicy.java",
+        "app/applepatches/extension/applemusic/sing/StereoResampler.java",
+        "app/applepatches/extension/applemusic/sing/MdxSpectrum.java",
+        "app/applepatches/extension/applemusic/sing/MultichannelMixer.java",
+    )
+}
 tasks.named<JavaCompile>("compileTestJava") {
     options.release.set(11)
-    source(project(":extensions:extension").fileTree("src/main/java/app/applepatches/extension/applemusic/glass") {
-        include("GlassSpring.java", "GlassPlayerGesture.java", "GlassPlayerMorph.java", "GlassTabletPolicy.java")
-    })
-    source(project(":extensions:extension").fileTree("src/main/java/app/applepatches/extension/applemusic/library") {
-        include("LibraryBackup.java", "LibraryImportPlan.java", "LibraryFailure.java", "DaapCodec.java",
-            "LibraryDaap.java", "MusicReflection.java", "MusicLibrary.java", "MetadataField.java", "MetadataCatalog.java", "LibraryMetadata.java",
-            "UnavailableModels.java", "UnavailableMatcher.java", "UnavailableCatalog.java")
-    })
-    source(project(":extensions:extension").fileTree("src/main/java/app/applepatches/extension/applemusic/lyrics") {
-        include("LrclibModels.java", "LrclibMatcher.java", "LrclibParser.java", "LrclibApiClient.java",
-            "LrcRedApiClient.java", "LocalLrcParser.java", "LocalLrcMatcher.java", "LyricsLrcExporter.java",
-            "OfficialLyricsTtml.java", "LyricsEditTtml.java", "LyricsEditorModel.java", "LyricsInterludes.java",
-            "LyricsFeatures.java", "LyricsBlurPolicy.java", "TimedPronunciation.java", "LyricsScrollHost.java",
-            "LyricsScrollSyncPolicy.java", "LyricsPillVisibilityPolicy.java")
-    })
-    source(project(":extensions:extension").fileTree("src/main/java/app/applepatches/extension/applemusic/tablet") {
-        include("SplitControlsPolicy.java")
-    })
-    source(project(":extensions:extension").fileTree("src/main/java/app/applepatches/extension/applemusic/font") {
-        include("FontInspector.java")
-    })
-    source(project(":extensions:extension").fileTree("src/main/java/app/applepatches/extension/applemusic/playlist") {
-        include("ClassicPlaylistArtwork.java")
-    })
-    source(project(":extensions:extension").fileTree("src/main/java/app/applepatches/extension/applemusic/replay") {
-        include("ReplayBundleRewriter.java")
-    })
-    source(project(":extensions:extension").fileTree("src/main/java/app/applepatches/extension/applemusic/quality") {
-        include("AudioQualityModels.java", "UsbAudioDescriptorParser.java", "Uac2Clock.java", "UsbDirectLifecyclePolicy.java")
-    })
-    source(project(":extensions:extension").fileTree("src/main/java/app/applepatches/extension/applemusic/discord") {
-        include("DiscordGatewayClient.java")
-    })
-    source(project(":extensions:sing-runtime").fileTree("src/main/java/app/applepatches/extension/applemusic/sing") {
-        include("SingBackendPolicy.java", "StereoResampler.java", "MdxSpectrum.java", "MultichannelMixer.java")
-    })
 }
 
 tasks {
