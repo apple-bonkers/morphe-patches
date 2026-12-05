@@ -1,15 +1,15 @@
-# Nich87 Patches
+# Apple Patches
 
-Read `.agents/skills/nich87-patches-dev/SKILL.md` for development, build,
+Read `.agents/skills/morphe-patches-dev/SKILL.md` for development, build,
 compatibility or release work in this repository. Read `DEVELOPMENT.md` for
 environment setup and authoritative upstream links.
 
 ## Repository identity
 
-- Repository: `Nich87/nich87-patches`; product name: `Nich87 Patches`.
-- Base namespace and Maven group: `app.voidhack` (user-selected).
-- Kotlin patches: `app.voidhack.patches`.
-- Extension namespace and Java package: `app.voidhack.extension`.
+- Repository: `apple-bonkers/morphe-patches`; product name: `Apple Patches`.
+- Base namespace and Maven group: `app.applepatches` (user-selected).
+- Kotlin patches: `app.applepatches.patches`.
+- Extension namespace and Java package: `app.applepatches.extension`.
 - Keep `LICENSE` and `NOTICE`. Morphe is a compatibility reference, not the
   name or primary brand of this project. In a conflict, use the actual NOTICE
   rather than copying a naming example from documentation.

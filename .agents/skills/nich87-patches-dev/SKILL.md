@@ -38,10 +38,10 @@ is insufficient for Android loading.
 ## Patch changes
 
 Keep package paths, declarations, imports and smali descriptors in sync.
-Use the user-selected base namespace `app.voidhack`, with
-`app.voidhack.patches` for patches and `app.voidhack.extension` for extensions.
-The extension class `app.voidhack.extension.applemusic.glass.LiquidGlass` is referenced
-as `Lapp/voidhack/extension/applemusic/glass/LiquidGlass;` in smali.
+Use the user-selected base namespace `app.applepatches`, with
+`app.applepatches.patches` for patches and `app.applepatches.extension` for extensions.
+The extension class `app.applepatches.extension.applemusic.glass.LiquidGlass` is referenced
+as `Lapp/applepatches/extension/applemusic/glass/LiquidGlass;` in smali.
 
 Resolve fingerprints against the real target APK. A fingerprint matching a
 different method is a failure even when it compiles. Declare exact versions

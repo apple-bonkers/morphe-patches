@@ -3,7 +3,7 @@ extension {
 }
 
 android {
-    namespace = "app.voidhack.extension.applemusic.sing"
+    namespace = "app.applepatches.extension.applemusic.sing"
     defaultConfig {
         minSdk = 24
     }
