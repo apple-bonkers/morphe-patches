@@ -1,3 +1,33 @@
+## [1.11.0-dev.1](https://github.com/apple-bonkers/morphe-patches/compare/v1.10.1...v1.11.0-dev.1) (2026-12-05)
+
+### ✨ New Features
+
+* Add a landscape lyric size slider to Apple Music settings ([4de9739](https://github.com/apple-bonkers/morphe-patches/commit/4de973933239cceec204a35ff3cefc2729b48d19))
+* Add binaural playback for Apple Music ([ba6a066](https://github.com/apple-bonkers/morphe-patches/commit/ba6a06631f89ee31db56d34bd230be1c4df8866d)), closes [#30](https://github.com/apple-bonkers/morphe-patches/issues/30)
+* Add Classic Replay highlight reel patch for Apple Music ([63af0c4](https://github.com/apple-bonkers/morphe-patches/commit/63af0c470096bc24ec2359e88c00dcec303e19b0))
+* Add split-view Now Playing for tablets and landscape phones ([2aa4de9](https://github.com/apple-bonkers/morphe-patches/commit/2aa4de901b6cd47cb6405a7c352908dc3c1d5108)), closes [#27](https://github.com/apple-bonkers/morphe-patches/issues/27)
+* Add unfocused lyrics blur for Apple Music ([a6602b3](https://github.com/apple-bonkers/morphe-patches/commit/a6602b369e3138945ab95bb075bbd557828e3890)), closes [#25](https://github.com/apple-bonkers/morphe-patches/issues/25)
+* Extend Apple Music Liquid Glass rendering to tablet surfaces ([ef1207b](https://github.com/apple-bonkers/morphe-patches/commit/ef1207bbd1d97e83ed1c8daeb857ecd84d8738ed)), closes [#26](https://github.com/apple-bonkers/morphe-patches/issues/26)
+* Upgrade Apple Music Liquid Glass shaders across phone and tablet UI ([32a18fa](https://github.com/apple-bonkers/morphe-patches/commit/32a18fa3b8c41661cd08ff9c4c3ee7e359035980))
+
+### 🐛 Bug Fixes
+
+* Anchor the Apple Music pronunciation menu above the player controls ([95fd8fe](https://github.com/apple-bonkers/morphe-patches/commit/95fd8fe612f205210718eae24240ef137a511749)), closes [#27](https://github.com/apple-bonkers/morphe-patches/issues/27)
+* Correct Apple Music popup placement and refresh the glass backdrop ([d64bbce](https://github.com/apple-bonkers/morphe-patches/commit/d64bbcec43dd18f95d28647e9c224e210998e36a)), closes [#26](https://github.com/apple-bonkers/morphe-patches/issues/26)
+* Enlarge tablet lyrics and honor the preferred pronunciation display ([1965a33](https://github.com/apple-bonkers/morphe-patches/commit/1965a3356648660037755e339183b2490c0e4c9f)), closes [#27](https://github.com/apple-bonkers/morphe-patches/issues/27)
+* Fix Apple Music tablet top nav lens color and swipe icon bleed ([069111b](https://github.com/apple-bonkers/morphe-patches/commit/069111b55895f77ff8ab75f819cb2db9dd1c3b32))
+* Keep tablet lyrics in position in pop-up windows ([56678f9](https://github.com/apple-bonkers/morphe-patches/commit/56678f9a715a53254623a081208a1326df04932d)), closes [#27](https://github.com/apple-bonkers/morphe-patches/issues/27)
+* Match the pronunciation menu to the tablet lyric display preference ([cfd1b2f](https://github.com/apple-bonkers/morphe-patches/commit/cfd1b2fd6b38ec72a67b691f3f5958a7d889d002))
+* Preserve lyric highlights and scroll position when resizing landscape lyrics ([04971ff](https://github.com/apple-bonkers/morphe-patches/commit/04971ffac33114635bceaf6f5450a441c8013773)), closes [#27](https://github.com/apple-bonkers/morphe-patches/issues/27)
+* Reduce Apple Music lyrics blur rendering overhead ([a3d1089](https://github.com/apple-bonkers/morphe-patches/commit/a3d1089666fba0b9bf7436adeb81cbeb3355c243)), closes [#25](https://github.com/apple-bonkers/morphe-patches/issues/25)
+* Refine Apple Music tablet Liquid Glass and split-view Now Playing ([0eeebd7](https://github.com/apple-bonkers/morphe-patches/commit/0eeebd77702fdbeabcb56990408a874a7eee299c)), closes [#26](https://github.com/apple-bonkers/morphe-patches/issues/26) [#26](https://github.com/apple-bonkers/morphe-patches/issues/26) [#27](https://github.com/apple-bonkers/morphe-patches/issues/27)
+* Refresh Apple Music audio quality badges ([10a51f4](https://github.com/apple-bonkers/morphe-patches/commit/10a51f4a64e3abe01b0e6bcaffbefcaf75f58bdc))
+* Reset USB Direct toggle and pause playback on DAC disconnect ([9c80b51](https://github.com/apple-bonkers/morphe-patches/commit/9c80b5113d414adfcab3a81e2fb7c375f4efc3f8))
+* Restore Apple Music audio quality badges after restart ([03a841b](https://github.com/apple-bonkers/morphe-patches/commit/03a841bfcae51220aa864242a63c66211732ec71))
+* Restore tablet lyrics nav-bar auto-hide, refine split lyrics layout, and blur past lines ([8712826](https://github.com/apple-bonkers/morphe-patches/commit/8712826a110832668c478a61eb9d918566c749ff))
+* Show the library download action in Apple Music tablet navigation ([fd30d1e](https://github.com/apple-bonkers/morphe-patches/commit/fd30d1ec00e86c7b7c653271c0483eec16823d5e))
+* Skip duplicate pronunciation guides for mixed-script English lyrics ([23db193](https://github.com/apple-bonkers/morphe-patches/commit/23db193c266b2f48d1a0acec7f297f2aa7b57d6c))
+
 ## [1.11.0-dev.17](https://github.com/Nich87/nich87-patches/compare/v1.11.0-dev.16...v1.11.0-dev.17) (2026-12-05)
 
 ### 🐛 Bug Fixes
