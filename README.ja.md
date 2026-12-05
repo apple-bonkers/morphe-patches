@@ -1,6 +1,6 @@
 <div align="center">
 
-# Nich87 Patches
+# Apple Patches
 
 <details>
   <summary><b>他の言語で読む / Read this in other languages</b></summary>
@@ -11,16 +11,16 @@
 <br>
 
 <p align="center">
-  <a href="https://github.com/Nich87/nich87-patches/releases/latest"><img src="https://img.shields.io/github/v/release/Nich87/nich87-patches?style=flat-square&color=blue" alt="GitHub Release"></a>
-  <a href="https://github.com/Nich87/nich87-patches/releases"><img src="https://img.shields.io/github/v/release/Nich87/nich87-patches?include_prereleases&sort=semver&style=flat-square&label=pre-release&color=orange" alt="GitHub Pre-release"></a>
-  <a href="https://github.com/Nich87/nich87-patches/actions"><img src="https://img.shields.io/github/actions/workflow/status/Nich87/nich87-patches/release.yml?branch=main&style=flat-square&label=CI" alt="CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/Nich87/nich87-patches?style=flat-square" alt="License"></a>
+  <a href="https://github.com/apple-bonkers/morphe-patches/releases/latest"><img src="https://img.shields.io/github/v/release/apple-bonkers/morphe-patches?style=flat-square&color=blue" alt="GitHub Release"></a>
+  <a href="https://github.com/apple-bonkers/morphe-patches/releases"><img src="https://img.shields.io/github/v/release/apple-bonkers/morphe-patches?include_prereleases&sort=semver&style=flat-square&label=pre-release&color=orange" alt="GitHub Pre-release"></a>
+  <a href="https://github.com/apple-bonkers/morphe-patches/actions"><img src="https://img.shields.io/github/actions/workflow/status/apple-bonkers/morphe-patches/release.yml?branch=main&style=flat-square&label=CI" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/apple-bonkers/morphe-patches?style=flat-square" alt="License"></a>
   <a href="https://morphe.software"><img src="https://img.shields.io/badge/Morphe-compatible-00D26A?style=flat-square" alt="Morphe Compatibility"></a>
   <a href="https://play.google.com/store/apps/details?id=com.apple.android.music"><img src="https://img.shields.io/badge/Apple%20Music-v7.0.0--7.0.3-FA243C?logo=apple-music&logoColor=white&style=flat-square" alt="Apple Music 7.0.0-7.0.3"></a>
 </p>
 
 <p align="center">
-  <strong><a href="https://morphe.software">Morphe</a> 向けの Nich87 によるカスタムパッチ集</strong><br>
+  <strong><a href="https://morphe.software">Morphe</a> 向けの apple-bonkers によるカスタムパッチ集</strong><br>
   本プロジェクトは <a href="https://github.com/MorpheApp/morphe-patches-template">Morphe patches template</a> をベースにした独立したプロジェクトです。<br>
   Android 版 Apple Music 向けの各種拡張パッチ（Liquid Glass UI、カスタムフォント、LRCLIB／ローカル歌詞、オンデバイス発音ガイド、歌詞エディタ、オンデバイス・ボーカル分離、ライブラリ管理、日本語メタデータ修復）を提供します。各パッチは個別に選択可能です。
 </p>
@@ -32,9 +32,9 @@
 ## パッチの利用方法
 
 Morphe Manager に以下のソース URL を追加してください：  
-<https://github.com/Nich87/nich87-patches>
+<https://github.com/apple-bonkers/morphe-patches>
 
-<a href="https://morphe.software/add-source?github=Nich87/nich87-patches">
+<a href="https://morphe.software/add-source?github=apple-bonkers/morphe-patches">
   <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
 </a>
 
@@ -50,7 +50,7 @@ https://github.com/user-attachments/assets/f6b3bd4a-2e9e-4ee3-a9a2-ca790c3ea782
 
 ## 提供パッチ一覧
 
-> **[最新リリースを確認](https://github.com/Nich87/nich87-patches/releases)**&nbsp;&nbsp;•&nbsp;&nbsp;計 9 パッチ（Apple Music 8 パッチ・Twitter / X 1 パッチ）
+> **[最新リリースを確認](https://github.com/apple-bonkers/morphe-patches/releases)**&nbsp;&nbsp;•&nbsp;&nbsp;計 9 パッチ（Apple Music 8 パッチ・Twitter / X 1 パッチ）
 
 <details open>
 <summary>📦 Apple Music&nbsp;&nbsp;•&nbsp;&nbsp;8 パッチ</summary>

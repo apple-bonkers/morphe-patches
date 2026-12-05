@@ -1,1 +1,1 @@
-// Root build configuration for nich87-patches
+// Root build configuration for morphe-patches

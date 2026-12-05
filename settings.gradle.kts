@@ -1,4 +1,4 @@
-rootProject.name = "nich87-patches"
+rootProject.name = "morphe-patches"
 
 pluginManagement {
     repositories {

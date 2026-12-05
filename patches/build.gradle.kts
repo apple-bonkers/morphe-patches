@@ -1,15 +1,15 @@
 import java.util.Properties
 
-group = "app.voidhack"
+group = "app.applepatches"
 
 patches {
     about {
-        name = "Nich87 Patches"
-        description = "Custom patches by Nich87 for use with Morphe."
-        source = "https://github.com/Nich87/nich87-patches"
-        author = "Nich87"
-        contact = "https://github.com/Nich87/nich87-patches/issues"
-        website = "https://github.com/Nich87/nich87-patches"
+        name = "Apple Patches"
+        description = "Custom patches by apple-bonkers for use with Morphe."
+        source = "https://github.com/apple-bonkers/morphe-patches"
+        author = "apple-bonkers"
+        contact = "https://github.com/apple-bonkers/morphe-patches/issues"
+        website = "https://github.com/apple-bonkers/morphe-patches"
         license = "GPLv3"
     }
 }
@@ -160,37 +160,37 @@ sourceSets["main"].resources.srcDir(compileUsbAudioNative)
 sourceSets["test"].java.srcDir(project(":extensions:extension").file("src/test/java"))
 tasks.named<JavaCompile>("compileTestJava") {
     options.release.set(11)
-    source(project(":extensions:extension").fileTree("src/main/java/app/voidhack/extension/applemusic/glass") {
+    source(project(":extensions:extension").fileTree("src/main/java/app/applepatches/extension/applemusic/glass") {
         include("GlassSpring.java", "GlassPlayerGesture.java", "GlassPlayerMorph.java", "GlassTabletPolicy.java")
     })
-    source(project(":extensions:extension").fileTree("src/main/java/app/voidhack/extension/applemusic/library") {
+    source(project(":extensions:extension").fileTree("src/main/java/app/applepatches/extension/applemusic/library") {
         include("LibraryBackup.java", "LibraryImportPlan.java", "LibraryFailure.java", "DaapCodec.java",
             "LibraryDaap.java", "MusicReflection.java", "MusicLibrary.java", "MetadataField.java", "MetadataCatalog.java", "LibraryMetadata.java",
             "UnavailableModels.java", "UnavailableMatcher.java", "UnavailableCatalog.java")
     })
-    source(project(":extensions:extension").fileTree("src/main/java/app/voidhack/extension/applemusic/lyrics") {
+    source(project(":extensions:extension").fileTree("src/main/java/app/applepatches/extension/applemusic/lyrics") {
         include("LrclibModels.java", "LrclibMatcher.java", "LrclibParser.java", "LrclibApiClient.java",
             "LrcRedApiClient.java", "LocalLrcParser.java", "LocalLrcMatcher.java", "LyricsLrcExporter.java",
             "OfficialLyricsTtml.java", "LyricsEditTtml.java", "LyricsEditorModel.java", "LyricsInterludes.java",
             "LyricsFeatures.java", "LyricsBlurPolicy.java", "TimedPronunciation.java", "LyricsScrollHost.java",
             "LyricsScrollSyncPolicy.java", "LyricsPillVisibilityPolicy.java")
     })
-    source(project(":extensions:extension").fileTree("src/main/java/app/voidhack/extension/applemusic/tablet") {
+    source(project(":extensions:extension").fileTree("src/main/java/app/applepatches/extension/applemusic/tablet") {
         include("SplitControlsPolicy.java")
     })
-    source(project(":extensions:extension").fileTree("src/main/java/app/voidhack/extension/applemusic/font") {
+    source(project(":extensions:extension").fileTree("src/main/java/app/applepatches/extension/applemusic/font") {
         include("FontInspector.java")
     })
-    source(project(":extensions:extension").fileTree("src/main/java/app/voidhack/extension/applemusic/playlist") {
+    source(project(":extensions:extension").fileTree("src/main/java/app/applepatches/extension/applemusic/playlist") {
         include("ClassicPlaylistArtwork.java")
     })
-    source(project(":extensions:extension").fileTree("src/main/java/app/voidhack/extension/applemusic/replay") {
+    source(project(":extensions:extension").fileTree("src/main/java/app/applepatches/extension/applemusic/replay") {
         include("ReplayBundleRewriter.java")
     })
-    source(project(":extensions:extension").fileTree("src/main/java/app/voidhack/extension/applemusic/quality") {
+    source(project(":extensions:extension").fileTree("src/main/java/app/applepatches/extension/applemusic/quality") {
         include("AudioQualityModels.java", "UsbAudioDescriptorParser.java", "Uac2Clock.java", "UsbDirectLifecyclePolicy.java")
     })
-    source(project(":extensions:sing-runtime").fileTree("src/main/java/app/voidhack/extension/applemusic/sing") {
+    source(project(":extensions:sing-runtime").fileTree("src/main/java/app/applepatches/extension/applemusic/sing") {
         include("SingBackendPolicy.java", "StereoResampler.java", "MdxSpectrum.java", "MultichannelMixer.java")
     })
 }

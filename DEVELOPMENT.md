@@ -33,7 +33,7 @@ from GitHub CLI. Existing `GITHUB_ACTOR` and `GITHUB_TOKEN` environment values
 take precedence. The token is not written to a project file or passed as a
 command-line property.
 
-The default Gradle cache is `${TMPDIR:-/tmp}/nich87-patches-gradle-${UID}`.
+The default Gradle cache is `${TMPDIR:-/tmp}/apple-patches-gradle-${UID}`.
 Temporary caches may disappear after a reboot; Gradle will download
 dependencies again. Set `GRADLE_USER_HOME` to a private, persistent directory
 if preferred. Any `gpr.user` or `gpr.key` properties there must be current
@@ -477,7 +477,7 @@ requested, use the upstream `generateSigningKey` task, commit only
 
 ## Agent instructions
 
-Read `AGENTS.md` and `.agents/skills/nich87-patches-dev/SKILL.md` when working
+Read `AGENTS.md` and `.agents/skills/morphe-patches-dev/SKILL.md` when working
 here. Codex discovers the repository skill when this repository is the open
 workspace; the parent `GitHub` folder is not itself this repository.
 

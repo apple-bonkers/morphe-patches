@@ -18,7 +18,7 @@ if [[ -z ${GITHUB_TOKEN:-} ]]; then
 fi
 
 export GITHUB_ACTOR GITHUB_TOKEN
-export GRADLE_USER_HOME="${GRADLE_USER_HOME:-${TMPDIR:-/tmp}/nich87-patches-gradle-${UID}}"
+export GRADLE_USER_HOME="${GRADLE_USER_HOME:-${TMPDIR:-/tmp}/apple-patches-gradle-${UID}}"
 umask 077
 mkdir -p -- "$GRADLE_USER_HOME"
 
