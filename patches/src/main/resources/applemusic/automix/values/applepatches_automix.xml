@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="applepatches_automix_entry_title">AutoMix (BPM beat matching)</string>
+    <string name="applepatches_automix_dialog_title">AutoMix</string>
+    <string name="applepatches_automix_enable_title">Enable AutoMix (BPM beat matching)</string>
+    <string name="applepatches_automix_beat_align_title">Align transitions to beat grid</string>
+    <string name="applepatches_automix_range_title">Tempo match range</string>
+    <string name="applepatches_automix_range_subtle">Subtle (±8%)</string>
+    <string name="applepatches_automix_range_balanced">Balanced (±15%)</string>
+    <string name="applepatches_automix_range_wide">Wide (±22%)</string>
+    <string name="applepatches_automix_range_btn_subtle">Range: ±8%</string>
+    <string name="applepatches_automix_range_btn_balanced">Range: ±15%</string>
+    <string name="applepatches_automix_range_btn_wide">Range: ±22%</string>
+</resources>
