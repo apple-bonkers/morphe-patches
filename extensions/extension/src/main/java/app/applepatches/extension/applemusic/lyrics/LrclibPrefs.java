@@ -32,6 +32,8 @@ final class LrclibPrefs {
     private static final String PREFS_NAME = "applepatches_lrclib_lyrics";
 
     private static final String KEY_ENABLED = "enabled";
+    private static final String KEY_LRCLIB_ENABLED = "lrclib_enabled";
+    private static final String KEY_LOCAL_ENABLED = "local_lrc_enabled";
     private static final String KEY_FALLBACK_MODE = "fallback_mode";
     private static final String KEY_WORD_SYNC = "word_sync";
     private static final String KEY_ROMANIZATION = "romanization";
@@ -75,12 +77,38 @@ final class LrclibPrefs {
         return context.getApplicationContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
     }
 
-    static boolean isEnabled(Context context) {
-        return LyricsFeatures.onlineLyrics() && prefs(context).getBoolean(KEY_ENABLED, true);
+    static boolean isLrclibEnabled(Context context) {
+        if (!LyricsFeatures.onlineLyrics() || context == null) return false;
+        SharedPreferences sp = prefs(context);
+        if (sp.contains(KEY_LRCLIB_ENABLED)) {
+            return sp.getBoolean(KEY_LRCLIB_ENABLED, true);
+        }
+        return sp.getBoolean(KEY_ENABLED, true);
     }
 
-    static void setEnabled(Context context, boolean value) {
-        prefs(context).edit().putBoolean(KEY_ENABLED, value).apply();
+    static boolean isEnabled(Context context) {
+        return isAnyExternalEnabled(context);
+    }
+
+    static void setLrclibEnabled(Context context, boolean value) {
+        prefs(context).edit().putBoolean(KEY_LRCLIB_ENABLED, value).apply();
+    }
+
+    static boolean isLocalLrcEnabled(Context context) {
+        if (!LyricsFeatures.localLyrics() || context == null) return false;
+        SharedPreferences sp = prefs(context);
+        if (sp.contains(KEY_LOCAL_ENABLED)) {
+            return sp.getBoolean(KEY_LOCAL_ENABLED, true);
+        }
+        return sp.getBoolean(KEY_ENABLED, true);
+    }
+
+    static void setLocalLrcEnabled(Context context, boolean value) {
+        prefs(context).edit().putBoolean(KEY_LOCAL_ENABLED, value).apply();
+    }
+
+    static boolean isAnyExternalEnabled(Context context) {
+        return isLrclibEnabled(context) || isLocalLrcEnabled(context);
     }
 
     static LrclibModels.FallbackMode getFallbackMode(Context context) {
@@ -247,8 +275,15 @@ final class LrclibPrefs {
         return result;
     }
 
-    static synchronized List<LrclibModels.TrackOverride> listOverridesNewestFirst(Context context) {
-        List<LrclibModels.TrackOverride> list = new ArrayList<>(loadAllOverrides(context).values());
+    static synchronized List<LrclibModels.TrackOverride> listVisibleOverridesNewestFirst(Context context) {
+        boolean hasLocal = LyricsFeatures.localLyrics();
+        boolean hasLrclib = LyricsFeatures.lrclib();
+        List<LrclibModels.TrackOverride> list = new ArrayList<>();
+        for (LrclibModels.TrackOverride ov : loadAllOverrides(context).values()) {
+            if (ExternalLyricsPolicy.isOverrideVisibleForInstalledPatches(ov, hasLocal, hasLrclib)) {
+                list.add(ov);
+            }
+        }
         Collections.sort(list, new Comparator<LrclibModels.TrackOverride>() {
             @Override
             public int compare(LrclibModels.TrackOverride a, LrclibModels.TrackOverride b) {
@@ -256,6 +291,18 @@ final class LrclibPrefs {
             }
         });
         return list;
+    }
+
+    static synchronized int countVisibleOverrides(Context context) {
+        boolean hasLocal = LyricsFeatures.localLyrics();
+        boolean hasLrclib = LyricsFeatures.lrclib();
+        int count = 0;
+        for (LrclibModels.TrackOverride ov : loadAllOverrides(context).values()) {
+            if (ExternalLyricsPolicy.isOverrideVisibleForInstalledPatches(ov, hasLocal, hasLrclib)) {
+                count++;
+            }
+        }
+        return count;
     }
 
     static synchronized LrclibModels.TrackOverride getOverride(Context context, String trackKey) {
@@ -274,17 +321,55 @@ final class LrclibPrefs {
         persistOverrides(context, all);
     }
 
-    static synchronized void removeOverride(Context context, String trackKey) {
+    static synchronized void removeVisibleOverride(Context context, String trackKey) {
         if (trackKey == null || trackKey.isEmpty()) return;
         Map<String, LrclibModels.TrackOverride> all = loadAllOverrides(context);
-        if (all.remove(trackKey) != null) {
-            persistOverrides(context, all);
+        LrclibModels.TrackOverride existing = all.get(trackKey);
+        if (existing == null) return;
+        boolean hasLocal = LyricsFeatures.localLyrics();
+        boolean hasLrclib = LyricsFeatures.lrclib();
+        LrclibModels.OverrideMode eff = ExternalLyricsPolicy.effectiveOverrideMode(
+                existing.mode, existing.lrclibId, hasLocal, hasLrclib);
+        if (existing.mode != LrclibModels.OverrideMode.AUTO && eff == LrclibModels.OverrideMode.AUTO) {
+            // Mode belongs to an uninstalled provider; only clear the shared timing offset.
+            LrclibModels.TrackOverride kept = new LrclibModels.TrackOverride(
+                    existing.trackKey, existing.trackTitle, existing.artistName,
+                    existing.mode, existing.lrclibId, 0, existing.updatedAt,
+                    existing.localFileName, existing.localForceUnsynced);
+            all.put(trackKey, kept);
+        } else {
+            all.remove(trackKey);
         }
+        persistOverrides(context, all);
     }
 
-    static synchronized void clearAllOverrides(Context context) {
-        prefs(context).edit().remove(KEY_OVERRIDES).apply();
-        pruneUnusedPinnedFiles(context);
+    static synchronized void clearVisibleOverrides(Context context) {
+        boolean hasLocal = LyricsFeatures.localLyrics();
+        boolean hasLrclib = LyricsFeatures.lrclib();
+        if (hasLocal && hasLrclib) {
+            prefs(context).edit().remove(KEY_OVERRIDES).apply();
+            pruneUnusedPinnedFiles(context);
+            return;
+        }
+        Map<String, LrclibModels.TrackOverride> all = loadAllOverrides(context);
+        Map<String, LrclibModels.TrackOverride> remaining = new HashMap<>();
+        for (Map.Entry<String, LrclibModels.TrackOverride> e : all.entrySet()) {
+            LrclibModels.TrackOverride ov = e.getValue();
+            LrclibModels.OverrideMode eff = ExternalLyricsPolicy.effectiveOverrideMode(
+                    ov.mode, ov.lrclibId, hasLocal, hasLrclib);
+            if (ov.mode != LrclibModels.OverrideMode.AUTO && eff == LrclibModels.OverrideMode.AUTO) {
+                remaining.put(e.getKey(), new LrclibModels.TrackOverride(
+                        ov.trackKey, ov.trackTitle, ov.artistName,
+                        ov.mode, ov.lrclibId, 0, ov.updatedAt,
+                        ov.localFileName, ov.localForceUnsynced));
+            }
+        }
+        if (remaining.isEmpty()) {
+            prefs(context).edit().remove(KEY_OVERRIDES).apply();
+            pruneUnusedPinnedFiles(context);
+        } else {
+            persistOverrides(context, remaining);
+        }
     }
 
     private static void persistOverrides(Context context, Map<String, LrclibModels.TrackOverride> all) {
@@ -301,6 +386,12 @@ final class LrclibPrefs {
 
     static File cacheDir(Context context) {
         File dir = new File(context.getApplicationContext().getCacheDir(), "applepatches_lrclib_cache");
+        if (!dir.exists()) dir.mkdirs();
+        return dir;
+    }
+
+    static File localLrcCacheDir(Context context) {
+        File dir = new File(context.getApplicationContext().getCacheDir(), "applepatches_local_lrc_cache");
         if (!dir.exists()) dir.mkdirs();
         return dir;
     }
@@ -451,36 +542,74 @@ final class LrclibPrefs {
 
     static boolean hasOfflineLyricsForTrack(Context context, String trackKey, String autoCacheKey) {
         if (context == null || trackKey == null || trackKey.isEmpty()) return false;
+        boolean localEnabled = isLocalLrcEnabled(context);
+        boolean lrclibEnabled = isLrclibEnabled(context);
+        if (!localEnabled && !lrclibEnabled) return false;
+
         LrclibModels.TrackOverride ov = getOverride(context, trackKey);
-        if (ov != null) {
-            if (ov.mode == LrclibModels.OverrideMode.FORCE_OFFICIAL) return false;
-            if (ov.mode == LrclibModels.OverrideMode.FORCE_LOCAL_LRC) {
-                return LocalLrcStore.hasTrackLrc(context, trackKey);
+        LrclibModels.OverrideMode eff = ExternalLyricsPolicy.effectiveOverrideMode(
+                ov != null ? ov.mode : LrclibModels.OverrideMode.AUTO,
+                ov != null ? ov.lrclibId : -1L,
+                localEnabled,
+                lrclibEnabled);
+
+        if (eff == LrclibModels.OverrideMode.FORCE_OFFICIAL) {
+            return false;
+        }
+        if (eff == LrclibModels.OverrideMode.FORCE_LOCAL_LRC) {
+            return LocalLrcStore.hasTrackLrc(context, trackKey);
+        }
+        if (eff == LrclibModels.OverrideMode.FORCE_LRCLIB_ID) {
+            return ov != null && readRecordById(context, ov.lrclibId) != null;
+        }
+        if (eff == LrclibModels.OverrideMode.FORCE_LRCLIB_AUTO) {
+            if (autoCacheKey != null && !autoCacheKey.isEmpty()) {
+                CacheLookup lookup = readTrackCache(context, autoCacheKey);
+                return lookup.found && lookup.hit && lookup.record != null;
             }
-            if (ov.mode == LrclibModels.OverrideMode.FORCE_LRCLIB_ID && ov.lrclibId > 0L) {
-                if (new File(pinnedDir(context), "id_" + ov.lrclibId + ".json").isFile()) return true;
-                if (new File(cacheDir(context), "id_" + ov.lrclibId + ".json").isFile()) return true;
+            return false;
+        }
+        if (eff == LrclibModels.OverrideMode.FORCE_LRC_RED_ISRC && ov != null
+                && LrcRedApiClient.isValidIsrc(ov.lrcRedIsrc)) {
+            String fileName = "lrc_red_" + ov.lrcRedIsrc.trim() + ".json";
+            if (new File(pinnedDir(context), fileName).isFile()) return true;
+            if (new File(cacheDir(context), fileName).isFile()) return true;
+            return false;
+        }
+
+        // AUTO mode:
+        if (localEnabled) {
+            if (LocalLrcFolder.hasCachedMatch(trackKey)) {
+                return true;
             }
-            if (ov.mode == LrclibModels.OverrideMode.FORCE_LRC_RED_ISRC && LrcRedApiClient.isValidIsrc(ov.lrcRedIsrc)) {
-                String fileName = "lrc_red_" + ov.lrcRedIsrc.trim() + ".json";
-                if (new File(pinnedDir(context), fileName).isFile()) return true;
-                if (new File(cacheDir(context), fileName).isFile()) return true;
+            // Allow cold-start offline open to scan a configured on-device local folder
+            // before Apple Music falls back to its "offline" error screen.
+            if (hasLocalFolder(context) && !LocalLrcFolder.isKnownMiss(trackKey)) {
+                return true;
             }
         }
-        if (LocalLrcFolder.hasCachedMatch(trackKey)) {
-            return true;
-        }
-        if (autoCacheKey != null && !autoCacheKey.isEmpty()) {
+        if (lrclibEnabled && autoCacheKey != null && !autoCacheKey.isEmpty()) {
             CacheLookup lookup = readTrackCache(context, autoCacheKey);
             if (lookup.found && lookup.hit && lookup.record != null) return true;
         }
         return false;
     }
 
+    private static boolean isLrclibCacheFile(File file) {
+        if (file == null || !file.isFile()) return false;
+        String name = file.getName();
+        return name.endsWith(".json") && (name.startsWith("track_") || name.startsWith("id_"));
+    }
+
     static int getCacheFileCount(Context context) {
         File dir = cacheDir(context);
         File[] files = dir.listFiles();
-        return files == null ? 0 : files.length;
+        if (files == null) return 0;
+        int count = 0;
+        for (File f : files) {
+            if (isLrclibCacheFile(f)) count++;
+        }
+        return count;
     }
 
     static void clearCache(Context context) {
@@ -488,44 +617,56 @@ final class LrclibPrefs {
         File[] files = dir.listFiles();
         if (files != null) {
             for (File f : files) {
-                f.delete();
+                if (isLrclibCacheFile(f)) {
+                    f.delete();
+                }
             }
         }
-        LocalLrcFolder.invalidateCache();
     }
 
     private static void pruneUnusedPinnedFiles(Context context) {
+        boolean hasLocal = LyricsFeatures.localLyrics();
+        boolean hasOnline = LyricsFeatures.onlineLyrics();
+        if (!hasLocal && !hasOnline) return;
+
         Map<String, LrclibModels.TrackOverride> all = loadAllOverrides(context);
-        Set<Long> usedIds = new HashSet<>();
-        Set<String> usedIsrcs = new HashSet<>();
-        Set<String> activeLocalKeys = new HashSet<>();
-        for (LrclibModels.TrackOverride ov : all.values()) {
-            if (ov.mode == LrclibModels.OverrideMode.FORCE_LRCLIB_ID && ov.lrclibId > 0L) {
-                usedIds.add(ov.lrclibId);
-            } else if (ov.mode == LrclibModels.OverrideMode.FORCE_LRC_RED_ISRC
-                    && LrcRedApiClient.isValidIsrc(ov.lrcRedIsrc)) {
-                usedIsrcs.add(ov.lrcRedIsrc.trim());
-            } else if (ov.mode == LrclibModels.OverrideMode.FORCE_LOCAL_LRC) {
-                activeLocalKeys.add(ov.trackKey);
+        if (hasLocal) {
+            Set<String> activeLocalKeys = new HashSet<>();
+            for (LrclibModels.TrackOverride ov : all.values()) {
+                if (ov.mode == LrclibModels.OverrideMode.FORCE_LOCAL_LRC) {
+                    activeLocalKeys.add(ov.trackKey);
+                }
             }
+            LocalLrcStore.pruneUnused(context, activeLocalKeys);
         }
-        LocalLrcStore.pruneUnused(context, activeLocalKeys);
-        File[] files = pinnedDir(context).listFiles();
-        if (files == null) return;
-        for (File f : files) {
-            String name = f.getName();
-            if (name.startsWith("id_") && name.endsWith(".json")) {
-                try {
-                    long id = Long.parseLong(name.substring(3, name.length() - 5));
-                    if (!usedIds.contains(id)) {
+        if (hasOnline) {
+            Set<Long> usedIds = new HashSet<>();
+            Set<String> usedIsrcs = new HashSet<>();
+            for (LrclibModels.TrackOverride ov : all.values()) {
+                if (ov.mode == LrclibModels.OverrideMode.FORCE_LRCLIB_ID && ov.lrclibId > 0L) {
+                    usedIds.add(ov.lrclibId);
+                } else if (ov.mode == LrclibModels.OverrideMode.FORCE_LRC_RED_ISRC
+                        && LrcRedApiClient.isValidIsrc(ov.lrcRedIsrc)) {
+                    usedIsrcs.add(ov.lrcRedIsrc.trim());
+                }
+            }
+            File[] files = pinnedDir(context).listFiles();
+            if (files == null) return;
+            for (File f : files) {
+                String name = f.getName();
+                if (name.startsWith("id_") && name.endsWith(".json")) {
+                    try {
+                        long id = Long.parseLong(name.substring(3, name.length() - 5));
+                        if (!usedIds.contains(id)) {
+                            f.delete();
+                        }
+                    } catch (NumberFormatException ignored) {
+                    }
+                } else if (name.startsWith("lrc_red_") && name.endsWith(".json")) {
+                    String isrc = name.substring(8, name.length() - 5);
+                    if (!usedIsrcs.contains(isrc)) {
                         f.delete();
                     }
-                } catch (NumberFormatException ignored) {
-                }
-            } else if (name.startsWith("lrc_red_") && name.endsWith(".json")) {
-                String isrc = name.substring(8, name.length() - 5);
-                if (!usedIsrcs.contains(isrc)) {
-                    f.delete();
                 }
             }
         }

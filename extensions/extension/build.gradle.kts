@@ -4,6 +4,7 @@ extension {
 
 android {
     namespace = "app.applepatches.extension"
+    buildFeatures { aidl = true }
 }
 
 dependencies {

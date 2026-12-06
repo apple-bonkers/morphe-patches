@@ -34,7 +34,7 @@
 #define USBDEVFS_CONNECT _IO('U', 23)
 #endif
 
-#define TAG "VoidhackUsbAudio"
+#define TAG "ApplepatchesUsbAudio"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, TAG, __VA_ARGS__)
 #define LOGW(...) __android_log_print(ANDROID_LOG_WARN, TAG, __VA_ARGS__)
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, TAG, __VA_ARGS__)
@@ -674,10 +674,10 @@ static int submitPcmToUrbs(UsbAudioContext *ctx, const uint8_t *pcmData, int tot
     return 0;
 }
 
-// ── JNI Entry Points (app.voidhack.extension.applemusic.quality.UsbDirectNative) ──
+// ── JNI Entry Points (app.applepatches.extension.applemusic.quality.UsbDirectNative) ──
 
 #define JNI_FN(ret, name) JNIEXPORT ret JNICALL \
-    Java_app_voidhack_extension_applemusic_quality_UsbDirectNative_##name
+    Java_app_applepatches_extension_applemusic_quality_UsbDirectNative_##name
 
 JNI_FN(jlong, nativeCreate)(
         JNIEnv *env, jclass cls,

@@ -16,6 +16,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import org.w3c.dom.Element
 
@@ -615,11 +616,40 @@ val tabletNowPlayingPatch = bytecodePatch(
             method?.definingClass == "Landroid/content/res/Resources;" && method.name == "getDimensionPixelSize"
         }
         val regs = sizeRead.value as FiveRegisterInstruction
+        val nativeDimension = create.getInstruction<NarrowLiteralInstruction>(sizeRead.index - 1).narrowLiteral
+        val splitSize = "Lapp/applepatches/extension/applemusic/tablet/SplitArtwork;->size(Landroid/content/res/Resources;I)I"
         create.replaceInstruction(sizeRead.index,
-            "invoke-static {v${regs.registerC}, v${regs.registerD}}, " +
-                "Lapp/applepatches/extension/applemusic/tablet/SplitArtwork;->size(Landroid/content/res/Resources;I)I",
+            "invoke-static {v${regs.registerC}, v${regs.registerD}}, $splitSize",
         )
         val grandBase = mutableClassDefBy(checkNotNull(base.superclass))
+        // Both the still image and the native video aspect calculation read this cached square.
+        val sizeField = base.fields.single { it.type == "Landroid/util/Size;" }
+        val sizeReaders = listOf(emptyList(), listOf("F")).map { parameters ->
+            base.methods.single { it.returnType == "Landroid/util/Size;" && it.parameterTypes == parameters }
+        }
+        val fittedSize = base.addHelper(
+            name = "applepatchesCurrentArtworkSize",
+            parameters = emptyList(),
+            returnType = "Landroid/util/Size;",
+            registers = 4,
+            body = """
+                invoke-virtual {p0}, ${base.type}->getView()Landroid/view/View;
+                move-result-object v0
+                iget-object v1, p0, $sizeField
+                const v2, $nativeDimension
+                invoke-static {v0, v1, v2}, Lapp/applepatches/extension/applemusic/tablet/SplitArtwork;->currentSize(Landroid/view/View;Landroid/util/Size;I)Landroid/util/Size;
+                move-result-object v0
+                return-object v0
+            """,
+        )
+        for (method in sizeReaders) {
+            val (index, read) = method.instructions.withIndex().single { (_, insn) ->
+                insn.opcode == Opcode.IGET_OBJECT && (insn as ReferenceInstruction).reference == sizeField
+            }
+            val fieldRead = read as TwoRegisterInstruction
+            method.replaceInstruction(index, "invoke-direct {v${fieldRead.registerB}}, $fittedSize")
+            method.addInstruction(index + 1, "move-result-object v${fieldRead.registerA}")
+        }
         // Locate AbstractC3918m.h1(int state) -> boolean (BottomSheetBehavior state check).
         val isSheetStateMethod = grandBase.methods.single {
             it.parameterTypes == listOf("I") && it.returnType == "Z"
