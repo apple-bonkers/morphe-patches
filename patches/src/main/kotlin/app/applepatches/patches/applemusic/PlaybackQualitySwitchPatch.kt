@@ -317,8 +317,8 @@ val playbackQualitySwitchPatch = bytecodePatch(
 
 @Suppress("unused")
 val binauralPlaybackPatch = bytecodePatch(
-    name = "Binaural playback",
-    description = "Adds the Now Playing quality switch and automatic binaural streaming for headphones and optional speakers on Android 13 or later.",
+    name = "Dolby Atmos (Binaural)",
+    description = "Enables Dolby Atmos playback on phones without native Dolby Atmos using Apple's binaural mix, with Automatic (headphones and earbuds only), Always On (including phone speakers), and Off modes in Audio settings.",
     default = false,
 ) {
     dependsOn(playbackQualitySwitchPatch, appleMusicLibraryBindings)

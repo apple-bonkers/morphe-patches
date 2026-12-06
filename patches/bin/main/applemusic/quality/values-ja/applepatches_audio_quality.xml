@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="applepatches_aq_binaural_playback">バイノーラル再生</string>
+    <string name="applepatches_aq_binaural_playback">ドルビーアトモス（バイノーラル）</string>
     <string name="applepatches_aq_binaural_speakers">スピーカーでも使う</string>
+    <string name="applepatches_aq_binaural_mode_automatic">自動（ヘッドフォン・イヤフォン接続時のみ）</string>
+    <string name="applepatches_aq_binaural_mode_always">常にオン（スマホのスピーカーでも有効）</string>
+    <string name="applepatches_aq_binaural_mode_off">オフ</string>
     <string name="applepatches_aq_binaural_auto_quality">音質を自動に戻す</string>
     <string name="applepatches_aq_binaural_allow_bluetooth">Bluetooth機器の判別を許可</string>
     <string name="applepatches_aq_header">オーディオ品質</string>

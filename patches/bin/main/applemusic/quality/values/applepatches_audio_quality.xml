@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="applepatches_aq_binaural_playback">Binaural playback</string>
+    <string name="applepatches_aq_binaural_playback">Dolby Atmos (Binaural)</string>
     <string name="applepatches_aq_binaural_speakers">Use on speakers</string>
+    <string name="applepatches_aq_binaural_mode_automatic">Automatic (headphones &amp; earbuds)</string>
+    <string name="applepatches_aq_binaural_mode_always">Always On (including phone speakers)</string>
+    <string name="applepatches_aq_binaural_mode_off">Off</string>
     <string name="applepatches_aq_binaural_auto_quality">Use automatic quality</string>
     <string name="applepatches_aq_binaural_allow_bluetooth">Identify Bluetooth devices</string>
     <string name="applepatches_aq_header">Audio Quality</string>
