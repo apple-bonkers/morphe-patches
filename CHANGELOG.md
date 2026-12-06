@@ -1,3 +1,9 @@
+## [1.14.0-dev.1](https://github.com/apple-bonkers/morphe-patches/compare/v1.13.0...v1.14.0-dev.1) (2026-12-06)
+
+### ✨ New Features
+
+* add advanced automix using ml ([d65ac4a](https://github.com/apple-bonkers/morphe-patches/commit/d65ac4ad0ac972e670ade52eacc563e69c4389b6))
+
 ## [1.13.0](https://github.com/apple-bonkers/morphe-patches/compare/v1.12.0...v1.13.0) (2026-12-06)
 
 ### ✨ New Features
