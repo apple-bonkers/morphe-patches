@@ -1,3 +1,9 @@
+## [1.13.0](https://github.com/apple-bonkers/morphe-patches/compare/v1.12.0...v1.13.0) (2026-12-06)
+
+### ✨ New Features
+
+* add dolby atmos to unsupported devices ([727417e](https://github.com/apple-bonkers/morphe-patches/commit/727417e099858880da28724907c0dd7c055d7417))
+
 ## [1.12.0](https://github.com/apple-bonkers/morphe-patches/compare/v1.11.1...v1.12.0) (2026-12-06)
 
 ### ✨ New Features
