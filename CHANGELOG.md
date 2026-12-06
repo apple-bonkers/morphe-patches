@@ -1,3 +1,9 @@
+## [1.14.0](https://github.com/apple-bonkers/morphe-patches/compare/v1.13.0...v1.14.0) (2026-12-06)
+
+### ✨ New Features
+
+* add automix ([13fc3cd](https://github.com/apple-bonkers/morphe-patches/commit/13fc3cdb34bf77f8be244b6a2adb2329fe46452c))
+
 ## [1.13.0](https://github.com/apple-bonkers/morphe-patches/compare/v1.12.0...v1.13.0) (2026-12-06)
 
 ### ✨ New Features

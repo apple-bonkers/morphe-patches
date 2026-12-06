@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-06T11:25:11",
-  "description": "## [1.13.0](https://github.com/apple-bonkers/morphe-patches/compare/v1.12.0...v1.13.0) (2026-12-06)\n\n### ✨ New Features\n\n* add dolby atmos to unsupported devices ([727417e](https://github.com/apple-bonkers/morphe-patches/commit/727417e099858880da28724907c0dd7c055d7417))",
-  "download_url": "https://github.com/apple-bonkers/morphe-patches/releases/download/v1.13.0/patches-1.13.0.mpp",
+  "created_at": "2026-12-06T11:41:16",
+  "description": "## [1.14.0](https://github.com/apple-bonkers/morphe-patches/compare/v1.13.0...v1.14.0) (2026-12-06)\n\n### ✨ New Features\n\n* add automix ([13fc3cd](https://github.com/apple-bonkers/morphe-patches/commit/13fc3cdb34bf77f8be244b6a2adb2329fe46452c))",
+  "download_url": "https://github.com/apple-bonkers/morphe-patches/releases/download/v1.14.0/patches-1.14.0.mpp",
   "signature_download_url": "",
-  "version": "1.13.0"
+  "version": "1.14.0"
 }
