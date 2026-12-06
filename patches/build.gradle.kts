@@ -163,6 +163,9 @@ sourceSets["test"].java.apply {
     srcDir(project(":extensions:sing-runtime").file("src/main/java"))
     include(
         "**/*Test.java",
+        "app/applepatches/extension/applemusic/automix/AutoMixMath.java",
+        "app/applepatches/extension/applemusic/automix/AutoMixTransitionScorer.java",
+        "app/applepatches/extension/applemusic/automix/AutoMixSpectralDsp.java",
         "app/applepatches/extension/applemusic/glass/GlassSpring.java",
         "app/applepatches/extension/applemusic/glass/GlassPlayerGesture.java",
         "app/applepatches/extension/applemusic/glass/GlassPlayerMorph.java",

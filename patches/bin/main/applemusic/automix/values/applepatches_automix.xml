@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="applepatches_automix_entry_title">Mixing settings</string>
+    <string name="applepatches_automix_dialog_title">Mixing settings</string>
+    <string name="applepatches_automix_status_crossfade_on">Crossfade: On (%1$ds)</string>
+    <string name="applepatches_automix_status_crossfade_auto">Crossfade: Auto</string>
+    <string name="applepatches_automix_status_crossfade_off">Crossfade: Off</string>
+    <string name="applepatches_automix_status_automix_on">AutoMix: On</string>
+    <string name="applepatches_automix_status_automix_off">AutoMix: Off</string>
+    <string name="applepatches_automix_section_crossfade">Crossfade</string>
+    <string name="applepatches_automix_crossfade_enable">Enable crossfade</string>
+    <string name="applepatches_automix_crossfade_enable_summary">Smoothly fade out the current track while fading in the next.</string>
+    <string name="applepatches_automix_crossfade_automatic">Automatic crossfade</string>
+    <string name="applepatches_automix_crossfade_automatic_summary">Set crossfade length automatically based on what\'s playing.</string>
+    <string name="applepatches_automix_crossfade_duration">Duration</string>
+    <string name="applepatches_automix_crossfade_duration_value">%1$ds</string>
+    <string name="applepatches_automix_smooth_skip">Smooth skip</string>
+    <string name="applepatches_automix_smooth_skip_summary">Fade between tracks when skipping.</string>
+    <string name="applepatches_automix_disable_crossfade_for">Disable crossfade for…</string>
+    <string name="applepatches_automix_advanced_crossfade">Advanced crossfade settings</string>
+    <string name="applepatches_automix_fade_curve">Fade curve</string>
+    <string name="applepatches_automix_fade_curve_equal_power">Equal-power (Default)</string>
+    <string name="applepatches_automix_fade_curve_log">Logarithmic</string>
+    <string name="applepatches_automix_fade_curve_linear">Linear</string>
+    <string name="applepatches_automix_disable_same_album">Same album</string>
+    <string name="applepatches_automix_disable_short_tracks">Short tracks (&lt; 1 min)</string>
+    <string name="applepatches_automix_disable_spoken_word">Spoken word &amp; podcasts</string>
+    <string name="applepatches_automix_section_automix">AutoMix</string>
+    <string name="applepatches_automix_automix_enable">Enable AutoMix</string>
+    <string name="applepatches_automix_automix_enable_summary">Blends tracks using each track\'s own fade and vocal data instead of a fixed crossfade.</string>
+    <string name="applepatches_automix_spectral_separation">Spectral separation</string>
+    <string name="applepatches_automix_spectral_separation_summary">How far the two tracks are pulled apart in frequency across a transition (%1$d%%).</string>
+    <string name="applepatches_automix_protect_vocals">Protect vocals</string>
+    <string name="applepatches_automix_protect_vocals_summary">Shorten the mix when both tracks are singing at the same time.</string>
+    <string name="applepatches_automix_beat_matching">Beat matching</string>
+    <string name="applepatches_automix_beat_matching_summary">Nudge tempo to line the two tracks up when they are already close.</string>
+    <string name="applepatches_automix_beat_align_title">Align transitions to beat grid</string>
+    <string name="applepatches_automix_beat_align_summary">Wait for the outgoing beat boundary before starting the transition.</string>
+    <string name="applepatches_automix_speed_settle_time">Speed settle time</string>
+    <string name="applepatches_automix_speed_settle_summary">How long playback speed takes to return to normal after a tempo-matched mix (%1$dms)</string>
+    <string name="applepatches_automix_disable_automix_for">Disable AutoMix for…</string>
+    <string name="applepatches_automix_disable_large_bpm">Large BPM difference</string>
+    <string name="applepatches_automix_range_title">Tempo match range</string>
+    <string name="applepatches_automix_range_subtle">Subtle (±8%)</string>
+    <string name="applepatches_automix_range_balanced">Balanced (±15%)</string>
+    <string name="applepatches_automix_range_wide">Wide (±22%)</string>
+</resources>

@@ -20,8 +20,13 @@ public final class LibrarySettings {
     }
 
     public static Object settingsAction(String title, Runnable onClick) throws ReflectiveOperationException {
+        return settingsAction(title, null, onClick);
+    }
+
+    public static Object settingsAction(String title, String subtitle, Runnable onClick) throws ReflectiveOperationException {
+        int mask = subtitle != null ? 378 : 382;
         return MusicReflection.create("com.apple.android.music.settings2.model.b$b$b",
-                title, null, false, null, null, MusicReflection.action(onClick::run), 382);
+                title, subtitle, false, null, null, MusicReflection.action(onClick::run), mask);
     }
 
     static Activity activity() { return owner.get(); }

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="applepatches_automix_entry_title">ミキシング設定</string>
+    <string name="applepatches_automix_dialog_title">ミキシング設定</string>
+    <string name="applepatches_automix_status_crossfade_on">クロスフェード: オン（%1$d秒）</string>
+    <string name="applepatches_automix_status_crossfade_auto">クロスフェード: 自動</string>
+    <string name="applepatches_automix_status_crossfade_off">クロスフェード: オフ</string>
+    <string name="applepatches_automix_status_automix_on">AutoMix: オン</string>
+    <string name="applepatches_automix_status_automix_off">AutoMix: オフ</string>
+    <string name="applepatches_automix_section_crossfade">クロスフェード</string>
+    <string name="applepatches_automix_crossfade_enable">クロスフェードを有効にする</string>
+    <string name="applepatches_automix_crossfade_enable_summary">再生中の曲をフェードアウトしながら次の曲を滑らかにフェードインします。</string>
+    <string name="applepatches_automix_crossfade_automatic">自動クロスフェード</string>
+    <string name="applepatches_automix_crossfade_automatic_summary">再生中の曲に合わせてクロスフェードの長さを自動調整します。</string>
+    <string name="applepatches_automix_crossfade_duration">長さ</string>
+    <string name="applepatches_automix_crossfade_duration_value">%1$d秒</string>
+    <string name="applepatches_automix_smooth_skip">スムーズスキップ</string>
+    <string name="applepatches_automix_smooth_skip_summary">曲送り・スキップ時にもクロスフェードを行います。</string>
+    <string name="applepatches_automix_disable_crossfade_for">クロスフェードを無効にする対象…</string>
+    <string name="applepatches_automix_advanced_crossfade">クロスフェードの詳細設定</string>
+    <string name="applepatches_automix_fade_curve">フェードカーブ</string>
+    <string name="applepatches_automix_fade_curve_equal_power">等パワー（標準）</string>
+    <string name="applepatches_automix_fade_curve_log">対数カーブ</string>
+    <string name="applepatches_automix_fade_curve_linear">リニア</string>
+    <string name="applepatches_automix_disable_same_album">同じアルバム</string>
+    <string name="applepatches_automix_disable_short_tracks">短いトラック（1分未満）</string>
+    <string name="applepatches_automix_disable_spoken_word">トーク・ポッドキャスト</string>
+    <string name="applepatches_automix_section_automix">AutoMix</string>
+    <string name="applepatches_automix_automix_enable">AutoMix を有効にする</string>
+    <string name="applepatches_automix_automix_enable_summary">固定のクロスフェードの代わりに、各曲のフェード情報とボーカル解析を使って自然につなぎます。</string>
+    <string name="applepatches_automix_spectral_separation">スペクトル分離</string>
+    <string name="applepatches_automix_spectral_separation_summary">切り替え中に2曲の周波数帯域をどの程度分離するかを設定します（%1$d%%）。</string>
+    <string name="applepatches_automix_protect_vocals">ボーカル保護</string>
+    <string name="applepatches_automix_protect_vocals_summary">両方の曲でボーカルが重なる場合はミックスを短く調整します。</string>
+    <string name="applepatches_automix_beat_matching">ビートマッチング</string>
+    <string name="applepatches_automix_beat_matching_summary">テンポが近い曲同士をビートに合わせて微調整します。</string>
+    <string name="applepatches_automix_beat_align_title">ビートグリッドに合わせて切り替え</string>
+    <string name="applepatches_automix_beat_align_summary">切り替え開始前に現在の曲の拍の区切りを待ちます。</string>
+    <string name="applepatches_automix_speed_settle_time">速度復帰時間</string>
+    <string name="applepatches_automix_speed_settle_summary">テンポ調整後に通常の再生速度へ戻るまでの時間（%1$dms）</string>
+    <string name="applepatches_automix_disable_automix_for">AutoMix を無効にする対象…</string>
+    <string name="applepatches_automix_disable_large_bpm">BPM 差が大きい曲</string>
+    <string name="applepatches_automix_range_title">テンポ調整範囲</string>
+    <string name="applepatches_automix_range_subtle">控えめ（±8%）</string>
+    <string name="applepatches_automix_range_balanced">バランス（±15%）</string>
+    <string name="applepatches_automix_range_wide">広め（±22%）</string>
+</resources>
