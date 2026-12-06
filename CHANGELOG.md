@@ -1,3 +1,9 @@
+## [1.12.0-dev.1](https://github.com/apple-bonkers/morphe-patches/compare/v1.11.2-dev.1...v1.12.0-dev.1) (2026-12-06)
+
+### ✨ New Features
+
+* upstream patches ([c14b136](https://github.com/apple-bonkers/morphe-patches/commit/c14b136ea5281c624f9ebe2e036d528795e1cce1))
+
 ## [1.11.2-dev.1](https://github.com/apple-bonkers/morphe-patches/compare/v1.11.1...v1.11.2-dev.1) (2026-12-05)
 
 ### 🐛 Bug Fixes
