@@ -31,10 +31,12 @@ import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import app.applepatches.extension.applemusic.appearance.MaterialYouAccent;
 
@@ -73,6 +75,12 @@ final class AutoMixUi {
                     checked -> {
                         AutoMixPrefs.setCrossfadeEnabled(activity, checked);
                         rebuild[0].run();
+                        if (AutoMixModelPolicy.shouldPromptOnCrossfadeEnabled(
+                                checked,
+                                AutoMixPrefs.isCrossfadeAutomatic(activity),
+                                AutoMixModelDownloader.hasInstalledModel(activity))) {
+                            showAutomaticCrossfadeModelPrompt(activity);
+                        }
                     }
             );
             cfCard.addView(page.separator(), page.sepParams());
@@ -86,6 +94,11 @@ final class AutoMixUi {
                     checked -> {
                         AutoMixPrefs.setCrossfadeAutomatic(activity, checked);
                         rebuild[0].run();
+                        if (AutoMixModelPolicy.shouldPromptOnAutomaticCrossfadeEnabled(
+                                checked,
+                                AutoMixModelDownloader.hasInstalledModel(activity))) {
+                            showAutomaticCrossfadeModelPrompt(activity);
+                        }
                     }
             );
             if (!cfAuto) {
@@ -195,6 +208,13 @@ final class AutoMixUi {
                     checked -> {
                         AutoMixPrefs.setEnabled(activity, checked);
                         rebuild[0].run();
+                        if (AutoMixModelPolicy.shouldPromptOnAutoMixEnabled(
+                                checked,
+                                AutoMixPrefs.hasShownAutoMixModelPrompt(activity),
+                                AutoMixModelDownloader.hasInstalledModel(activity))) {
+                            AutoMixPrefs.setAutoMixModelPromptShown(activity, true);
+                            showAutoMixModelPrompt(activity);
+                        }
                     }
             );
             amCard.addView(page.separator(), page.sepParams());
@@ -348,6 +368,128 @@ final class AutoMixUi {
                 })
                 .setPositiveButton(android.R.string.ok, null)
                 .show();
+    }
+
+    private static void showAutoMixModelPrompt(Activity activity) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()
+                || AutoMixModelDownloader.isDownloading()) {
+            return;
+        }
+        new AlertDialog.Builder(activity)
+                .setTitle(AutoMixStrings.text(activity, "model_prompt_automix_title"))
+                .setMessage(AutoMixStrings.text(activity, "model_prompt_automix_message"))
+                .setPositiveButton(AutoMixStrings.text(activity, "model_prompt_download"),
+                        (d, which) -> startModelDownload(activity))
+                .setNegativeButton(AutoMixStrings.text(activity, "model_prompt_not_now"), null)
+                .show();
+    }
+
+    private static void showAutomaticCrossfadeModelPrompt(Activity activity) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()
+                || AutoMixModelDownloader.isDownloading()) {
+            return;
+        }
+        new AlertDialog.Builder(activity)
+                .setTitle(AutoMixStrings.text(activity, "model_prompt_autocrossfade_title"))
+                .setMessage(AutoMixStrings.text(activity, "model_prompt_autocrossfade_message"))
+                .setPositiveButton(AutoMixStrings.text(activity, "model_prompt_install"),
+                        (d, which) -> startModelDownload(activity))
+                .setNegativeButton(AutoMixStrings.text(activity, "model_prompt_not_now"), null)
+                .show();
+    }
+
+    private static void startModelDownload(final Activity activity) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()
+                || AutoMixModelDownloader.isDownloading()) {
+            return;
+        }
+        float density = activity.getResources().getDisplayMetrics().density;
+        int hPad = Math.round(24f * density);
+        int vPad = Math.round(16f * density);
+
+        LinearLayout container = new LinearLayout(activity);
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setPadding(hPad, vPad, hPad, vPad);
+
+        final TextView status = new TextView(activity);
+        status.setText(AutoMixStrings.text(activity, "model_downloading_starting"));
+        status.setTextSize(14f);
+        container.addView(status, new LinearLayout.LayoutParams(-1, -2));
+
+        final ProgressBar progress = new ProgressBar(
+                activity, null, android.R.attr.progressBarStyleHorizontal);
+        progress.setMax(100);
+        progress.setIndeterminate(true);
+        LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(-1, -2);
+        barLp.topMargin = Math.round(12f * density);
+        container.addView(progress, barLp);
+
+        final AutoMixModelDownloader.DownloadHandle[] handle =
+                new AutoMixModelDownloader.DownloadHandle[1];
+
+        final AlertDialog dialog = new AlertDialog.Builder(activity)
+                .setTitle(AutoMixStrings.text(activity, "model_downloading_title"))
+                .setView(container)
+                .setCancelable(false)
+                .setNegativeButton(android.R.string.cancel, (d, which) -> {
+                    if (handle[0] != null) handle[0].cancel();
+                })
+                .create();
+        dialog.show();
+
+        handle[0] = AutoMixModelDownloader.downloadModel(activity, new AutoMixModelDownloader.DownloadListener() {
+            @Override
+            public void onProgress(long downloadedBytes, long totalBytes) {
+                if (!dialog.isShowing() || activity.isFinishing() || activity.isDestroyed()) return;
+                if (progress.isIndeterminate()) progress.setIndeterminate(false);
+                int pct = (int) Math.min(100L, (downloadedBytes * 100L) / Math.max(1L, totalBytes));
+                progress.setProgress(pct);
+                status.setText(AutoMixStrings.text(
+                        activity,
+                        "model_downloading_progress",
+                        pct,
+                        downloadedBytes / (1024f * 1024f),
+                        totalBytes / (1024f * 1024f)));
+            }
+
+            @Override
+            public void onSuccess() {
+                dismissSafely(dialog);
+                if (!activity.isFinishing() && !activity.isDestroyed()) {
+                    Toast.makeText(
+                            activity,
+                            AutoMixStrings.text(activity, "model_download_complete"),
+                            Toast.LENGTH_LONG).show();
+                }
+            }
+
+            @Override
+            public void onError(String reason) {
+                dismissSafely(dialog);
+                if (!activity.isFinishing() && !activity.isDestroyed()) {
+                    new AlertDialog.Builder(activity)
+                            .setTitle(AutoMixStrings.text(activity, "model_downloading_title"))
+                            .setMessage(AutoMixStrings.text(activity, "model_download_failed"))
+                            .setPositiveButton(AutoMixStrings.text(activity, "model_download_retry"),
+                                    (d, which) -> startModelDownload(activity))
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .show();
+                }
+            }
+
+            @Override
+            public void onCancelled() {
+                dismissSafely(dialog);
+            }
+        });
+    }
+
+    private static void dismissSafely(AlertDialog dialog) {
+        if (dialog == null) return;
+        try {
+            if (dialog.isShowing()) dialog.dismiss();
+        } catch (IllegalArgumentException ignored) {
+        }
     }
 
     private interface IntSummaryFormatter {

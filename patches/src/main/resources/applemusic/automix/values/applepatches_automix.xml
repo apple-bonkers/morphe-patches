@@ -44,4 +44,17 @@
     <string name="applepatches_automix_range_subtle">Subtle (±8%)</string>
     <string name="applepatches_automix_range_balanced">Balanced (±15%)</string>
     <string name="applepatches_automix_range_wide">Wide (±22%)</string>
+    <string name="applepatches_automix_model_prompt_automix_title">Download vocal model</string>
+    <string name="applepatches_automix_model_prompt_automix_message">AutoMix works best with the Sing vocal separation model (~28 MB). Download it now?</string>
+    <string name="applepatches_automix_model_prompt_autocrossfade_title">Advanced automatic crossfade</string>
+    <string name="applepatches_automix_model_prompt_autocrossfade_message">Do you want to install the model (~28 MB) for advanced automatic crossfade? It gives better crossfades.</string>
+    <string name="applepatches_automix_model_prompt_download">Download</string>
+    <string name="applepatches_automix_model_prompt_install">Install</string>
+    <string name="applepatches_automix_model_prompt_not_now">Not now</string>
+    <string name="applepatches_automix_model_downloading_title">Downloading model</string>
+    <string name="applepatches_automix_model_downloading_starting">Starting download…</string>
+    <string name="applepatches_automix_model_downloading_progress">%1$d%% (%2$.1f / %3$.1f MB)</string>
+    <string name="applepatches_automix_model_download_complete">Model installed and ready for AutoMix and Automatic crossfade.</string>
+    <string name="applepatches_automix_model_download_failed">Could not download the model. Check your internet connection and try again.</string>
+    <string name="applepatches_automix_model_download_retry">Retry</string>
 </resources>

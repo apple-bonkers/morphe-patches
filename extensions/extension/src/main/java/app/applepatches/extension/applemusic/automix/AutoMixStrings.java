@@ -77,6 +77,19 @@ final class AutoMixStrings {
             case "range_subtle" -> "Subtle (±8%)";
             case "range_balanced" -> "Balanced (±15%)";
             case "range_wide" -> "Wide (±22%)";
+            case "model_prompt_automix_title" -> "Download vocal model";
+            case "model_prompt_automix_message" -> "AutoMix works best with the Sing vocal separation model (~28 MB). Download it now?";
+            case "model_prompt_autocrossfade_title" -> "Advanced automatic crossfade";
+            case "model_prompt_autocrossfade_message" -> "Do you want to install the model (~28 MB) for advanced automatic crossfade? It gives better crossfades.";
+            case "model_prompt_download" -> "Download";
+            case "model_prompt_install" -> "Install";
+            case "model_prompt_not_now" -> "Not now";
+            case "model_downloading_title" -> "Downloading model";
+            case "model_downloading_starting" -> "Starting download…";
+            case "model_downloading_progress" -> format("%1$d%% (%2$.1f / %3$.1f MB)", args, "Downloading…");
+            case "model_download_complete" -> "Model installed and ready for AutoMix and Automatic crossfade.";
+            case "model_download_failed" -> "Could not download the model. Check your internet connection and try again.";
+            case "model_download_retry" -> "Retry";
             default -> key;
         };
     }

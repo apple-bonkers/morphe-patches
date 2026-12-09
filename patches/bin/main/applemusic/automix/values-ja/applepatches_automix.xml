@@ -44,4 +44,17 @@
     <string name="applepatches_automix_range_subtle">控えめ（±8%）</string>
     <string name="applepatches_automix_range_balanced">バランス（±15%）</string>
     <string name="applepatches_automix_range_wide">広め（±22%）</string>
+    <string name="applepatches_automix_model_prompt_automix_title">ボーカルモデルをダウンロード</string>
+    <string name="applepatches_automix_model_prompt_automix_message">AutoMix は Sing のボーカル分離モデル（約28 MB）を使うとより綺麗にミックスできます。今すぐダウンロードしますか？</string>
+    <string name="applepatches_automix_model_prompt_autocrossfade_title">高度な自動クロスフェード</string>
+    <string name="applepatches_automix_model_prompt_autocrossfade_message">高度な自動クロスフェード用のモデル（約28 MB）をインストールしますか？より自然なクロスフェードになります。</string>
+    <string name="applepatches_automix_model_prompt_download">ダウンロード</string>
+    <string name="applepatches_automix_model_prompt_install">インストール</string>
+    <string name="applepatches_automix_model_prompt_not_now">あとで</string>
+    <string name="applepatches_automix_model_downloading_title">モデルをダウンロード中</string>
+    <string name="applepatches_automix_model_downloading_starting">ダウンロードを開始しています…</string>
+    <string name="applepatches_automix_model_downloading_progress">%1$d%%（%2$.1f / %3$.1f MB）</string>
+    <string name="applepatches_automix_model_download_complete">モデルのインストールが完了しました。AutoMix と自動クロスフェードで利用できます。</string>
+    <string name="applepatches_automix_model_download_failed">モデルをダウンロードできませんでした。通信環境を確認してもう一度お試しください。</string>
+    <string name="applepatches_automix_model_download_retry">再試行</string>
 </resources>

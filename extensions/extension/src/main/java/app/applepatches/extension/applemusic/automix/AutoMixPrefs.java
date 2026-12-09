@@ -27,6 +27,7 @@ final class AutoMixPrefs {
     private static final String KEY_AM_DISABLE_SAME_ALBUM = "am_disable_same_album";
     private static final String KEY_AM_DISABLE_SHORT = "am_disable_short";
     private static final String KEY_AM_DISABLE_LARGE_BPM = "am_disable_large_bpm";
+    private static final String KEY_AUTOMIX_MODEL_PROMPT_SHOWN = "automix_model_prompt_shown";
 
     // Apple Music native Crossfade SharedPreferences keys
     private static final String AM_KEY_CROSSFADE = "key_crossfade";
@@ -275,6 +276,14 @@ final class AutoMixPrefs {
 
     static void setDisableAutoMixLargeBpm(Context ctx, boolean v) {
         if (ctx != null) prefs(ctx).edit().putBoolean(KEY_AM_DISABLE_LARGE_BPM, v).apply();
+    }
+
+    static boolean hasShownAutoMixModelPrompt(Context ctx) {
+        return ctx != null && prefs(ctx).getBoolean(KEY_AUTOMIX_MODEL_PROMPT_SHOWN, false);
+    }
+
+    static void setAutoMixModelPromptShown(Context ctx, boolean shown) {
+        if (ctx != null) prefs(ctx).edit().putBoolean(KEY_AUTOMIX_MODEL_PROMPT_SHOWN, shown).apply();
     }
 
     static String formatStatusSubtitle(Context ctx) {

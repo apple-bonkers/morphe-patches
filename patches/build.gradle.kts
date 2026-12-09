@@ -166,6 +166,7 @@ sourceSets["test"].java.apply {
         "app/applepatches/extension/applemusic/automix/AutoMixMath.java",
         "app/applepatches/extension/applemusic/automix/AutoMixTransitionScorer.java",
         "app/applepatches/extension/applemusic/automix/AutoMixSpectralDsp.java",
+        "app/applepatches/extension/applemusic/automix/AutoMixModelPolicy.java",
         "app/applepatches/extension/applemusic/glass/GlassSpring.java",
         "app/applepatches/extension/applemusic/glass/GlassPlayerGesture.java",
         "app/applepatches/extension/applemusic/glass/GlassPlayerMorph.java",
