@@ -142,7 +142,8 @@ final class LrclibModels {
         }
     }
 
-    static final class TrackQuery {
+    static final class TrackQuery implements java.io.Serializable {
+        private static final long serialVersionUID = 1L;
         final String trackKey;
         final long adamId;
         final long queueId;

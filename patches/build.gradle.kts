@@ -191,6 +191,7 @@ sourceSets["test"].java.apply {
         "app/applepatches/extension/applemusic/lyrics/LrcRedApiClient.java",
         "app/applepatches/extension/applemusic/lyrics/LocalLrcParser.java",
         "app/applepatches/extension/applemusic/lyrics/LocalLrcMatcher.java",
+        "app/applepatches/extension/applemusic/lyrics/LocalTtmlLyrics.java",
         "app/applepatches/extension/applemusic/lyrics/LyricsLrcExporter.java",
         "app/applepatches/extension/applemusic/lyrics/OfficialLyricsTtml.java",
         "app/applepatches/extension/applemusic/lyrics/LyricsEditTtml.java",
@@ -202,6 +203,7 @@ sourceSets["test"].java.apply {
         "app/applepatches/extension/applemusic/lyrics/LyricsScrollHost.java",
         "app/applepatches/extension/applemusic/lyrics/LyricsScrollSyncPolicy.java",
         "app/applepatches/extension/applemusic/lyrics/LyricsPillVisibilityPolicy.java",
+        "app/applepatches/extension/applemusic/immersive/ImmersivePolicy.java",
         "app/applepatches/extension/applemusic/tablet/SplitControlsPolicy.java",
         "app/applepatches/extension/applemusic/font/FontInspector.java",
         "app/applepatches/extension/applemusic/playlist/ClassicPlaylistArtwork.java",
@@ -214,6 +216,8 @@ sourceSets["test"].java.apply {
         "app/applepatches/extension/applemusic/sing/StereoResampler.java",
         "app/applepatches/extension/applemusic/sing/MdxSpectrum.java",
         "app/applepatches/extension/applemusic/sing/MultichannelMixer.java",
+        "app/applepatches/extension/applemusic/sing/SingModelFiles.java",
+        "app/applepatches/extension/applemusic/sing/SingPanelState.java",
     )
 }
 tasks.named<JavaCompile>("compileTestJava") {

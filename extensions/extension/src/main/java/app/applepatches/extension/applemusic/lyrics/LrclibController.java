@@ -129,9 +129,10 @@ public final class LrclibController {
         final boolean rateLimited;
         final String localLabel;
         final boolean localFromFolder;
+        final boolean localTtml;
 
         TrackLyricsState(String trackKey, LrclibModels.LyricsSource source, long lrclibId, boolean rateLimited) {
-            this(trackKey, source, lrclibId, "", rateLimited, "", false);
+            this(trackKey, source, lrclibId, "", rateLimited, "", false, false);
         }
 
         TrackLyricsState(
@@ -141,7 +142,8 @@ public final class LrclibController {
                 String externalId,
                 boolean rateLimited,
                 String localLabel,
-                boolean localFromFolder) {
+                boolean localFromFolder,
+                boolean localTtml) {
             this.trackKey = trackKey;
             this.source = source;
             this.lrclibId = lrclibId;
@@ -151,6 +153,7 @@ public final class LrclibController {
             this.rateLimited = rateLimited;
             this.localLabel = localLabel == null ? "" : localLabel;
             this.localFromFolder = localFromFolder;
+            this.localTtml = localTtml;
         }
     }
 
@@ -1108,9 +1111,9 @@ public final class LrclibController {
         int offsetMs = computeEffectiveOffsetMs(ctx, query.trackKey);
         String sysLang = LrclibReflection.getCurrentSystemLyricsLanguage(viewModel);
 
-        LrclibParser.PreparedRecord prepared = LocalLrcParser.prepareLocalLrc(
-                rawText, query.durationSec, allowWord, forceUnsynced);
-        if (prepared.parsed == null || !prepared.sourceType.isLocal()) {
+        LrclibParser.PreparedRecord prepared = LocalLrcParser.prepare(
+                displayName, rawText, query.durationSec, allowWord, forceUnsynced);
+        if (!prepared.sourceType.isLocal()) {
             return false;
         }
 
@@ -1121,26 +1124,37 @@ public final class LrclibController {
                 query.trackKey, lyricsId + ":" + prepared.sourceType, rawText);
         Map<Integer, LyricsEditTtml.Edit> edits = LyricsEdits.load(ctx, documentKey);
         boolean hasDocEdit = LyricsEdits.loadDocument(ctx, documentKey) != null;
-        boolean generateInParser = LrclibPrefs.isRomanizationEnabled(ctx)
+        boolean generateInParser = prepared.localTtml == null && LrclibPrefs.isRomanizationEnabled(ctx)
                 && !hasDocEdit && !LyricsLineEditor.hasTextEdits(edits);
 
         LrclibParser.TtmlResult built = LrclibParser.renderPrepared(
                 prepared, offsetMs, sysLang, generateInParser ? LrclibRomanizer::create : null);
         if (built.ttml == null) return false;
 
+        Object imported = null;
+        if (prepared.localTtml != null) {
+            imported = LrclibReflection.parseTtmlToSongInfoPtr(
+                    built.baseTtml, adamId, query.queueId, lyricsId, sysLang);
+            if (imported == null) return false;
+        }
+        boolean hasReading = imported != null && OfficialLyricsPronunciation.hasOfficialReading(imported);
         LyricsLineEditor.Sheet sheet = LyricsLineEditor.prepare(
                 ctx, query.trackKey, query.title, query.artist, documentKey, edits,
                 built.baseTtml, generateInParser ? built.ttml : null,
-                built.sourceType == LrclibModels.LyricsSource.LOCAL_WORD, false);
-        Object parsed = LrclibReflection.parseTtmlToSongInfoPtr(
-                sheet.displayed, adamId, query.queueId, lyricsId, sysLang);
-        if (parsed == null && !sheet.displayed.equals(built.baseTtml)) {
+                built.hasWordTiming, hasReading);
+        Object parsed = imported;
+        if (parsed == null || !sheet.displayed.equals(built.baseTtml)) {
             parsed = LrclibReflection.parseTtmlToSongInfoPtr(
+                    sheet.displayed, adamId, query.queueId, lyricsId, sysLang);
+        }
+        if ((parsed == null || (hasReading && !OfficialLyricsPronunciation.hasOfficialReading(parsed)))
+                && !sheet.displayed.equals(built.baseTtml)) {
+            parsed = imported != null ? imported : LrclibReflection.parseTtmlToSongInfoPtr(
                     built.baseTtml, adamId, query.queueId, lyricsId, sysLang);
             sheet = sheet.withDisplay(built.baseTtml);
         }
         if (parsed == null) {
-            Log.w(TAG, "Native TTMLParser rejected generated TTML for local LRC: " + safeName);
+            Log.w(TAG, "Native TTMLParser rejected local lyrics: " + safeName);
             return false;
         }
         final Object songInfoPtr = parsed;
@@ -1153,7 +1167,7 @@ public final class LrclibController {
         final LrclibModels.LyricsSource finalSource = resolvedSource;
         MAIN.post(() -> {
             if (!isCurrentGen(viewModel, gen)) return;
-            setTrackState(query.trackKey, finalSource, -1L, false, safeName, fromFolder);
+            setTrackState(query.trackKey, finalSource, -1L, false, safeName, fromFolder, prepared.localTtml != null);
             LrclibReflection.emitLyricsToViewModel(viewModel, songInfoPtr, null);
         });
         return true;
@@ -1494,7 +1508,7 @@ public final class LrclibController {
     }
 
     private static void setTrackState(String trackKey, LrclibModels.LyricsSource source, long lrclibId, boolean rateLimited) {
-        setTrackState(trackKey, source, lrclibId, "", rateLimited, "", false);
+        setTrackState(trackKey, source, lrclibId, "", rateLimited, "", false, false);
     }
 
     private static void setTrackState(
@@ -1504,7 +1518,18 @@ public final class LrclibController {
             boolean rateLimited,
             String localLabel,
             boolean localFromFolder) {
-        setTrackState(trackKey, source, lrclibId, "", rateLimited, localLabel, localFromFolder);
+        setTrackState(trackKey, source, lrclibId, "", rateLimited, localLabel, localFromFolder, false);
+    }
+
+    private static void setTrackState(
+            String trackKey,
+            LrclibModels.LyricsSource source,
+            long lrclibId,
+            boolean rateLimited,
+            String localLabel,
+            boolean localFromFolder,
+            boolean localTtml) {
+        setTrackState(trackKey, source, lrclibId, "", rateLimited, localLabel, localFromFolder, localTtml);
     }
 
     private static void setTrackState(
@@ -1515,8 +1540,21 @@ public final class LrclibController {
             boolean rateLimited,
             String localLabel,
             boolean localFromFolder) {
+        setTrackState(trackKey, source, lrclibId, externalId, rateLimited, localLabel, localFromFolder, false);
+    }
+
+    private static void setTrackState(
+            String trackKey,
+            LrclibModels.LyricsSource source,
+            long lrclibId,
+            String externalId,
+            boolean rateLimited,
+            String localLabel,
+            boolean localFromFolder,
+            boolean localTtml) {
         if (trackKey == null || trackKey.isEmpty()) return;
-        trackStates.put(trackKey, new TrackLyricsState(trackKey, source, lrclibId, externalId, rateLimited, localLabel, localFromFolder));
+        trackStates.put(trackKey, new TrackLyricsState(
+                trackKey, source, lrclibId, externalId, rateLimited, localLabel, localFromFolder, localTtml));
         refreshAllUi();
     }
 
@@ -1847,7 +1885,7 @@ public final class LrclibController {
 
         TrackLyricsState state = trackStates.get(query.trackKey);
         if (localEnabled && state != null && state.source.isLocal()) {
-            badge.setText(LrclibStrings.text(ctx, "badge_short"));
+            badge.setText(LrclibStrings.text(ctx, state.localTtml ? "badge_ttml_short" : "badge_short"));
             badge.setBackground(makeButtonBadgeBackground(ctx, BADGE_BG_LOCAL, BADGE_STROKE_LOCAL));
             badge.setVisibility(View.VISIBLE);
             badge.setAlpha(Math.max(0.65f, button.getAlpha()));
@@ -1983,8 +2021,8 @@ public final class LrclibController {
                     if (PROVIDER_EPOCH.get() != epoch || !LrclibPrefs.isLocalLrcEnabled(ctx)) return;
                     boolean forceUnsynced = ov != null && ov.localForceUnsynced;
                     String label = (ov != null && !ov.localFileName.isEmpty()) ? ov.localFileName : "lyrics.lrc";
-                    LrclibParser.PreparedRecord prep = LocalLrcParser.prepareLocalLrc(
-                            raw, query.durationSec, LrclibPrefs.isWordSyncEnabled(ctx), forceUnsynced);
+                    LrclibParser.PreparedRecord prep = LocalLrcParser.prepare(
+                            label, raw, query.durationSec, LrclibPrefs.isWordSyncEnabled(ctx), forceUnsynced);
                     final LrclibModels.LyricsSource resolvedSource = prep.sourceType.isLocal()
                             ? prep.sourceType : LrclibModels.LyricsSource.NONE;
                     final String resolvedLabel = prep.sourceType.isLocal() ? label : "";
@@ -1994,7 +2032,7 @@ public final class LrclibController {
                         if (latest == null
                                 || latest.source == LrclibModels.LyricsSource.UNKNOWN
                                 || latest.source.isLoading()) {
-                            setTrackState(query.trackKey, resolvedSource, -1L, false, resolvedLabel, false);
+                            setTrackState(query.trackKey, resolvedSource, -1L, false, resolvedLabel, false, prep.localTtml != null);
                         } else {
                             refreshAllUi();
                         }
@@ -2006,8 +2044,8 @@ public final class LrclibController {
                     LocalLrcFolder.FolderMatch match = LocalLrcFolder.findBestMatch(ctx, query, plan.requireSyncedLocal);
                     if (PROVIDER_EPOCH.get() != epoch || !LrclibPrefs.isLocalLrcEnabled(ctx)) return;
                     if (match != null) {
-                        LrclibParser.PreparedRecord prep = LocalLrcParser.prepareLocalLrc(
-                                match.rawText, query.durationSec, LrclibPrefs.isWordSyncEnabled(ctx), false);
+                        LrclibParser.PreparedRecord prep = LocalLrcParser.prepare(
+                                match.displayName, match.rawText, query.durationSec, LrclibPrefs.isWordSyncEnabled(ctx), false);
                         if (prep.sourceType.isLocal()) {
                             final LrclibModels.LyricsSource resolvedSource = prep.sourceType;
                             final String resolvedLabel = match.displayName;
@@ -2017,7 +2055,7 @@ public final class LrclibController {
                                 if (latest == null
                                         || latest.source == LrclibModels.LyricsSource.UNKNOWN
                                         || latest.source.isLoading()) {
-                                    setTrackState(query.trackKey, resolvedSource, -1L, false, resolvedLabel, true);
+                                    setTrackState(query.trackKey, resolvedSource, -1L, false, resolvedLabel, true, prep.localTtml != null);
                                 } else {
                                     refreshAllUi();
                                 }
