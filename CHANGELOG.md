@@ -1,3 +1,9 @@
+## [1.15.0-dev.3](https://github.com/apple-bonkers/morphe-patches/compare/v1.15.0-dev.2...v1.15.0-dev.3) (2026-12-09)
+
+### 🐛 Bug Fixes
+
+* not being able to install model for automix ([414c1cd](https://github.com/apple-bonkers/morphe-patches/commit/414c1cd5934738652740218c21316d118b49de3f))
+
 ## [1.15.0-dev.2](https://github.com/apple-bonkers/morphe-patches/compare/v1.15.0-dev.1...v1.15.0-dev.2) (2026-12-09)
 
 ### ✨ New Features
