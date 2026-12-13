@@ -1,3 +1,9 @@
+## [1.15.0-dev.4](https://github.com/apple-bonkers/morphe-patches/compare/v1.15.0-dev.3...v1.15.0-dev.4) (2026-12-13)
+
+### ✨ New Features
+
+* port upstream patches and group settings under Apple Patches ([9f09101](https://github.com/apple-bonkers/morphe-patches/commit/9f0910133c3d222b92055848558500a7c344fa17))
+
 ## [1.15.0-dev.3](https://github.com/apple-bonkers/morphe-patches/compare/v1.15.0-dev.2...v1.15.0-dev.3) (2026-12-09)
 
 ### 🐛 Bug Fixes
