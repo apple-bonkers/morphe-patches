@@ -29,10 +29,13 @@ final class AutoMixPrefs {
     private static final String KEY_AM_DISABLE_LARGE_BPM = "am_disable_large_bpm";
     private static final String KEY_AUTOMIX_MODEL_PROMPT_SHOWN = "automix_model_prompt_shown";
 
-    // Apple Music native Crossfade SharedPreferences keys
-    private static final String AM_KEY_CROSSFADE = "key_crossfade";
-    private static final String AM_KEY_ENABLE_CROSSFADE = "key_enable_crossfade";
-    private static final String AM_KEY_CROSSFADE_DURATION = "key_crossfade_duration";
+    // Apple Music native Crossfade SharedPreferences keys (MediaPlaybackPreferences)
+    // crossFadeState: 0 = Automatic / Seamless (AutoMix), 1 = Fixed duration, 2 = Off
+    private static final String AM_KEY_CROSSFADE_STATE = "key_crossfade_state";
+    private static final String AM_KEY_CROSSFADE_DURATION = "crossfade_duration";
+    static final int AM_STATE_AUTO = 0;
+    static final int AM_STATE_MANUAL = 1;
+    static final int AM_STATE_OFF = 2;
 
     static final int RANGE_SUBTLE = 0;   // +-8%
     static final int RANGE_BALANCED = 1; // +-15%
@@ -63,11 +66,8 @@ final class AutoMixPrefs {
         }
         try {
             SharedPreferences am = appleDefaultPrefs(ctx);
-            if (am.contains(AM_KEY_ENABLE_CROSSFADE)) {
-                return am.getBoolean(AM_KEY_ENABLE_CROSSFADE, false);
-            }
-            if (am.contains(AM_KEY_CROSSFADE)) {
-                return am.getInt(AM_KEY_CROSSFADE, 0) != 0;
+            if (am.contains(AM_KEY_CROSSFADE_STATE)) {
+                return am.getInt(AM_KEY_CROSSFADE_STATE, AM_STATE_OFF) != AM_STATE_OFF;
             }
         } catch (RuntimeException ignored) {
         }
@@ -88,8 +88,8 @@ final class AutoMixPrefs {
         }
         try {
             SharedPreferences am = appleDefaultPrefs(ctx);
-            if (am.contains(AM_KEY_CROSSFADE)) {
-                return am.getInt(AM_KEY_CROSSFADE, 2) == 2;
+            if (am.contains(AM_KEY_CROSSFADE_STATE)) {
+                return am.getInt(AM_KEY_CROSSFADE_STATE, AM_STATE_AUTO) == AM_STATE_AUTO;
             }
         } catch (RuntimeException ignored) {
         }
@@ -125,18 +125,24 @@ final class AutoMixPrefs {
         syncAppleCrossfadePrefs(ctx);
     }
 
+    static int getAppleCrossfadeState(Context ctx) {
+        if (ctx == null) return AM_STATE_OFF;
+        boolean cfOn = isCrossfadeEnabled(ctx);
+        boolean amOn = isEnabled(ctx);
+        if (amOn || (cfOn && isCrossfadeAutomatic(ctx))) return AM_STATE_AUTO;
+        return cfOn ? AM_STATE_MANUAL : AM_STATE_OFF;
+    }
+
     static void syncAppleCrossfadePrefs(Context ctx) {
         if (ctx == null) return;
         try {
-            boolean cfOn = isCrossfadeEnabled(ctx);
-            boolean amOn = isEnabled(ctx);
+            int state = getAppleCrossfadeState(ctx);
             int dur = getCrossfadeDurationSec(ctx);
             SharedPreferences.Editor ed = appleDefaultPrefs(ctx).edit();
-            int state = (amOn || (cfOn && isCrossfadeAutomatic(ctx))) ? 2 : (cfOn ? 1 : 0);
-            ed.putBoolean(AM_KEY_ENABLE_CROSSFADE, cfOn || amOn);
-            ed.putInt(AM_KEY_CROSSFADE, state);
+            ed.putInt(AM_KEY_CROSSFADE_STATE, state);
             ed.putInt(AM_KEY_CROSSFADE_DURATION, dur);
             ed.apply();
+            AutoMixController.syncActiveFadeControl(ctx);
         } catch (RuntimeException ignored) {
         }
     }

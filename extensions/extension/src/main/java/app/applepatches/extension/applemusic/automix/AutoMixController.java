@@ -31,17 +31,23 @@ public final class AutoMixController {
         float lastOutSpeed = 1.0f;
         float lastInSpeed = 1.0f;
         boolean modifiedRenderers = false;
+        boolean loggedTick = false;
         Object lastOutRenderer;
         Object lastInRenderer;
     }
 
     private static volatile Context appContext;
+    private static volatile WeakReference<Object> activeFadeControl = new WeakReference<>(null);
     private static final Map<Object, TransitionState> STATES =
             Collections.synchronizedMap(new WeakHashMap<>());
 
     // Cached reflection handles
     private static volatile boolean reflectionReady;
     private static Method getAudioAnalysisMethod;
+    private static Field crossFadeStateField;
+    private static Field crossFadeDurationField;
+    private static Method setCrossFadeStateMethod;
+    private static Method setCrossFadeDurationMethod;
     private static Field renderersField;
     private static Field fadeOutLevelField;
     private static Field fadeInLevelField;
@@ -61,6 +67,36 @@ public final class AutoMixController {
         }
     }
 
+    static void syncActiveFadeControl(Context ctx) {
+        Object fadeControl = activeFadeControl.get();
+        if (fadeControl != null && ctx != null) {
+            applyFadeControlSettings(fadeControl, ctx);
+        }
+    }
+
+    private static void applyFadeControlSettings(Object fadeControl, Context ctx) {
+        if (fadeControl == null || ctx == null) return;
+        try {
+            ensureReflection(fadeControl);
+            int desiredState = AutoMixPrefs.getAppleCrossfadeState(ctx);
+            int desiredDuration = AutoMixPrefs.getCrossfadeDurationSec(ctx);
+            if (crossFadeDurationField != null && setCrossFadeDurationMethod != null) {
+                int currentDur = crossFadeDurationField.getInt(fadeControl);
+                if (currentDur != desiredDuration) {
+                    setCrossFadeDurationMethod.invoke(fadeControl, desiredDuration);
+                }
+            }
+            if (crossFadeStateField != null && setCrossFadeStateMethod != null) {
+                int currentState = crossFadeStateField.getInt(fadeControl);
+                if (currentState != desiredState) {
+                    setCrossFadeStateMethod.invoke(fadeControl, desiredState);
+                }
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "Failed syncing PlayerAudioFadeControl state", t);
+        }
+    }
+
     /**
      * Hooked at the start of PlayerAudioFadeControl.setComposerTransition(outItem, inItem).
      * Reads Apple Music's server-side AudioAnalysis (BPM, beat/bar grids, energy, melodicness, loudness, key).
@@ -68,6 +104,10 @@ public final class AutoMixController {
     public static void onTransitionPrepared(Object fadeControl, Object outItem, Object inItem) {
         Context ctx = appContext;
         if (fadeControl == null || outItem == null || inItem == null) return;
+        activeFadeControl = new WeakReference<>(fadeControl);
+        if (ctx != null) {
+            applyFadeControlSettings(fadeControl, ctx);
+        }
         if (ctx != null && !AutoMixPrefs.isEnabled(ctx)) {
             STATES.remove(fadeControl);
             return;
@@ -89,7 +129,10 @@ public final class AutoMixController {
             Object outAnalysis = getAudioAnalysisMethod.invoke(fadeControl, outItem);
             Object inAnalysis = getAudioAnalysisMethod.invoke(fadeControl, inItem);
             if (outAnalysis == null || inAnalysis == null) {
-                STATES.remove(fadeControl);
+                TransitionState fallbackState = new TransitionState();
+                fallbackState.speedSettleMs = ctx != null ? AutoMixPrefs.getSpeedSettleMs(ctx) : 5000L;
+                STATES.put(fadeControl, fallbackState);
+                Log.d(TAG, "AutoMix fallback DSP ready (AudioAnalysis unavailable)");
                 return;
             }
 
@@ -149,6 +192,12 @@ public final class AutoMixController {
     public static boolean shouldDeferStartForBeat(
             Object fadeControl, Object outHolder, Object inHolder, long positionUs) {
         Context ctx = appContext;
+        if (fadeControl != null) {
+            activeFadeControl = new WeakReference<>(fadeControl);
+            if (ctx != null) {
+                applyFadeControlSettings(fadeControl, ctx);
+            }
+        }
         if (fadeControl == null || ctx == null
                 || !AutoMixPrefs.isEnabled(ctx)
                 || !AutoMixPrefs.isBeatMatchingEnabled(ctx)
@@ -215,6 +264,14 @@ public final class AutoMixController {
                 state.lastInRenderer = inRenderer;
                 AutoMixSpectralDsp.setRendererMixState(
                         inRenderer, AutoMixSpectralDsp.ROLE_INCOMING, progress, separation, fadeCurve);
+            }
+            if (!state.loggedTick) {
+                state.loggedTick = true;
+                Log.d(TAG, String.format(
+                        "AutoMix tick active: raw=%.2f accel=%.2f out=%s in=%s",
+                        rawProgress, progress,
+                        outRenderer != null ? outRenderer.getClass().getSimpleName() : "null",
+                        inRenderer != null ? inRenderer.getClass().getSimpleName() : "null"));
             }
 
             // 2. Update beat-locked tempo ramping when a TempoPlan is active
@@ -457,6 +514,13 @@ public final class AutoMixController {
                 getAudioAnalysisMethod = ctrl.getDeclaredMethod("getAudioAnalysis", mediaItemCls);
                 getAudioAnalysisMethod.setAccessible(true);
 
+                crossFadeStateField = ctrl.getDeclaredField("crossFadeState");
+                crossFadeStateField.setAccessible(true);
+                crossFadeDurationField = ctrl.getDeclaredField("crossFadeDuration");
+                crossFadeDurationField.setAccessible(true);
+                setCrossFadeStateMethod = ctrl.getDeclaredMethod("setCrossFadeState", int.class);
+                setCrossFadeDurationMethod = ctrl.getDeclaredMethod("setCrossFadeDuration", int.class);
+
                 renderersField = ctrl.getDeclaredField("renderers");
                 renderersField.setAccessible(true);
                 fadeOutLevelField = ctrl.getDeclaredField("fadeOutLevel");
@@ -479,8 +543,8 @@ public final class AutoMixController {
                     defaultPlaybackParams = playbackParamsCtor.newInstance(1.0f, 1.0f);
                 }
 
-                Class<?> audioRendererCls = Class.forName("com.google.android.exoplayer2.audio.MediaCodecAudioRenderer", false, cl);
-                setPlaybackParamsMethod = audioRendererCls.getMethod("setPlaybackParameters", paramsCls);
+                Class<?> mediaClockCls = Class.forName("com.google.android.exoplayer2.util.MediaClock", false, cl);
+                setPlaybackParamsMethod = mediaClockCls.getMethod("setPlaybackParameters", paramsCls);
             } catch (Throwable t) {
                 Log.w(TAG, "AutoMix reflection setup failed", t);
             } finally {
