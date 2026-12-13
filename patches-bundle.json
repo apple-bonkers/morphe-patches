@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-13T01:02:06",
-  "description": "## [1.15.0-dev.4](https://github.com/apple-bonkers/morphe-patches/compare/v1.15.0-dev.3...v1.15.0-dev.4) (2026-12-13)\n\n### ✨ New Features\n\n* port upstream patches and group settings under Apple Patches ([9f09101](https://github.com/apple-bonkers/morphe-patches/commit/9f0910133c3d222b92055848558500a7c344fa17))",
-  "download_url": "https://github.com/apple-bonkers/morphe-patches/releases/download/v1.15.0-dev.4/patches-1.15.0-dev.4.mpp",
+  "created_at": "2026-12-13T03:05:54",
+  "description": "## [1.15.0-dev.5](https://github.com/apple-bonkers/morphe-patches/compare/v1.15.0-dev.4...v1.15.0-dev.5) (2026-12-13)\n\n### 🐛 Bug Fixes\n\n* automix not mixing ([18719ca](https://github.com/apple-bonkers/morphe-patches/commit/18719ca2843621dff08235b9c8247cc42e1253ae))",
+  "download_url": "https://github.com/apple-bonkers/morphe-patches/releases/download/v1.15.0-dev.5/patches-1.15.0-dev.5.mpp",
   "signature_download_url": "",
-  "version": "1.15.0-dev.4"
+  "version": "1.15.0-dev.5"
 }

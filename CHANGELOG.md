@@ -1,3 +1,9 @@
+## [1.15.0-dev.5](https://github.com/apple-bonkers/morphe-patches/compare/v1.15.0-dev.4...v1.15.0-dev.5) (2026-12-13)
+
+### 🐛 Bug Fixes
+
+* automix not mixing ([18719ca](https://github.com/apple-bonkers/morphe-patches/commit/18719ca2843621dff08235b9c8247cc42e1253ae))
+
 ## [1.15.0-dev.4](https://github.com/apple-bonkers/morphe-patches/compare/v1.15.0-dev.3...v1.15.0-dev.4) (2026-12-13)
 
 ### ✨ New Features
