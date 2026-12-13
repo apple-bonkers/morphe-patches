@@ -7,13 +7,9 @@ import android.os.Handler;
 import android.util.Log;
 import android.view.View;
 
-import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
-import java.lang.reflect.Proxy;
-import java.util.Collections;
-import java.util.List;
 import java.util.Locale;
 
 public final class LrclibReflection {
@@ -38,62 +34,14 @@ public final class LrclibReflection {
     private LrclibReflection() {}
 
     static LrclibModels.TrackQuery extractTrackQuery(Object playbackItem) {
-        if (playbackItem == null) return null;
         try {
-            if (Boolean.TRUE.equals(callNoArgs(playbackItem, "isLiveRadio"))) {
-                return null;
-            }
-            Object contentTypeObj = callNoArgs(playbackItem, "getContentType");
-            if (contentTypeObj instanceof Integer) {
-                int ct = (Integer) contentTypeObj;
-                // Exclude live radio (9), movies (30), TV episodes (27).
-                if (ct == 9 || ct == 27 || ct == 30) {
-                    return null;
-                }
-            }
-
-            String id = asString(callNoArgs(playbackItem, "getId"));
-            long persistentId = asLong(callNoArgs(playbackItem, "getPersistentId"), 0L);
-            long adamId = parseLongSafe(id, 0L);
-            long queueId = asLong(callNoArgs(playbackItem, "getQueueId"), 0L);
-
-            String title = firstNonEmpty(
-                    asString(callNoArgs(playbackItem, "getNowPlayingTitle")),
-                    asString(callNoArgs(playbackItem, "getTitle")),
-                    asString(callNoArgs(playbackItem, "getName"))
-            );
-            String artist = firstNonEmpty(
-                    asString(callNoArgs(playbackItem, "getArtistName")),
-                    asString(callNoArgs(playbackItem, "getNowPlayingSubtitle"))
-            );
-            String album = asString(callNoArgs(playbackItem, "getCollectionName"));
-
-            long rawDur = asLong(callNoArgs(playbackItem, "getPlaybackDuration"), 0L);
-            int durationSec = rawDur > 36000L ? (int) (rawDur / 1000L) : (int) rawDur;
-            if (durationSec < 0) durationSec = 0;
-
-            boolean hasLyrics = Boolean.TRUE.equals(callNoArgs(playbackItem, "hasLyrics"));
-            boolean hasCustom = Boolean.TRUE.equals(callNoArgs(playbackItem, "hasCustomLyrics"));
-            boolean hasTimeSynced = Boolean.TRUE.equals(callNoArgs(playbackItem, "hasTimeSyncedLyrics"));
-            String isrc = firstNonEmpty(
-                    asString(callNoArgs(playbackItem, "getIsrc")),
-                    asString(callNoArgs(playbackItem, "isrc"))
-            );
-
-            String trackKey = !id.isEmpty()
-                    ? id
-                    : (persistentId != 0L ? "pid:" + persistentId : (LrclibMatcher.normalize(title) + "|" + LrclibMatcher.normalize(artist)));
-
-            if (title.isEmpty() && id.isEmpty() && persistentId == 0L) {
-                return null;
-            }
-
-            return new LrclibModels.TrackQuery(
-                    trackKey, adamId, queueId, title, artist, album, durationSec,
-                    hasLyrics, hasCustom, hasTimeSynced, isrc
-            );
-        } catch (Throwable t) {
-            Log.w(TAG, "Failed extracting TrackQuery", t);
+            LrclibModels.TrackQuery q = PlaybackTrackReader.read(playbackItem);
+            if (q == null) return null;
+            String isrc = asString(callNoArgs(playbackItem, "getIsrc"));
+            if (isrc.isEmpty()) isrc = asString(callNoArgs(playbackItem, "isrc"));
+            return isrc.isEmpty() ? q : q.withIsrc(isrc);
+        } catch (RuntimeException | LinkageError e) {
+            Log.w(TAG, "Failed extracting TrackQuery", e);
             return null;
         }
     }
@@ -469,81 +417,6 @@ public final class LrclibReflection {
         }
     }
 
-    /**
-     * Dynamically creates a native Apple Music Settings category + action row
-     * without hardcoding obfuscated Kotlin Function0 class names across app versions.
-     */
-    static Object createSettingsCategory(String categoryTitle, String entryTitle, Runnable onClick)
-            throws ReflectiveOperationException {
-        Class<?> actionClass = Class.forName("com.apple.android.music.settings2.model.b$b$b");
-        Class<?> categoryClass = Class.forName("com.apple.android.music.settings2.model.b$a");
-
-        Constructor<?> actionCtor = null;
-        Class<?> function0Interface = null;
-        for (Constructor<?> ctor : actionClass.getDeclaredConstructors()) {
-            Class<?>[] params = ctor.getParameterTypes();
-            if (params.length == 7
-                    && params[0] == String.class
-                    && params[2] == boolean.class
-                    && params[5].isInterface()
-                    && params[6] == int.class) {
-                actionCtor = ctor;
-                function0Interface = params[5];
-                break;
-            }
-        }
-        if (actionCtor == null || function0Interface == null) {
-            throw new NoSuchMethodException("Could not locate settings2 action constructor");
-        }
-        actionCtor.setAccessible(true);
-
-        Object unitInstance = getKotlinUnitInstance();
-        Object callback = Proxy.newProxyInstance(
-                function0Interface.getClassLoader(),
-                new Class<?>[]{function0Interface},
-                (proxy, method, args) -> {
-                    if (method.getDeclaringClass() == Object.class) {
-                        if ("toString".equals(method.getName())) return "LrclibSettingsAction";
-                        if ("hashCode".equals(method.getName())) return System.identityHashCode(proxy);
-                        if ("equals".equals(method.getName())) return proxy == (args != null && args.length > 0 ? args[0] : null);
-                    }
-                    onClick.run();
-                    return unitInstance;
-                }
-        );
-
-        Object actionItem = actionCtor.newInstance(entryTitle, null, false, null, null, callback, 382);
-
-        Constructor<?> categoryCtor = null;
-        for (Constructor<?> ctor : categoryClass.getDeclaredConstructors()) {
-            Class<?>[] params = ctor.getParameterTypes();
-            if (params.length == 4
-                    && params[0] == String.class
-                    && List.class.isAssignableFrom(params[1])
-                    && params[3] == int.class) {
-                categoryCtor = ctor;
-                break;
-            }
-        }
-        if (categoryCtor == null) {
-            throw new NoSuchMethodException("Could not locate settings2 category constructor");
-        }
-        categoryCtor.setAccessible(true);
-        return categoryCtor.newInstance(categoryTitle, Collections.singletonList(actionItem), null, 58);
-    }
-
-    private static Object getKotlinUnitInstance() throws ReflectiveOperationException {
-        Class<?> unitClass = Class.forName("kotlin.Unit");
-        for (Field f : unitClass.getDeclaredFields()) {
-            if (Modifier.isStatic(f.getModifiers()) && f.getType() == unitClass) {
-                f.setAccessible(true);
-                Object val = f.get(null);
-                if (val != null) return val;
-            }
-        }
-        throw new NoSuchFieldException("kotlin.Unit singleton not found");
-    }
-
     private static Class<?> getPlaybackItemClass() {
         if (cachedPlaybackItemClass == null) {
             try {
@@ -617,21 +490,5 @@ public final class LrclibReflection {
     private static long asLong(Object obj, long fallback) {
         if (obj instanceof Number) return ((Number) obj).longValue();
         return fallback;
-    }
-
-    private static long parseLongSafe(String s, long fallback) {
-        if (s == null || s.isEmpty()) return fallback;
-        try {
-            return Long.parseLong(s.trim());
-        } catch (NumberFormatException e) {
-            return fallback;
-        }
-    }
-
-    private static String firstNonEmpty(String... values) {
-        for (String v : values) {
-            if (v != null && !v.trim().isEmpty()) return v.trim();
-        }
-        return "";
     }
 }

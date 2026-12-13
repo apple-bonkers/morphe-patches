@@ -3,42 +3,19 @@ package app.applepatches.extension.applemusic.quality;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.os.Build;
-import android.util.Log;
-
-import app.applepatches.extension.applemusic.library.LibrarySettings;
-
-import java.lang.ref.WeakReference;
-import java.util.ArrayList;
-import java.util.List;
 
 public final class BinauralSettings {
-    private static WeakReference<Activity> owner = new WeakReference<>(null);
-
     private BinauralSettings() {}
 
-    public static void attach(Activity activity) {
-        owner = new WeakReference<>(activity);
+    public static boolean available() {
+        return AudioQualityFeatures.automaticBinaural();
     }
 
-    public static List<?> withPreference(List<?> items) {
-        WeakReference<Activity> reference = owner;
-        Activity activity = reference.get();
-        if (activity == null) return items;
-        try {
-            String title = AudioQualityStrings.text(activity, "binaural_playback");
-            List<Object> result = new ArrayList<>(items);
-            result.add(LibrarySettings.settingsAction(title, () -> {
-                Activity current = reference.get();
-                if (current != null && !current.isFinishing()) open(current);
-            }));
-            return result;
-        } catch (ReflectiveOperationException | RuntimeException exception) {
-            Log.w("BinauralSettings", "Could not add audio preference", exception);
-            return items;
-        }
+    public static String title(Activity activity) {
+        return AudioQualityStrings.text(activity, "binaural_playback");
     }
 
-    private static void open(Activity activity) {
+    public static void open(Activity activity) {
         int currentMode = HeadphoneBinaural.getMode(activity);
         int checkedIndex = switch (currentMode) {
             case HeadphoneBinaural.MODE_AUTOMATIC -> 0;
@@ -51,7 +28,7 @@ public final class BinauralSettings {
                 AudioQualityStrings.text(activity, "binaural_mode_off")
         };
         AlertDialog.Builder dialog = new AlertDialog.Builder(activity)
-                .setTitle(AudioQualityStrings.text(activity, "binaural_playback"))
+                .setTitle(title(activity))
                 .setSingleChoiceItems(choices, checkedIndex, (view, which) -> {
                     int nextMode = switch (which) {
                         case 0 -> HeadphoneBinaural.MODE_AUTOMATIC;

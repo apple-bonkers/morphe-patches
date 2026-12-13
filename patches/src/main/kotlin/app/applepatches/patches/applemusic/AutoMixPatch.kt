@@ -47,6 +47,13 @@ private object AutoMixAppOnCreate : Fingerprint(
     returnType = "V",
 )
 
+private object AutoMixSettingsCreated : Fingerprint(
+    definingClass = "Lcom/apple/android/music/settings2/fragment/SettingsFragment;",
+    name = "onCreate",
+    parameters = listOf("Landroid/os/Bundle;"),
+    returnType = "V",
+)
+
 private object AutoMixAudioSettings : Fingerprint(
     definingClass = "Lcom/apple/android/music/settings2/model/SettingsViewModel;",
     name = "getAudioCategory",
@@ -146,11 +153,12 @@ val autoMixPatch = bytecodePatch(
     description = "Adds unified Mixing settings (Crossfade + Hybrid ML/DSP AutoMix) under Settings > Audio with BPM/bar alignment, transition scoring, and real-time bass-swap & vocal-ducking DSP.",
     default = false,
 ) {
-    dependsOn(autoMixResources, appleMusicLibraryBindings)
+    dependsOn(autoMixResources, appleMusicLibraryBindings, appleMusicSettingsPatch)
     compatibleWith(appleMusicCompatibility)
     extendWith("extensions/extension.mpe")
 
     execute {
+        enableSettingsEntry("autoMix")
         // 1. Capture application context on startup.
         AutoMixAppOnCreate.method.addInstruction(
             0,
@@ -161,7 +169,7 @@ val autoMixPatch = bytecodePatch(
         val getActivity = mutableClassDefBy("Lcom/apple/android/music/common/BaseActivityFragment;").methods.single {
             it.name == "getActivity" && it.parameterTypes.isEmpty() && it.returnType == "Landroid/app/Activity;"
         }
-        val created = LibrarySettingsCreated.method
+        val created = AutoMixSettingsCreated.method
         check(created.implementation!!.registerCount > created.parameterTypes.size + 1)
         created.addInstructions(
             0,

@@ -117,7 +117,7 @@ val playbackQualitySwitchPatch = bytecodePatch(
     description = "Choose Dolby Atmos, Apple’s binaural mix or the highest available stereo quality in the Now Playing Audio Quality sheet. Streams an alternate format when needed and keeps downloads available offline.",
     default = false,
 ) {
-    dependsOn(binauralStreamsPatch, playbackQualityEntryResources)
+    dependsOn(binauralStreamsPatch)
     compatibleWith(appleMusicCompatibility)
 
     execute {
@@ -321,11 +321,10 @@ val binauralPlaybackPatch = bytecodePatch(
     description = "Enables Dolby Atmos playback on phones without native Dolby Atmos using Apple's binaural mix, with Automatic (headphones and earbuds only), Always On (including phone speakers), and Off modes in Audio settings.",
     default = false,
 ) {
-    dependsOn(playbackQualitySwitchPatch, appleMusicLibraryBindings)
+    dependsOn(playbackQualitySwitchPatch, appleMusicSettingsPatch)
     compatibleWith(appleMusicCompatibility)
     execute {
         enableAudioQualityFeature("automaticBinaural")
-        installBinauralSettings()
     }
 }
 

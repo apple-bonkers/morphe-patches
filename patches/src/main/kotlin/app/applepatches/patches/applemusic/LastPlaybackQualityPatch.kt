@@ -5,36 +5,19 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.patch.BytecodePatchContext
+import app.morphe.patcher.util.proxy.mutableTypes.MutableField.Companion.toMutable
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.immutable.ImmutableField
 
-private const val LAST_QUALITY = "Lapp/applepatches/extension/applemusic/quality/LastPlaybackQuality;"
+internal const val BADGE_STATE = "Lapp/applepatches/extension/applemusic/quality/AudioQualityController\$BadgeState;"
+private const val BADGE_BINDING = "Lapp/applepatches/extension/applemusic/quality/AudioQualityController\$BadgeBinding;"
 private const val BUNDLE = "Landroid/os/Bundle;"
-private const val PLAYER = "Lcom/apple/android/music/playback/player/MediaPlayer;"
 private const val QUEUE_ITEM = "Lcom/apple/android/music/playback/model/PlayerQueueItem;"
 private const val MEDIA_ITEM = "Lcom/apple/android/music/playback/model/PlayerMediaItem;"
-
-private object PlaybackVariantEvent : Fingerprint(
-    name = "onPlaybackAudioVariantChanged",
-    parameters = listOf(PLAYER, "I", "J", PLAYBACK_FORMAT, PLAYBACK_FORMAT),
-    returnType = "V",
-    custom = { method, owner ->
-        val body = method.implementation?.instructions ?: emptyList()
-        !AccessFlags.ABSTRACT.isSet(method.accessFlags) && !AccessFlags.INTERFACE.isSet(owner.accessFlags) &&
-            body.any {
-                val field = (it as? ReferenceInstruction)?.reference as? FieldReference
-                it.opcode == Opcode.IGET_OBJECT && field?.definingClass == owner.type
-            } && body.any {
-                val call = (it as? ReferenceInstruction)?.reference as? MethodReference
-                it.opcode == Opcode.INVOKE_DIRECT && call?.name == "<init>" && call.parameterTypes == listOf(
-                    owner.type, "I", PLAYBACK_FORMAT, "Lkotlin/coroutines/Continuation;",
-                )
-            }
-    },
-)
 
 private object PlayerBadgeFormat : Fingerprint(
     parameters = listOf(BUNDLE),
@@ -45,78 +28,9 @@ private object PlayerBadgeFormat : Fingerprint(
     ),
 )
 
-internal fun BytecodePatchContext.restoreLastPlaybackQuality() {
-    val events = PlaybackVariantEvent.classDef
-    val event = PlaybackVariantEvent.method
-    // The period in the callback can belong to an adjacent item during a transition.
-    events.addQualityHelperMethod(
-        "applepatchesRememberQuality", event.parameterTypes.map { it.toString() }, "V", 14,
-        AccessFlags.PRIVATE.value or AccessFlags.STATIC.value, """
-            if-eqz p5, :done
-            invoke-interface {p0}, $PLAYER->getCurrentItem()$QUEUE_ITEM
-            move-result-object v0
-            if-eqz v0, :done
-            invoke-interface {v0}, $QUEUE_ITEM->getPlaybackQueueId()J
-            move-result-wide v1
-            cmp-long v3, v1, p2
-            if-eqz v3, :item
-            const-wide/16 v3, 0
-            cmp-long v5, p2, v3
-            if-nez v5, :done
-            # Unprotected sample streams report period zero. Use the active renderer
-            # only when it agrees on every field that determines the badge.
-            invoke-interface {p0}, $PLAYER->getCurrentPlaybackFormat()$PLAYBACK_FORMAT
-            move-result-object v3
-            if-eqz v3, :done
-            invoke-virtual {v3}, $PLAYBACK_FORMAT->getSampleRate()I
-            move-result v4
-            invoke-virtual {p5}, $PLAYBACK_FORMAT->getSampleRate()I
-            move-result v5
-            if-ne v4, v5, :done
-            invoke-virtual {v3}, $PLAYBACK_FORMAT->getCodecMimeType()Ljava/lang/String;
-            move-result-object v4
-            invoke-virtual {p5}, $PLAYBACK_FORMAT->getCodecMimeType()Ljava/lang/String;
-            move-result-object v5
-            invoke-static {v4, v5}, Ljava/util/Objects;->equals(Ljava/lang/Object;Ljava/lang/Object;)Z
-            move-result v4
-            if-eqz v4, :done
-            invoke-virtual {v3}, $PLAYBACK_FORMAT->getAudioGroupId()Ljava/lang/String;
-            move-result-object v4
-            invoke-virtual {p5}, $PLAYBACK_FORMAT->getAudioGroupId()Ljava/lang/String;
-            move-result-object v5
-            invoke-static {v4, v5}, Ljava/util/Objects;->equals(Ljava/lang/Object;Ljava/lang/Object;)Z
-            move-result v4
-            if-eqz v4, :done
-            move-object p5, v3
-            :item
-            invoke-interface {v0}, $QUEUE_ITEM->getItem()$MEDIA_ITEM
-            move-result-object v3
-            if-eqz v3, :done
-            move-wide v0, v1
-            invoke-interface {v3}, $MEDIA_ITEM->getSubscriptionStoreId()Ljava/lang/String;
-            move-result-object v2
-            if-nez v2, :format
-            invoke-interface {v3}, $MEDIA_ITEM->getPersistentId()J
-            move-result-wide v3
-            invoke-static {v3, v4}, Ljava/lang/Long;->toString(J)Ljava/lang/String;
-            move-result-object v2
-            :format
-            move v3, p1
-            invoke-virtual {p5}, $PLAYBACK_FORMAT->getBitDepth()I
-            move-result v4
-            invoke-virtual {p5}, $PLAYBACK_FORMAT->getSampleRate()I
-            move-result v5
-            invoke-virtual {p5}, $PLAYBACK_FORMAT->getCodecMimeType()Ljava/lang/String;
-            move-result-object v6
-            invoke-virtual {p5}, $PLAYBACK_FORMAT->getAudioGroupId()Ljava/lang/String;
-            move-result-object v7
-            invoke-static/range {v0 .. v7}, $LAST_QUALITY->remember(JLjava/lang/String;IIILjava/lang/String;Ljava/lang/String;)V
-            :done
-            return-void
-        """,
-    )
-    event.addInstruction(0, "invoke-static/range {p1 .. p6}, ${events.type}->applepatchesRememberQuality(${PLAYER}IJ${PLAYBACK_FORMAT}$PLAYBACK_FORMAT)V")
-
+internal fun BytecodePatchContext.restoreLastPlaybackQuality(stateType: String): FieldReference {
+    reportQualityItem()
+    observePlayingFormat()
     val fragment = PlayerBadgeFormat.classDef
     val bind = PlayerBadgeFormat.method
     val references = bind.instructions.mapNotNull { (it as? ReferenceInstruction)?.reference }
@@ -125,24 +39,146 @@ internal fun BytecodePatchContext.restoreLastPlaybackQuality() {
     val metadata = references.filterIsInstance<MethodReference>().distinct().single {
         it.parameterTypes.isEmpty() && it.returnType == extras.definingClass
     }
-    fragment.addQualityHelperMethod("applepatchesBadgeExtras", listOf(BUNDLE), BUNDLE, 4, AccessFlags.PRIVATE.value, """
+    val state = references.filterIsInstance<FieldReference>().distinct().single { it.type == stateType }
+    val session = fragment.methods.filter { it.implementation != null }.flatMap { method ->
+        method.instructions.mapNotNull { (it as? ReferenceInstruction)?.reference as? MethodReference }
+            .zipWithNext().filter { (source, target) ->
+                source.definingClass == metadata.definingClass && source.returnType == BUNDLE &&
+                    source.parameterTypes.isEmpty() && target == bind
+            }.map { it.first }
+    }.distinct().single()
+    val badge = ImmutableField(
+        stateType, "applepatchesBadgeState", BADGE_STATE, AccessFlags.PUBLIC.value, null, null, null,
+    ).toMutable()
+    mutableClassDefBy(stateType).instanceFields.add(badge)
+    fragment.interfaces.add(BADGE_BINDING)
+    fragment.addQualityHelperMethod("applepatchesRefreshQuality", emptyList(), "V", 2, AccessFlags.PUBLIC.value, """
         invoke-interface {p0}, $browser
         move-result-object v0
-        if-eqz v0, :native
-        invoke-virtual {v0}, ${metadata.definingClass}->isPlaying()Z
-        move-result v1
-        if-nez v1, :native
-        invoke-virtual {v0}, $metadata
+        if-eqz v0, :done
+        invoke-virtual {v0}, $session
         move-result-object v0
-        if-eqz v0, :native
-        iget-object v0, v0, $extras
-        invoke-static {p1, v0}, $LAST_QUALITY->forBadge($BUNDLE$BUNDLE)$BUNDLE
+        if-eqz v0, :done
+        invoke-virtual {p0, v0}, $bind
+        :done
+        return-void
+    """)
+    fragment.addQualityHelperMethod("applepatchesBadgeExtras", listOf(BUNDLE), BUNDLE, 6, AccessFlags.PRIVATE.value, """
+        invoke-static {p0}, $QUALITY_CONTROLLER->badgeState($BADGE_BINDING)$BADGE_STATE
+        move-result-object v1
+        iget-object v3, p0, $state
+        iput-object v1, v3, $badge
+        const/4 v0, 0
+        const/4 v2, 0
+        invoke-interface {p0}, $browser
+        move-result-object v3
+        if-eqz v3, :bind
+        invoke-virtual {v3}, ${metadata.definingClass}->isPlaying()Z
+        move-result v2
+        if-nez v2, :metadata
+        invoke-virtual {v3}, ${metadata.definingClass}->getPlayWhenReady()Z
+        move-result v2
+        :metadata
+        invoke-virtual {v3}, $metadata
+        move-result-object v3
+        if-eqz v3, :bind
+        iget-object v0, v3, $extras
+        :bind
+        invoke-static {p1, v0, v1, v2}, $QUALITY_CONTROLLER->forBadge($BUNDLE$BUNDLE${BADGE_STATE}Z)$BUNDLE
         move-result-object p1
-        :native
         return-object p1
     """)
     bind.addInstructions(0, """
         invoke-direct/range {p0 .. p1}, ${fragment.type}->applepatchesBadgeExtras($BUNDLE)$BUNDLE
         move-result-object p1
     """)
+    return badge
+}
+
+private fun BytecodePatchContext.observePlayingFormat() {
+    val exo = mutableClassDefBy(EXO_PLAYER)
+    val period = ImmutableField(
+        EXO_PLAYER, "applepatchesFormatPeriod", "J", AccessFlags.PRIVATE.value, null, null, null,
+    ).toMutable()
+    exo.instanceFields.add(period)
+    val observe = "invoke-direct/range {p0 .. p0}, $EXO_PLAYER->applepatchesObserveQuality()V"
+    exo.addQualityHelperMethod("applepatchesRecordPeriod", listOf("Ljava/lang/Object;"), "V", 4, AccessFlags.PRIVATE.value, """
+        iget-wide v0, p0, $EXO_PLAYER->playbackQueueId:J
+        invoke-static {p1, v0, v1}, $QUALITY_CONTROLLER->eventQueue(Ljava/lang/Object;J)J
+        move-result-wide v0
+        iput-wide v0, p0, $period
+        return-void
+    """)
+    exo.addQualityHelperMethod("applepatchesObserveQuality", emptyList(), "V", 13, AccessFlags.PRIVATE.value, """
+        iget-boolean v0, p0, $EXO_PLAYER->playWhenReady:Z
+        if-eqz v0, :done
+        iget v0, p0, $EXO_PLAYER->playbackState:I
+        const/4 v1, 0x3
+        if-ne v0, v1, :done
+        invoke-virtual {p0}, $EXO_PLAYER->getCurrentItem()$QUEUE_ITEM
+        move-result-object v9
+        if-eqz v9, :done
+        invoke-interface {v9}, $QUEUE_ITEM->getPlaybackQueueId()J
+        move-result-wide v0
+        iget-wide v2, p0, $EXO_PLAYER->playbackQueueId:J
+        cmp-long v4, v0, v2
+        if-nez v4, :done
+        invoke-interface {v9}, $QUEUE_ITEM->getItem()$MEDIA_ITEM
+        move-result-object v9
+        if-eqz v9, :done
+        invoke-interface {v9}, $MEDIA_ITEM->getSubscriptionStoreId()Ljava/lang/String;
+        move-result-object v2
+        if-nez v2, :format
+        invoke-interface {v9}, $MEDIA_ITEM->getPersistentId()J
+        move-result-wide v3
+        invoke-static {v3, v4}, Ljava/lang/Long;->toString(J)Ljava/lang/String;
+        move-result-object v2
+        :format
+        iget-wide v3, p0, $period
+        cmp-long v5, v0, v3
+        if-nez v5, :done
+        invoke-virtual {p0}, $EXO_PLAYER->getCurrentPlaybackFormat()$PLAYBACK_FORMAT
+        move-result-object v11
+        if-eqz v11, :done
+        invoke-virtual {v11}, $PLAYBACK_FORMAT->getCodecMimeType()Ljava/lang/String;
+        move-result-object v8
+        const/4 v5, -1
+        invoke-static {v8}, $QUALITY_CONTROLLER->isAacCodec(Ljava/lang/String;)Z
+        move-result v10
+        if-eqz v10, :report
+        invoke-interface {v9}, $MEDIA_ITEM->getDownloadMediaAssetType()I
+        move-result v10
+        const/4 v6, 2
+        if-ne v10, v6, :report
+        invoke-interface {v9}, $MEDIA_ITEM->getDownloadMediaAssetVariant()I
+        move-result v5
+        :report
+        invoke-virtual {v11}, $PLAYBACK_FORMAT->getBitDepth()I
+        move-result v6
+        invoke-virtual {v11}, $PLAYBACK_FORMAT->getSampleRate()I
+        move-result v7
+        invoke-virtual {v11}, $PLAYBACK_FORMAT->getAudioGroupId()Ljava/lang/String;
+        move-result-object v9
+        invoke-static/range {v0 .. v9}, $QUALITY_CONTROLLER->onRenderer(JLjava/lang/String;JIIILjava/lang/String;Ljava/lang/String;)V
+        :done
+        return-void
+    """)
+    val input = exo.methods.single {
+        it.name == "onAudioInputFormatChanged" && it.parameterTypes == listOf("Ljava/lang/Object;", EXO_FORMAT)
+    }
+    input.addInstructions(input.instructions.lastIndex, """
+        invoke-direct {p0, p1}, $EXO_PLAYER->applepatchesRecordPeriod(Ljava/lang/Object;)V
+        $observe
+    """)
+    val changed = exo.methods.single { it.name == "onPlayerStateChanged" && it.parameterTypes == listOf("Z", "I") }
+    val stateWrite = changed.instructions.indexOfLast { instruction ->
+        val field = (instruction as? ReferenceInstruction)?.reference as? FieldReference
+        instruction.opcode == Opcode.IPUT && field?.definingClass == EXO_PLAYER && field.name == "playbackState"
+    }
+    check(stateWrite >= 0) { "Missing player state update" }
+    changed.addInstruction(stateWrite + 1, observe)
+    exo.methods.single { it.name == "onFilledFirstDecodedBuffer" && it.parameterTypes.isEmpty() }
+        .addInstruction(0, observe)
+    val transition = exo.methods.single { it.name == "onPositionDiscontinuity" && it.parameterTypes == listOf("I") }
+    transition.addInstruction(transition.instructions.lastIndex, observe)
 }

@@ -38,6 +38,10 @@ public final class LyricsFeatures {
         return false;
     }
 
+    public static boolean frameRateLimit() {
+        return false;
+    }
+
     public static boolean landscapeLyricSize() {
         return false;
     }

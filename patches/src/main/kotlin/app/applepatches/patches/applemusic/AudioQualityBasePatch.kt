@@ -115,7 +115,7 @@ internal val audioQualityBaseResources = resourcePatch {
     }
 }
 
-internal val playbackQualityEntryResources = resourcePatch {
+private val audioQualityEntryResources = resourcePatch {
     dependsOn(audioQualityBaseResources)
     execute {
         document("res/layout/player_progress_seek_bar.xml").use { layout ->
@@ -217,7 +217,7 @@ private object NativeOpenSettingsStub : Fingerprint(
  * independently or together without duplicating hooks.
  */
 internal val audioQualityBasePatch = bytecodePatch {
-    dependsOn(audioQualityBaseResources)
+    dependsOn(audioQualityEntryResources)
     extendWith("extensions/extension.mpe")
 
     execute {
@@ -229,8 +229,6 @@ internal val audioQualityBasePatch = bytecodePatch {
             superOnCreateIdx + 1,
             "invoke-static/range {p0 .. p0}, $QUALITY_MONITOR->initialize(Landroid/content/Context;)V",
         )
-
-        restoreLastPlaybackQuality()
 
         // 1. Wire native Audio Quality Settings navigation into AudioQualityController.nativeOpenSettings.
         val openSettingsMethod = AudioQualitySettingsClick.method.instructions
@@ -265,6 +263,7 @@ internal val audioQualityBasePatch = bytecodePatch {
             .first { ref -> bindingObjectReads.any { it.type == ref.definingClass } && ref.type == "I" }
         val stateType = firstStateIntRead.definingClass
         val stateField = bindingObjectReads.single { it.type == stateType }
+        val badgeState = restoreLastPlaybackQuality(stateType)
         val handlerField = bindingObjectReads.single { it.type != stateType }
 
         val getContextMethod = clickInstructions
@@ -389,19 +388,20 @@ internal val audioQualityBasePatch = bytecodePatch {
             """,
         )
 
-        // The separate entry is present only with the switch. Read the binding's current
-        // song traits after Apple has applied both native badge visibilities.
-        clickClass.addQualityHelperMethod("applepatchesRefreshQualityEntry", emptyList(), "V", 4,
+        // Read the current format after Apple applies both native badge visibilities.
+        clickClass.addQualityHelperMethod("applepatchesRefreshQualityEntry", emptyList(), "V", 5,
             AccessFlags.PRIVATE.value, """
                 iget-object v0, p0, $stateField
                 const/4 v1, 0
-                const/4 v2, 0
+                const/4 v2, -1
+                const/4 v3, 0
                 if-eqz v0, :bind
-                iget v1, v0, $capabilitiesField
-                iget-object v2, v0, $codecField
+                iget-object v3, v0, $badgeState
+                iget v2, v0, $audioVariantField
+                iget-object v1, v0, $codecField
                 :bind
                 iget-object v0, p0, $audioBadgeNoTextField
-                invoke-static {v0, v1, v2}, $QUALITY_CONTROLLER->updateQualityEntry(Landroid/view/View;ILjava/lang/String;)V
+                invoke-static {v0, v1, v2, v3}, $QUALITY_CONTROLLER->updateQualityEntry(Landroid/view/View;Ljava/lang/String;I$BADGE_STATE)V
                 return-void
             """)
         val returns = executeBindings.instructions.indices.filter {

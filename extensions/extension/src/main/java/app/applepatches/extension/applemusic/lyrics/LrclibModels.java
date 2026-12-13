@@ -71,7 +71,8 @@ final class LrclibModels {
         FORCE_LRCLIB_ID,
         FORCE_LRC_RED_AUTO,
         FORCE_LRC_RED_ISRC,
-        FORCE_LOCAL_LRC;
+        FORCE_LOCAL_LRC,
+        FORCE_EXTERNAL_AUTO;
 
         static OverrideMode fromName(String name) {
             if (name == null) return AUTO;
@@ -145,6 +146,8 @@ final class LrclibModels {
     static final class TrackQuery implements java.io.Serializable {
         private static final long serialVersionUID = 1L;
         final String trackKey;
+        final String assignmentKey;
+        final long persistentId;
         final long adamId;
         final long queueId;
         final String title;
@@ -159,19 +162,35 @@ final class LrclibModels {
         TrackQuery(String trackKey, long adamId, long queueId, String title, String artist,
                    String album, int durationSec, boolean hasOfficialLyrics, boolean hasCustomLyrics) {
             this(trackKey, adamId, queueId, title, artist, album, durationSec,
-                    hasOfficialLyrics, hasCustomLyrics, hasOfficialLyrics, "");
+                    hasOfficialLyrics, hasCustomLyrics, hasOfficialLyrics, trackKey, 0L, "");
         }
 
         TrackQuery(String trackKey, long adamId, long queueId, String title, String artist,
                    String album, int durationSec, boolean hasOfficialLyrics, boolean hasCustomLyrics,
                    boolean hasTimeSyncedLyrics) {
             this(trackKey, adamId, queueId, title, artist, album, durationSec,
-                    hasOfficialLyrics, hasCustomLyrics, hasTimeSyncedLyrics, "");
+                    hasOfficialLyrics, hasCustomLyrics, hasTimeSyncedLyrics, trackKey, 0L, "");
         }
 
         TrackQuery(String trackKey, long adamId, long queueId, String title, String artist,
                    String album, int durationSec, boolean hasOfficialLyrics, boolean hasCustomLyrics,
-                   boolean hasTimeSyncedLyrics, String isrc) {
+                   boolean hasTimeSyncedLyrics, String assignmentKey) {
+            this(trackKey, adamId, queueId, title, artist, album, durationSec,
+                    hasOfficialLyrics, hasCustomLyrics, hasTimeSyncedLyrics, assignmentKey, 0L, "");
+        }
+
+        TrackQuery(String trackKey, long adamId, long queueId, String title, String artist,
+                   String album, int durationSec, boolean hasOfficialLyrics, boolean hasCustomLyrics,
+                   boolean hasTimeSyncedLyrics, String assignmentKey, long persistentId) {
+            this(trackKey, adamId, queueId, title, artist, album, durationSec,
+                    hasOfficialLyrics, hasCustomLyrics, hasTimeSyncedLyrics, assignmentKey, persistentId, "");
+        }
+
+        TrackQuery(String trackKey, long adamId, long queueId, String title, String artist,
+                   String album, int durationSec, boolean hasOfficialLyrics, boolean hasCustomLyrics,
+                   boolean hasTimeSyncedLyrics, String assignmentKey, long persistentId, String isrc) {
+            this.assignmentKey = assignmentKey == null ? "" : assignmentKey;
+            this.persistentId = persistentId;
             this.trackKey = trackKey == null ? "" : trackKey;
             this.adamId = adamId;
             this.queueId = queueId;
@@ -183,6 +202,18 @@ final class LrclibModels {
             this.hasCustomLyrics = hasCustomLyrics;
             this.hasTimeSyncedLyrics = hasTimeSyncedLyrics;
             this.isrc = isrc == null ? "" : isrc.trim();
+        }
+
+        TrackQuery withIsrc(String isrcValue) {
+            return new TrackQuery(trackKey, adamId, queueId, title, artist, album, durationSec,
+                    hasOfficialLyrics, hasCustomLyrics, hasTimeSyncedLyrics, assignmentKey, persistentId, isrcValue);
+        }
+
+        TrackQuery forAssignment(TrackOverride existing) {
+            String key = existing == null ? assignmentKey : existing.trackKey;
+            if (key == null || trackKey.equals(key)) return this;
+            return new TrackQuery(key, adamId, queueId, title, artist, album, durationSec,
+                    hasOfficialLyrics, hasCustomLyrics, hasTimeSyncedLyrics, key, persistentId, isrc);
         }
     }
 

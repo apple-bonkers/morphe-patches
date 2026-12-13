@@ -3,7 +3,7 @@ package app.applepatches.extension.applemusic.automix;
 import android.app.Activity;
 import android.util.Log;
 
-import app.applepatches.extension.applemusic.library.LibrarySettings;
+import app.applepatches.extension.applemusic.library.MusicReflection;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
@@ -14,6 +14,18 @@ public final class AutoMixSettings {
     private static WeakReference<Activity> owner = new WeakReference<>(null);
 
     private AutoMixSettings() {}
+
+    public static String title(Activity activity) {
+        return AutoMixStrings.text(activity, "entry_title");
+    }
+
+    public static String summary(Activity activity) {
+        return AutoMixPrefs.formatStatusSubtitle(activity);
+    }
+
+    public static void open(Activity activity) {
+        AutoMixUi.open(activity);
+    }
 
     public static void attach(Activity activity) {
         if (activity != null) {
@@ -27,12 +39,16 @@ public final class AutoMixSettings {
         if (activity == null || activity.isFinishing()) return items;
         AutoMixController.initialize(activity);
         try {
-            String title = AutoMixStrings.text(activity, "entry_title");
-            String subtitle = AutoMixPrefs.formatStatusSubtitle(activity);
-            Object mixingRow = LibrarySettings.settingsAction(title, subtitle, () -> {
+            String title = title(activity);
+            String subtitle = summary(activity);
+            Object action = MusicReflection.action(() -> {
                 Activity current = owner.get();
                 if (current != null && !current.isFinishing()) AutoMixUi.open(current);
             });
+            Object mixingRow = MusicReflection.create(
+                    "com.apple.android.music.settings2.model.b$b$b",
+                    title, subtitle, false, null, null, action,
+                    subtitle == null ? 382 : 378);
 
             String nativeCrossfadeTitle = resolveNativeCrossfadeTitle(activity);
             List<Object> result = new ArrayList<>(items.size() + 1);

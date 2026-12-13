@@ -23,16 +23,19 @@ import android.util.Log;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.BaseAdapter;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
+import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.Switch;
@@ -45,6 +48,7 @@ import app.applepatches.extension.applemusic.appearance.MaterialYouAccent;
 
 import java.io.IOException;
 import java.lang.ref.WeakReference;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
@@ -167,12 +171,10 @@ final class LrclibUi {
             content.removeAllViews();
             final boolean localEnabled = LrclibPrefs.isLocalLrcEnabled(activity);
             final boolean lrclibEnabled = LrclibPrefs.isLrclibEnabled(activity);
-            LrclibModels.TrackOverride ov = LrclibPrefs.getOverride(activity, query.trackKey);
-            LrclibModels.OverrideMode activeMode = ExternalLyricsPolicy.effectiveOverrideMode(
-                    ov != null ? ov.mode : LrclibModels.OverrideMode.AUTO,
-                    ov != null ? ov.lrclibId : -1L,
-                    localEnabled,
-                    lrclibEnabled);
+            LrclibModels.TrackOverride ov = LrclibPrefs.findOverride(activity, query);
+            LrclibModels.TrackQuery target = query.forAssignment(ov);
+            LrclibModels.OverrideMode activeMode = ExternalLyricsPolicy.selectedSourceSheetMode(
+                    ov, localEnabled, lrclibEnabled);
             int songOffset = ov != null ? ov.offsetMs : 0;
             LrclibController.TrackLyricsState state = LrclibController.getTrackState(query.trackKey);
 
@@ -207,7 +209,7 @@ final class LrclibUi {
                     activeMode == LrclibModels.OverrideMode.AUTO,
                     true,
                     () -> {
-                        LrclibController.updateOverrideMode(activity, fragment, query, LrclibModels.OverrideMode.AUTO);
+                        LrclibController.updateOverrideMode(activity, target, LrclibModels.OverrideMode.AUTO);
                         page.dismiss();
                     }
             );
@@ -221,10 +223,15 @@ final class LrclibUi {
                     activeMode == LrclibModels.OverrideMode.FORCE_OFFICIAL,
                     true,
                     () -> {
-                        LrclibController.updateOverrideMode(activity, fragment, query, LrclibModels.OverrideMode.FORCE_OFFICIAL);
+                        LrclibController.updateOverrideMode(activity, target, LrclibModels.OverrideMode.FORCE_OFFICIAL);
                         page.dismiss();
                     }
             );
+            if (activeMode == LrclibModels.OverrideMode.FORCE_EXTERNAL_AUTO) {
+                modeCard.addView(page.separator(), page.sepParams());
+                page.addRadioRow(modeCard, LrclibStrings.text(activity, "override_external_auto"),
+                        null, true, true, () -> {});
+            }
             if (lrclibEnabled) {
                 if (LyricsFeatures.lrclib()) {
                     modeCard.addView(page.separator(), page.sepParams());
@@ -235,7 +242,7 @@ final class LrclibUi {
                             activeMode == LrclibModels.OverrideMode.FORCE_LRCLIB_AUTO,
                             true,
                             () -> {
-                                LrclibController.updateOverrideMode(activity, fragment, query, LrclibModels.OverrideMode.FORCE_LRCLIB_AUTO);
+                                LrclibController.updateOverrideMode(activity, target, LrclibModels.OverrideMode.FORCE_LRCLIB_AUTO);
                                 page.dismiss();
                             }
                     );
@@ -249,7 +256,7 @@ final class LrclibUi {
                             activeMode == LrclibModels.OverrideMode.FORCE_LRC_RED_AUTO,
                             true,
                             () -> {
-                                LrclibController.updateOverrideMode(activity, fragment, query, LrclibModels.OverrideMode.FORCE_LRC_RED_AUTO);
+                                LrclibController.updateOverrideMode(activity, target, LrclibModels.OverrideMode.FORCE_LRC_RED_AUTO);
                                 page.dismiss();
                             }
                     );
@@ -299,7 +306,7 @@ final class LrclibUi {
             // Search & Pick button (only when LRCLIB is enabled)
             if (lrclibEnabled) {
                 TextView searchBtn = page.button(LrclibStrings.text(activity, "search_action"), true);
-                searchBtn.setOnClickListener(v -> openSearchPicker(activity, fragment, query, () -> {
+                searchBtn.setOnClickListener(v -> openSearchPicker(activity, fragment, target, () -> {
                     page.dismiss();
                 }));
                 LinearLayout.LayoutParams ctaParams = new LinearLayout.LayoutParams(-1, page.dp(48));
@@ -311,7 +318,7 @@ final class LrclibUi {
             if (localEnabled) {
                 if (lrclibEnabled) {
                     TextView pasteBtn = page.secondaryButton(LrclibStrings.text(activity, "paste_lyrics_action"));
-                    pasteBtn.setOnClickListener(v -> openPasteLyricsPage(activity, fragment, query, () -> {
+                    pasteBtn.setOnClickListener(v -> openPasteLyricsPage(activity, fragment, target, () -> {
                         page.dismiss();
                     }));
                     LinearLayout.LayoutParams pasteCtaParams = new LinearLayout.LayoutParams(-1, page.dp(46));
@@ -319,19 +326,19 @@ final class LrclibUi {
                     content.addView(pasteBtn, pasteCtaParams);
 
                     TextView localBtn = page.secondaryButton(LrclibStrings.text(activity, "local_pick_action"));
-                    localBtn.setOnClickListener(v -> LrcPickerFragment.pickFile(activity, fragment, query, page::dismiss));
+                    localBtn.setOnClickListener(v -> LrcPickerFragment.pickFile(activity, fragment, target, page::dismiss));
                     LinearLayout.LayoutParams localCtaParams = new LinearLayout.LayoutParams(-1, page.dp(46));
                     localCtaParams.setMargins(0, page.dp(6), 0, page.dp(4));
                     content.addView(localBtn, localCtaParams);
                 } else {
                     TextView localBtn = page.button(LrclibStrings.text(activity, "local_pick_action"), true);
-                    localBtn.setOnClickListener(v -> LrcPickerFragment.pickFile(activity, fragment, query, page::dismiss));
+                    localBtn.setOnClickListener(v -> LrcPickerFragment.pickFile(activity, fragment, target, page::dismiss));
                     LinearLayout.LayoutParams localCtaParams = new LinearLayout.LayoutParams(-1, page.dp(48));
                     localCtaParams.setMargins(0, page.dp(12), 0, page.dp(4));
                     content.addView(localBtn, localCtaParams);
 
                     TextView pasteBtn = page.secondaryButton(LrclibStrings.text(activity, "paste_lyrics_action"));
-                    pasteBtn.setOnClickListener(v -> openPasteLyricsPage(activity, fragment, query, () -> {
+                    pasteBtn.setOnClickListener(v -> openPasteLyricsPage(activity, fragment, target, () -> {
                         page.dismiss();
                     }));
                     LinearLayout.LayoutParams pasteCtaParams = new LinearLayout.LayoutParams(-1, page.dp(46));
@@ -372,7 +379,7 @@ final class LrclibUi {
                     LrclibStrings.text(activity, "song_offset"),
                     songOffset,
                     newOffset -> {
-                        LrclibController.updateSongOffset(activity, fragment, query, newOffset);
+                        LrclibController.updateSongOffset(activity, target, newOffset);
                         rebuild[0].run();
                     }
             );
@@ -391,7 +398,7 @@ final class LrclibUi {
                 page.dismiss();
             });
             utilCard.addView(page.separator(), page.sepParams());
-            String openSettingsKey = (LyricsFeatures.localLyrics() && LyricsFeatures.lrclib())
+            String openSettingsKey = LyricsFeatures.frameRateLimit() || (LyricsFeatures.localLyrics() && LyricsFeatures.lrclib())
                     ? "open_settings_lyrics"
                     : (LyricsFeatures.localLyrics() ? "open_settings_local" : "open_settings");
             page.addActionRow(utilCard, LrclibStrings.text(activity, openSettingsKey), page.primary, () -> {
@@ -529,13 +536,13 @@ final class LrclibUi {
                         found = LrcRedApiClient.search(q);
                     } else {
                         if (!track.isEmpty()) {
-                            found = LrclibApiClient.search(track, artist, null, null);
+                            found = LrclibApiClient.MANUAL.search(track, artist, null, null);
                         } else {
-                            found = LrclibApiClient.search(null, null, null, artist);
+                            found = LrclibApiClient.MANUAL.search(null, null, null, artist);
                         }
                         if ((found == null || found.isEmpty()) && !track.isEmpty() && !artist.isEmpty()) {
                             // Broad free-text fallback when strict track+artist returns nothing.
-                            found = LrclibApiClient.search(null, null, null, track + " " + artist);
+                            found = LrclibApiClient.MANUAL.search(null, null, null, track + " " + artist);
                         }
                     }
                 } catch (LrclibApiClient.DisabledException e) {
@@ -682,7 +689,7 @@ final class LrclibUi {
         card.addView(chips);
 
         card.setOnClickListener(v -> openRecordPreview(activity, query, item, record -> {
-            LrclibController.applyPinnedRecord(activity, fragment, query, record);
+            LrclibController.applyPinnedRecord(activity, query, record);
             if (onApplied != null) onApplied.run();
         }));
         return card;
@@ -770,7 +777,7 @@ final class LrclibUi {
                             LrclibPrefs.writeRecordByIsrcCache(activity, rec, false);
                         }
                     } else {
-                        rec = LrclibApiClient.getById(summary.id);
+                        rec = LrclibApiClient.MANUAL.getById(summary.id);
                         if (rec != null && LrclibPrefs.isLrclibEnabled(activity)) {
                             LrclibPrefs.writeRecordByIdCache(activity, rec, false);
                         }
@@ -829,7 +836,7 @@ final class LrclibUi {
 
         page.addFooterButton(LrclibStrings.text(activity, "apply_lyrics"), true, () -> {
             boolean saved = LrclibController.applyLocalLrcFile(
-                    activity, fragment, query, fileName, decoded.text, forceUnsynced[0]);
+                    activity, query, fileName, decoded.text, forceUnsynced[0]);
             if (!saved) {
                 Toast.makeText(activity, LrclibStrings.text(activity, "local_save_error"), Toast.LENGTH_LONG).show();
                 return;
@@ -1013,7 +1020,7 @@ final class LrclibUi {
             if (validated[0] == null) return;
             String label = LrclibStrings.text(activity, "paste_lyrics_label");
             boolean saved = LrclibController.applyLocalLrcFile(
-                    activity, fragment, query, label, raw, validated[0].localTtml == null && forceUnsynced[0]);
+                    activity, query, label, raw, validated[0].localTtml == null && forceUnsynced[0]);
             if (!saved) {
                 Toast.makeText(activity, LrclibStrings.text(activity, "local_save_error"), Toast.LENGTH_LONG).show();
                 return;
@@ -1227,10 +1234,11 @@ final class LrclibUi {
         final boolean hasPron = LyricsFeatures.pronunciation();
         final boolean hasEditor = LyricsFeatures.editor();
         final boolean hasBlur = LyricsFeatures.blur() && LyricsBlur.isSupported();
+        final boolean hasFrameRateLimit = LyricsFeatures.frameRateLimit();
         final boolean hasSizeSlider = LyricsFeatures.landscapeLyricSize();
         int enabledCount = (hasLrclib ? 1 : 0) + (hasLocal ? 1 : 0) + (hasPron ? 1 : 0) + (hasEditor ? 1 : 0);
         String titleKey;
-        if (hasLrclib || hasBlur || hasSizeSlider || enabledCount > 1) {
+        if (hasLrclib || hasBlur || hasFrameRateLimit || hasSizeSlider || enabledCount > 1) {
             titleKey = "settings_title_lyrics";
         } else if (hasLocal) {
             titleKey = "settings_title_local";
@@ -1263,6 +1271,28 @@ final class LrclibUi {
                         checked -> LyricsBlur.setEnabled(activity, checked)
                 );
                 content.addView(blurCard, page.cardParams());
+            }
+
+            if (hasFrameRateLimit) {
+                content.addView(page.sectionHeader(LrclibStrings.text(activity, "frame_rate_limit")));
+                LinearLayout rateCard = page.card();
+                int currentLimit = LyricsFrameRate.getLimit(activity);
+                for (int limit : new int[]{0, 60, 90}) {
+                    if (limit != 0) rateCard.addView(page.separator(), page.sepParams());
+                    String label = limit == 0 ? LrclibStrings.text(activity, "frame_rate_off")
+                            : LrclibStrings.text(activity, "frame_rate_fps", limit);
+                    page.addRadioRow(rateCard, label, null, currentLimit == limit, true, () -> {
+                        if (currentLimit == limit) return;
+                        LyricsFrameRate.setLimit(activity, limit);
+                        rebuild[0].run();
+                    });
+                }
+                content.addView(rateCard, page.cardParams());
+                TextView summary = page.text(LrclibStrings.text(activity, "frame_rate_limit_summary"),
+                        13, false, page.secondary);
+                summary.setLineSpacing(page.dp(2), 1f);
+                summary.setPadding(page.dp(4), page.dp(4), page.dp(4), page.dp(4));
+                content.addView(summary);
             }
 
             if (hasBothExternal) {
@@ -1387,6 +1417,25 @@ final class LrclibUi {
                 appendLrclibPriorityAndMatching(activity, page, content, rebuild[0], null, true);
             }
 
+            boolean predeterminedOnly = hasExternal && LrclibPrefs.isPredeterminedTracksOnly(activity);
+            if (hasExternal) {
+                content.addView(page.sectionHeader(LrclibStrings.text(activity, "playback_scope")));
+                LinearLayout scope = page.card();
+                String summaryKey = hasBothExternal ? "scope_both" : (hasLocal ? "scope_local" : "scope_lrclib");
+                page.addSwitchRow(scope, LrclibStrings.text(activity, "predetermined_only"),
+                        LrclibStrings.text(activity, summaryKey), predeterminedOnly, enabled -> {
+                            LrclibPrefs.setPredeterminedTracksOnly(activity, enabled);
+                            rebuild[0].run();
+                        });
+                scope.addView(page.separator(), page.sepParams());
+                int count = LrclibPrefs.listPredeterminedTracks(activity).size();
+                String countKey = count == 0 ? "tracks_unset" : (count == 1 ? "one_track" : "track_count");
+                page.addNavigationRow(scope, LrclibStrings.text(activity, "predetermined_tracks"),
+                        LrclibStrings.text(activity, countKey, count),
+                        () -> openPredeterminedTracksManager(activity, rebuild[0]));
+                content.addView(scope, page.cardParams());
+            }
+
             // On-device pronunciation guides section (shown whenever Pronunciation patch is installed)
             if (hasPron && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 content.addView(page.sectionHeader(LrclibStrings.text(activity, "section_pronunciation")));
@@ -1412,7 +1461,7 @@ final class LrclibUi {
                 content.addView(pronCard, page.cardParams());
             }
 
-            if (hasExternal) {
+            if (hasExternal && !predeterminedOnly) {
                 // Source indicator UI section
                 content.addView(page.sectionHeader(LrclibStrings.text(activity, "section_ui")));
                 LinearLayout uiCard = page.card();
@@ -1501,7 +1550,9 @@ final class LrclibUi {
 
             if (hasExternal || hasPron || hasEditor) {
                 String footerKey;
-                if (hasBothExternal) {
+                if (predeterminedOnly) {
+                    footerKey = "predetermined_tip";
+                } else if (hasBothExternal) {
                     footerKey = "about_both";
                 } else if (hasLocal) {
                     footerKey = "about_local";
@@ -1933,75 +1984,224 @@ final class LrclibUi {
     }
 
     private static void openOverridesManager(final Activity activity, final Runnable onChanged) {
-        final Page page = new Page(activity, LrclibStrings.text(activity, "overrides_title"));
-        final LinearLayout content = page.createScrollBody();
+        openTrackManager(activity, onChanged, false);
+    }
+
+    private static void openPredeterminedTracksManager(Activity activity, Runnable onChanged) {
+        openTrackManager(activity, onChanged, true);
+    }
+
+    private static void openTrackManager(Activity activity, Runnable onChanged, boolean predetermined) {
+        final Page page = new Page(activity, LrclibStrings.text(activity,
+                predetermined ? "predetermined_tracks" : "overrides_title"));
+        final LinearLayout content = new LinearLayout(activity);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(page.dp(20), page.dp(12), page.dp(20), 0);
+        page.setBody(content);
 
         final Runnable[] rebuild = new Runnable[1];
         rebuild[0] = () -> {
             content.removeAllViews();
-            List<LrclibModels.TrackOverride> list = LrclibPrefs.listVisibleOverridesNewestFirst(activity);
+            Runnable changed = () -> {
+                rebuild[0].run();
+                onChanged.run();
+            };
+            if (predetermined) {
+                LinearLayout add = page.card();
+                page.addActionRow(add, LrclibStrings.text(activity, "add_track"), page.accent,
+                        () -> openAddPredeterminedTrackPage(activity, changed));
+                content.addView(add, page.cardParams());
+            }
+            List<LrclibModels.TrackOverride> list = predetermined ? LrclibPrefs.listPredeterminedTracks(activity)
+                    : LrclibPrefs.listVisibleOverridesNewestFirst(activity);
             if (list.isEmpty()) {
                 String emptyKey = (LyricsFeatures.localLyrics() && LyricsFeatures.lrclib())
                         ? "overrides_empty_both"
                         : (LyricsFeatures.localLyrics() ? "overrides_empty_local" : "overrides_empty");
-                content.addView(page.emptyMessage(LrclibStrings.text(activity, emptyKey)));
+                content.addView(page.emptyMessage(LrclibStrings.text(activity, predetermined ? "predetermined_empty" : emptyKey)));
                 return;
             }
 
-            for (final LrclibModels.TrackOverride item : list) {
-                LinearLayout card = page.card();
-                LinearLayout row = new LinearLayout(activity);
-                row.setOrientation(LinearLayout.HORIZONTAL);
-                row.setGravity(Gravity.CENTER_VERTICAL);
-
-                LinearLayout textCol = new LinearLayout(activity);
-                textCol.setOrientation(LinearLayout.VERTICAL);
-                String titleStr = item.trackTitle.isEmpty() ? item.trackKey : item.trackTitle;
-                TextView titleTv = page.text(titleStr, 15, true, page.primary);
-                titleTv.setMaxLines(1);
-                titleTv.setEllipsize(TextUtils.TruncateAt.END);
-                textCol.addView(titleTv);
-
-                StringBuilder detail = new StringBuilder();
-                if (!item.artistName.isEmpty()) detail.append(item.artistName).append(" · ");
-                detail.append(describeOverride(activity, item));
-                if (item.offsetMs != 0) {
-                    detail.append(" · ").append(formatSignedOffset(item.offsetMs)).append(" ms");
+            ListView rows = new ListView(activity);
+            rows.setDivider(new ColorDrawable(page.separator));
+            rows.setDividerHeight(1);
+            rows.setAdapter(new BaseAdapter() {
+                public int getCount() { return list.size(); }
+                public LrclibModels.TrackOverride getItem(int position) { return list.get(position); }
+                public long getItemId(int position) { return position; }
+                public View getView(int position, View recycled, ViewGroup parent) {
+                    return assignmentRow(page, getItem(position), predetermined, changed);
                 }
-                TextView detailTv = page.text(detail.toString(), 13, false, page.secondary);
-                detailTv.setPadding(0, page.dp(3), 0, 0);
-                detailTv.setMaxLines(2);
-                detailTv.setEllipsize(TextUtils.TruncateAt.END);
-                textCol.addView(detailTv);
+            });
+            LinearLayout.LayoutParams listParams = new LinearLayout.LayoutParams(-1, 0, 1f);
+            listParams.topMargin = page.dp(8);
+            content.addView(rows, listParams);
 
-                row.addView(textCol, new LinearLayout.LayoutParams(0, -2, 1f));
-
-                TextView remove = page.text(LrclibStrings.text(activity, "remove_override"), 14, true, page.accent);
-                remove.setPadding(page.dp(12), page.dp(8), page.dp(4), page.dp(8));
-                remove.setBackground(page.ripple(null));
-                remove.setOnClickListener(v -> {
-                    LrclibPrefs.removeVisibleOverride(activity, item.trackKey);
-                    LrclibController.clearResolvedStates();
-                    if (onChanged != null) onChanged.run();
-                    rebuild[0].run();
-                });
-                row.addView(remove);
-                card.addView(row);
-                content.addView(card, page.cardParams());
-            }
-
-            TextView clearAll = page.button(LrclibStrings.text(activity, "clear_all_overrides"), false);
+            TextView clearAll = page.button(LrclibStrings.text(activity, predetermined ? "clear_predetermined" : "clear_all_overrides"), false);
             clearAll.setOnClickListener(v -> {
-                LrclibPrefs.clearVisibleOverrides(activity);
-                LrclibController.clearResolvedStates();
-                if (onChanged != null) onChanged.run();
-                rebuild[0].run();
+                if (predetermined) LrclibPrefs.removePredeterminedTracks(activity, null);
+                else LrclibPrefs.clearVisibleOverrides(activity);
+                LrclibController.onProviderSettingChanged(activity);
+                changed.run();
             });
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, page.dp(44));
             params.setMargins(0, page.dp(12), 0, page.dp(16));
             content.addView(clearAll, params);
         };
 
+        rebuild[0].run();
+    }
+
+    private static View assignmentRow(Page page, LrclibModels.TrackOverride item, boolean predetermined,
+            Runnable changed) {
+        Activity activity = page.activity;
+        LinearLayout row = new LinearLayout(activity);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, page.dp(12), 0, page.dp(12));
+
+        LinearLayout textCol = new LinearLayout(activity);
+        textCol.setOrientation(LinearLayout.VERTICAL);
+        String titleStr = item.trackTitle.isEmpty() ? item.trackKey : item.trackTitle;
+        TextView titleTv = page.text(titleStr, 15, true, page.primary);
+        titleTv.setMaxLines(1);
+        titleTv.setEllipsize(TextUtils.TruncateAt.END);
+        textCol.addView(titleTv);
+
+        StringBuilder detail = new StringBuilder();
+        if (!item.artistName.isEmpty()) detail.append(item.artistName).append(" · ");
+        detail.append(describeOverride(activity, item));
+        if (item.offsetMs != 0) {
+            detail.append(" · ").append(formatSignedOffset(item.offsetMs)).append(" ms");
+        }
+        if (predetermined) {
+            if (item.trackKey.startsWith("meta:")) {
+                detail.append(" · ").append(matchDescription(activity, item.trackKey, item.artistName));
+            }
+            boolean localOn = LrclibPrefs.isLocalLrcEnabled(activity);
+            boolean lrclibOn = LrclibPrefs.isLrclibEnabled(activity);
+            if (!LrclibPrefs.isPredeterminedTrackEligible(activity, localOn, lrclibOn,
+                    LrclibPrefs.hasLocalFolder(activity), item)) {
+                detail.append("\n").append(LrclibStrings.text(activity, "source_unavailable"));
+            }
+            row.setBackground(page.ripple(null));
+            row.setOnClickListener(v -> openPredeterminedTrackConfigPage(activity,
+                    new LrclibModels.TrackQuery(item.trackKey, 0L, 0L, item.trackTitle, item.artistName,
+                            "", 0, false, false), changed));
+        }
+        TextView detailTv = page.text(detail.toString(), 13, false, page.secondary);
+        detailTv.setPadding(0, page.dp(3), 0, 0);
+        if (!predetermined) detailTv.setMaxLines(2);
+        detailTv.setEllipsize(TextUtils.TruncateAt.END);
+        textCol.addView(detailTv);
+
+        row.addView(textCol, new LinearLayout.LayoutParams(0, -2, 1f));
+
+        TextView remove = page.text(LrclibStrings.text(activity, "remove_override"), 14, true, page.accent);
+        remove.setPadding(page.dp(12), page.dp(8), page.dp(4), page.dp(8));
+        remove.setBackground(page.ripple(null));
+        remove.setOnClickListener(v -> {
+            if (predetermined) LrclibPrefs.removePredeterminedTracks(activity, item.trackKey);
+            else LrclibPrefs.removeVisibleOverride(activity, item.trackKey);
+            LrclibController.onTrackAssignmentChanged(activity, item.trackKey);
+            changed.run();
+        });
+        row.addView(remove);
+        return row;
+    }
+
+    private static String matchDescription(Context ctx, String key, String artist) {
+        if (!key.startsWith("meta:")) return LrclibStrings.text(ctx, "match_recording");
+        return LrclibStrings.text(ctx, artist.isEmpty() ? "match_title" : "match_metadata");
+    }
+
+    private static String automaticSourceKey() {
+        if (!LyricsFeatures.lrclib()) return "auto_folder";
+        return LyricsFeatures.localLyrics() ? "auto_external" : "override_lrclib_auto";
+    }
+
+    private static void openAddPredeterminedTrackPage(Activity activity, Runnable onChanged) {
+        new PredeterminedTrackPicker(activity, UI_EXECUTOR, onChanged);
+    }
+
+    static void openPredeterminedTrackConfigPage(Activity activity, LrclibModels.TrackQuery query,
+            Runnable onChanged) {
+        Page page = new Page(activity, LrclibStrings.text(activity, "track_settings"));
+        LinearLayout content = page.createScrollBody();
+        Runnable[] rebuild = new Runnable[1];
+        Runnable changed = () -> {
+            onChanged.run();
+            rebuild[0].run();
+        };
+        rebuild[0] = () -> {
+            content.removeAllViews();
+            LrclibModels.TrackOverride ov = LrclibPrefs.findOverride(activity, query);
+            LrclibModels.TrackQuery targetQuery = query.forAssignment(ov);
+            boolean saved = LrclibPrefs.isPredeterminedOverride(ov);
+            LinearLayout header = page.card();
+            header.addView(page.text(targetQuery.title, 18, true, page.primary));
+            if (!targetQuery.artist.isEmpty()) {
+                TextView artistTv = page.text(targetQuery.artist, 14, false, page.secondary);
+                artistTv.setPadding(0, page.dp(4), 0, 0);
+                header.addView(artistTv);
+            }
+            TextView matchTv = page.text(matchDescription(activity, targetQuery.trackKey, targetQuery.artist),
+                    13, false, page.secondary);
+            matchTv.setPadding(0, page.dp(4), 0, 0);
+            header.addView(matchTv);
+            if (saved) {
+                TextView statusTv = page.text(describeOverride(activity, ov), 14, true, page.accent);
+                statusTv.setPadding(0, page.dp(8), 0, 0);
+                header.addView(statusTv);
+            }
+            content.addView(header, page.cardParams());
+
+            LrclibModels.OverrideMode activeMode = ov != null ? ov.mode : LrclibModels.OverrideMode.AUTO;
+            LinearLayout actions = page.card();
+            if (LyricsFeatures.localLyrics()) {
+                page.addActionRow(actions, LrclibStrings.text(activity, "local_pick_action"), page.primary,
+                        () -> LrcPickerFragment.pickFile(activity, null, targetQuery, changed));
+                page.addActionRow(actions, LrclibStrings.text(activity, "paste_lyrics_action"), page.primary,
+                        () -> openPasteLyricsPage(activity, null, targetQuery, changed));
+            }
+            if (LyricsFeatures.lrclib()) {
+                page.addActionRow(actions, LrclibStrings.text(activity, "search_action"), page.primary,
+                        LrclibPrefs.isLrclibEnabled(activity), () -> openSearchPicker(activity, null, targetQuery, changed));
+                page.addRadioRow(actions, LrclibStrings.text(activity, "override_lrclib_auto"), null,
+                        activeMode == LrclibModels.OverrideMode.FORCE_LRCLIB_AUTO, true, () -> {
+                            LrclibController.updateOverrideMode(activity, targetQuery, LrclibModels.OverrideMode.FORCE_LRCLIB_AUTO);
+                            changed.run();
+                        });
+            }
+            if (LyricsFeatures.localLyrics() && (LyricsFeatures.lrclib() || LrclibPrefs.hasLocalFolder(activity))) {
+                page.addRadioRow(actions, LrclibStrings.text(activity, automaticSourceKey()), null,
+                        activeMode == LrclibModels.OverrideMode.FORCE_EXTERNAL_AUTO, true, () -> {
+                            LrclibController.updateOverrideMode(activity, targetQuery, LrclibModels.OverrideMode.FORCE_EXTERNAL_AUTO);
+                            changed.run();
+                        });
+            }
+            for (int i = actions.getChildCount() - 1; i > 0; i--) {
+                actions.addView(page.separator(), i, page.sepParams());
+            }
+            content.addView(actions, page.cardParams());
+            LinearLayout timing = page.card();
+            page.addOffsetStepper(timing, LrclibStrings.text(activity, "song_offset"), ov == null ? 0 : ov.offsetMs,
+                    offset -> {
+                        LrclibController.updateSongOffset(activity, targetQuery, offset);
+                        changed.run();
+                    });
+            content.addView(timing, page.cardParams());
+            if (saved) {
+                LinearLayout remove = page.card();
+                page.addActionRow(remove, LrclibStrings.text(activity, "remove_override"), page.accent, () -> {
+                    LrclibPrefs.removePredeterminedTracks(activity, targetQuery.trackKey);
+                    LrclibController.onTrackAssignmentChanged(activity, targetQuery.trackKey);
+                    page.dismiss();
+                    onChanged.run();
+                });
+                content.addView(remove, page.cardParams());
+            }
+        };
         rebuild[0].run();
     }
 
@@ -2456,6 +2656,7 @@ final class LrclibUi {
         LrclibModels.OverrideMode mode = ExternalLyricsPolicy.effectiveOverrideMode(
                 ov.mode, ov.lrclibId, LyricsFeatures.localLyrics(), LyricsFeatures.lrclib());
         switch (mode) {
+            case FORCE_EXTERNAL_AUTO: return LrclibStrings.text(ctx, automaticSourceKey());
             case FORCE_OFFICIAL: return LrclibStrings.text(ctx, "override_official");
             case FORCE_LRCLIB_AUTO: return LrclibStrings.text(ctx, "override_lrclib_auto");
             case FORCE_LRCLIB_ID: return LrclibStrings.text(ctx, "override_lrclib_pinned", ov.lrclibId);
@@ -2497,7 +2698,7 @@ final class LrclibUi {
         void accept(int value);
     }
 
-    private static final class Page {
+    static final class Page {
         final Activity activity;
         final Dialog dialog;
         final LinearLayout root;
@@ -2850,7 +3051,9 @@ final class LrclibUi {
             et.setText(initial == null ? "" : initial);
             et.setSingleLine(true);
             et.setBackground(round(cardFill, 10));
-            et.setPadding(dp(12), 0, dp(12), 0);
+            et.setGravity(Gravity.CENTER_VERTICAL);
+            et.setMinHeight(dp(44));
+            et.setPadding(dp(12), dp(6), dp(12), dp(6));
             return et;
         }
 

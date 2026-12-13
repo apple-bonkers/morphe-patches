@@ -4,6 +4,7 @@ import android.animation.ValueAnimator;
 import android.content.res.AssetManager;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.util.Log;
 import android.view.Choreographer;
 import android.view.View;
@@ -210,17 +211,38 @@ final class GlassController implements View.OnAttachStateChangeListener,
 
     void moveTo(View item, boolean animate) {
         float center = menu.getLeft() + item.getLeft() + item.getWidth() / 2f;
-        if (center == selectedCenter && item.getWidth() == selectedWidth) return;
+        float targetWidth = selectionWidth(item, center);
+        if (center == selectedCenter && targetWidth == selectedWidth) return;
         selectedCenter = center;
-        selectedWidth = item.getWidth();
+        selectedWidth = targetWidth;
         position.target = center;
-        width.target = selectedWidth;
+        width.target = targetWidth;
         if (!animate) {
             position.snap(center);
-            width.snap(selectedWidth);
+            width.snap(targetWidth);
             publishMotion();
         }
         scheduleFrame();
+    }
+
+    private float selectionWidth(View item, float center) {
+        Rect bounds = material.getBounds();
+        float inset = GlassDrawable.INSET_DP * material.density;
+        float availableWidth = bounds.width() - 2f * inset;
+        if (availableWidth <= 0f || menu.getWidth() <= 0) return item.getWidth();
+
+        float leftmostCenter = center;
+        float rightmostCenter = center;
+        for (int i = 0; i < menu.getChildCount(); i++) {
+            View tab = menu.getChildAt(i);
+            if (tab.getVisibility() != View.VISIBLE || tab.getWidth() == 0) continue;
+            float tabCenter = menu.getLeft() + tab.getLeft() + tab.getWidth() / 2f;
+            leftmostCenter = Math.min(leftmostCenter, tabCenter);
+            rightmostCenter = Math.max(rightmostCenter, tabCenter);
+        }
+        // Fit the shared pill to the larger end clearance. The bar clamps it at either end.
+        float endClearance = Math.max(leftmostCenter - bounds.left, bounds.right - rightmostCenter);
+        return Math.min(availableWidth, 2f * (endClearance - inset));
     }
 
     void press(View item) {
